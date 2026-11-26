@@ -64,19 +64,19 @@ module system_tb;
             dut.cpu.fetch_valid,
             dut.fetch_hit,
             dut.cpu.instruction_fetch);
-        $display("system_tb:   decode valid=%b pc=0x%08x rs1=x%0d rs2=x%0d mem=%b wr=%b",
+        $display("system_tb:   decode valid=%b pc=0x%08x rs1=x%0d rs2=x%0d mem_rd=%b mem_wr=%b",
             dut.cpu.decode_regs.valid,
             dut.cpu.decode_regs.current_pc,
             dut.cpu.decode_regs.rs1_index,
             dut.cpu.decode_regs.rs2_index,
-            dut.cpu.decode_regs.mem_ctrl.memory_request,
-            dut.cpu.decode_regs.mem_ctrl.memory_write);
-        $display("system_tb:   exec   valid=%b pc=0x%08x result=0x%08x mem=%b wr=%b rd=x%0d",
+            dut.cpu.decode_regs.mem_ctrl.read_enable,
+            dut.cpu.decode_regs.mem_ctrl.write_enable);
+        $display("system_tb:   exec   valid=%b pc=0x%08x result=0x%08x mem_rd=%b mem_wr=%b rd=x%0d",
             dut.cpu.execute_regs.valid,
             dut.cpu.execute_regs.current_pc,
             dut.cpu.execute_regs.exec_result,
-            dut.cpu.execute_regs.mem_ctrl.memory_request,
-            dut.cpu.execute_regs.mem_ctrl.memory_write,
+            dut.cpu.execute_regs.mem_ctrl.read_enable,
+            dut.cpu.execute_regs.mem_ctrl.write_enable,
             dut.cpu.execute_regs.wb_ctrl.rd_reg_select);
         $display("system_tb:   memory valid=%b wb_data=0x%08x rd=x%0d wb_en=%b mem_stall=%b response_wait=%b",
             dut.cpu.memory_regs.valid,

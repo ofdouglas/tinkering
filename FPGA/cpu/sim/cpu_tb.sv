@@ -289,20 +289,20 @@ module cpu_tb;
         $display("cputest:   fetch  PC=0x%08x  insn=0x%08x",
                  fetch_pc, dut.fetch_regs.instruction);
         if (dut.decode_regs.valid) begin
-            $display("cputest:   decode PC=0x%08x  mem=%0d wr=%0d  rs1=x%0d rs2=x%0d",
+            $display("cputest:   decode PC=0x%08x  mem_rd=%0d mem_wr=%0d  rs1=x%0d rs2=x%0d",
                      decode_pc,
-                     dut.decode_regs.mem_ctrl.memory_request,
-                     dut.decode_regs.mem_ctrl.memory_write,
+                     dut.decode_regs.mem_ctrl.read_enable,
+                     dut.decode_regs.mem_ctrl.write_enable,
                      dut.decode_regs.rs1_index,
                      dut.decode_regs.rs2_index);
         end else begin
             $display("cputest:   decode (invalid)");
         end
         if (dut.execute_regs.valid) begin
-            $display("cputest:   exec   PC=0x%08x  mem=%0d wr=%0d  addr=0x%08x",
+            $display("cputest:   exec   PC=0x%08x  mem_rd=%0d mem_wr=%0d  addr=0x%08x",
                      exec_pc,
-                     dut.execute_regs.mem_ctrl.memory_request,
-                     dut.execute_regs.mem_ctrl.memory_write,
+                     dut.execute_regs.mem_ctrl.read_enable,
+                     dut.execute_regs.mem_ctrl.write_enable,
                      dut.execute_regs.exec_result);
         end else begin
             $display("cputest:   exec   (invalid)");

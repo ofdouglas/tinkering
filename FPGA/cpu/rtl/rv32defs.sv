@@ -100,28 +100,28 @@ typedef enum logic [1:0] {
 localparam alu_right_src_e ALU_RIGHT_SRC_DONT_CARE = ALU_RIGHT_SRC_IMM;
 
 // Controls EX stage mux
-typedef enum logic [2:0] {
-    ALU_LEFT_MUX_DEFAULT     = 3'd0,
-    ALU_LEFT_MUX_DIRECT      = 3'd1,
-    ALU_LEFT_MUX_FWD_EX_RES  = 3'd2,
-    ALU_LEFT_MUX_FWD_EX_PC4  = 3'd3,
-    ALU_LEFT_MUX_FWD_MEM_RES = 3'd4,
-    ALU_LEFT_MUX_FWD_MEM_PC4 = 3'd5,
-    ALU_LEFT_MUX_FWD_RSVD6   = 3'd6,
-    ALU_LEFT_MUX_FWD_RSVD7   = 3'd7
+typedef enum logic [1:0] {
+    ALU_LEFT_MUX_DEFAULT     = 2'd0,
+    ALU_LEFT_MUX_DIRECT      = 2'd1,
+    ALU_LEFT_MUX_FWD_EX      = 2'd2,
+    ALU_LEFT_MUX_FWD_MEM     = 2'd3
 } alu_left_mux_e;
 
 // Controls EX stage mux
-typedef enum logic [2:0] {
-    ALU_RIGHT_MUX_DEFAULT     = 3'd0,
-    ALU_RIGHT_MUX_DIRECT      = 3'd1,
-    ALU_RIGHT_MUX_FWD_EX_RES  = 3'd2,
-    ALU_RIGHT_MUX_FWD_EX_PC4  = 3'd3,
-    ALU_RIGHT_MUX_FWD_MEM_RES = 3'd4,
-    ALU_RIGHT_MUX_FWD_MEM_PC4 = 3'd5,
-    ALU_RIGHT_MUX_FWD_RSVD6   = 3'd6,
-    ALU_RIGHT_MUX_FWD_RSVD7   = 3'd7
+typedef enum logic [1:0] {
+    ALU_RIGHT_MUX_DEFAULT    = 2'd0,
+    ALU_RIGHT_MUX_DIRECT     = 2'd1,
+    ALU_RIGHT_MUX_FWD_EX     = 2'd2,
+    ALU_RIGHT_MUX_FWD_MEM    = 2'd3
 } alu_right_mux_e;
+
+// Controls EX stage mux
+typedef enum logic [1:0] {
+    EX_STORE_MUX_DIRECT     = 2'd0,
+    EX_STORE_MUX_CSR        = 2'd1,
+    EX_STORE_MUX_FWD_EX     = 2'd2,
+    EX_STORE_MUX_FWD_MEM    = 2'd3
+} ex_store_mux_e;
 
 typedef enum logic [1:0] { // {funct_3[2], funct_3[0}
     CMP_EQ       = 2'b00,
@@ -149,8 +149,9 @@ typedef enum logic [1:0] {
     EX_MUX_MUL_HI  = 2'd0,
     EX_MUX_MUL_LO  = 2'd1,
     EX_MUX_ALU     = 2'd2,
-    EX_MUX_DEFAULT = 2'd3
+    EX_MUX_PC4     = 2'd3
 } ex_mux_e;
+localparam ex_mux_e EX_MUX_DEFAULT = EX_MUX_ALU;
 
 typedef enum logic [2:0] {
     ALU_MUX_COMPARE = 3'd0,
@@ -351,7 +352,6 @@ typedef struct packed {
 // Control Path Structs
 ///////////////////////////////////////////////////////////////////////////////
 
-// TODO: compute all ALU mux values in decode, rather than passing instruction types
 typedef struct packed {
     // Overall control
     alu_left_src_e  alu_left_src;
@@ -360,6 +360,7 @@ typedef struct packed {
     alu_right_mux_e alu_right_mux;
     alu_mux_e       alu_mux_ctrl;
     ex_mux_e        ex_mux_ctrl;
+    ex_store_mux_e  ex_store_mux_ctrl;
 
     // Special functions
     adder_ctrl_e    adder_ctrl;
@@ -376,11 +377,13 @@ typedef struct packed {
 } JumpBranchControls;
 
 typedef struct packed {
-    logic memory_request;
-    logic memory_write;
+    logic read_enable;
+    logic write_enable;
     logic zero_extend;
 } MemoryControls;
 
+// The `writeback_en` signals are the source of truth for WB. Decode clears them
+// in case of a bubble / flush / exception, or if rd == 0.
 typedef struct packed {
     logic        writeback_en;
     logic [4:0]  rd_reg_select;
@@ -398,6 +401,18 @@ typedef struct packed {
     // logic    breakpoint_instruction
 } If_Id_Traps;
 
+
+function automatic logic register_writeback_hazard(WritebackControls wb_ctrl, logic [4:0] reg_select);
+    return wb_ctrl.writeback_en && (wb_ctrl.rd_reg_select == reg_select);
+endfunction
+
+function automatic logic csr_writeback_hazard(WritebackControls wb_ctrl, logic [11:0] csr_addr);
+    return wb_ctrl.csr_writeback_en && (wb_ctrl.csr_address == csr_addr);
+endfunction
+
+function automatic logic csr_read_hazard(WritebackControls wb_ctrl, logic [4:0] reg_select);
+    return wb_ctrl.writeback_en && (wb_ctrl.rd_reg_select == reg_select) && wb_ctrl.csr_read;
+endfunction
 
 ///////////////////////////////////////////////////////////////////////////////
 // Pipeline Registers
@@ -443,7 +458,6 @@ typedef struct packed {
     logic [31:0]       exec_result; // Address, or WB data for main datapath or CSRs
     logic [31:0]       rs2_csr_reg;     // Memory store data, or CSR read -> x-registers
     logic [31:0]       current_pc;
-    logic [31:0]       pc_plus4;
     logic  [4:0]       rs2_index;
 
     // Control path
@@ -458,36 +472,12 @@ typedef struct packed {
 typedef struct packed {
     // Datapath
     logic [31:0]       writeback_data;
-    logic [31:0]       csr_read_data;
-    logic [31:0]       pc_plus4;
 
     // Control path
     logic              valid;
     JumpBranchControls jump_branch_ctrl;
     WritebackControls  wb_ctrl;
 } MemoryStageRegs;
-
-// Architectural rd value for forwarding / writeback. Matches the WB mux:
-// CSR rd is the old CSR, JAL/JALR rd is PC+4, otherwise ALU/load data.
-function automatic logic [31:0] execute_rd_data(ExecuteStageRegs ex);
-    if (ex.wb_ctrl.csr_read) begin
-        return ex.rs2_csr_reg;
-    end
-    if (ex.jump_branch_ctrl.is_jump_instr) begin
-        return ex.current_pc + 32'd4;
-    end
-    return ex.exec_result;
-endfunction
-
-function automatic logic [31:0] memory_rd_data(MemoryStageRegs mem);
-    if (mem.wb_ctrl.csr_read) begin
-        return mem.csr_read_data;
-    end
-    if (mem.jump_branch_ctrl.is_jump_instr) begin
-        return mem.pc_plus4;
-    end
-    return mem.writeback_data;
-endfunction
 
 
 ///////////////////////////////////////////////////////////////////////////////
