@@ -207,7 +207,8 @@ logic        fetch_fault;
 always_comb begin
     // TODO: only need to compare MEMORY_ADDR_MSB:2 bits of the address, plus fetch_type
     fetch_hit     = (cpu_fetch_addr == pending_fetch_addr) && !is_empty;
-    pc_to_fetch   = fetch_hit ? cpu_next_fetch_addr : cpu_fetch_addr;
+    // pc_to_fetch   = fetch_hit ? cpu_next_fetch_addr : cpu_fetch_addr;
+    pc_to_fetch   = fetch_hit ? (cpu_fetch_addr + 30'd1) : cpu_fetch_addr;
     is_rom_fetch  = (pc_to_fetch[31:28] == REGION_BOOT_ROM);
     is_sram_fetch = (pc_to_fetch[31:28] == REGION_SHARED_RAM);
 

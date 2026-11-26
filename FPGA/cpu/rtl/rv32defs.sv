@@ -104,11 +104,11 @@ typedef enum logic [2:0] {
     ALU_LEFT_MUX_DEFAULT     = 3'd0,
     ALU_LEFT_MUX_DIRECT      = 3'd1,
     ALU_LEFT_MUX_FWD_EX_RES  = 3'd2,
-    ALU_LEFT_MUX_FWD_EX_CSR  = 3'd3,
-    ALU_LEFT_MUX_FWD_EX_PC4  = 3'd4,
-    ALU_LEFT_MUX_FWD_MEM_RES = 3'd5,
-    ALU_LEFT_MUX_FWD_MEM_CSR = 3'd6,
-    ALU_LEFT_MUX_FWD_MEM_PC4 = 3'd7
+    ALU_LEFT_MUX_FWD_EX_PC4  = 3'd3,
+    ALU_LEFT_MUX_FWD_MEM_RES = 3'd4,
+    ALU_LEFT_MUX_FWD_MEM_PC4 = 3'd5,
+    ALU_LEFT_MUX_FWD_RSVD6   = 3'd6,
+    ALU_LEFT_MUX_FWD_RSVD7   = 3'd7
 } alu_left_mux_e;
 
 // Controls EX stage mux
@@ -116,11 +116,11 @@ typedef enum logic [2:0] {
     ALU_RIGHT_MUX_DEFAULT     = 3'd0,
     ALU_RIGHT_MUX_DIRECT      = 3'd1,
     ALU_RIGHT_MUX_FWD_EX_RES  = 3'd2,
-    ALU_RIGHT_MUX_FWD_EX_CSR  = 3'd3,
-    ALU_RIGHT_MUX_FWD_EX_PC4  = 3'd4,
-    ALU_RIGHT_MUX_FWD_MEM_RES = 3'd5,
-    ALU_RIGHT_MUX_FWD_MEM_CSR = 3'd6,
-    ALU_RIGHT_MUX_FWD_MEM_PC4 = 3'd7
+    ALU_RIGHT_MUX_FWD_EX_PC4  = 3'd3,
+    ALU_RIGHT_MUX_FWD_MEM_RES = 3'd4,
+    ALU_RIGHT_MUX_FWD_MEM_PC4 = 3'd5,
+    ALU_RIGHT_MUX_FWD_RSVD6   = 3'd6,
+    ALU_RIGHT_MUX_FWD_RSVD7   = 3'd7
 } alu_right_mux_e;
 
 typedef enum logic [1:0] { // {funct_3[2], funct_3[0}
