@@ -184,18 +184,18 @@ typedef enum logic [1:0] {
     FETCH_INVALID
 } fetch_type_e;
 
-// Registers
-logic [31:2] pending_fetch_addr;
+// Registers (Pipelined fetch)
+logic [31:2] reg_cpu_fetch_addr, reg_cpu_next_addr;
+logic [31:2] reg_fetched_address;
 fetch_type_e pending_fetch_type;
 logic        is_empty;
+
+// TODO: only need to store and compare MEMORY_ADDR_MSB:2 bits of the address
 
 // Combinatorial
 logic [31:2] pc_to_fetch;
 logic        fetch_hit;
-logic        is_rom_fetch;
-logic        is_sram_fetch;
-
-// TODO: only need to store and compare MEMORY_ADDR_MSB:2 bits of the address
+fetch_type_e next_fetch_type;
 
 // CPU Interface (combinatorial)
 logic [31:2] cpu_fetch_addr;
@@ -204,13 +204,16 @@ logic [31:0] instruction_fetch;
 logic        fetch_valid;
 logic        fetch_fault;
 
+// TODO: only need to compare MEMORY_ADDR_MSB:2 bits of the address, plus fetch_type
 always_comb begin
-    // TODO: only need to compare MEMORY_ADDR_MSB:2 bits of the address, plus fetch_type
-    fetch_hit     = (cpu_fetch_addr == pending_fetch_addr) && !is_empty;
-    // pc_to_fetch   = fetch_hit ? cpu_next_fetch_addr : cpu_fetch_addr;
-    pc_to_fetch   = fetch_hit ? (cpu_fetch_addr + 30'd1) : cpu_fetch_addr;
-    is_rom_fetch  = (pc_to_fetch[31:28] == REGION_BOOT_ROM);
-    is_sram_fetch = (pc_to_fetch[31:28] == REGION_SHARED_RAM);
+    fetch_hit     = (cpu_fetch_addr == reg_fetched_address) && !is_empty;
+    pc_to_fetch   = (is_empty || !fetch_hit) ? reg_cpu_fetch_addr : reg_cpu_next_addr;
+
+    case (pc_to_fetch[31:28])
+        REGION_BOOT_ROM:    next_fetch_type = FETCH_ROM;
+        REGION_SHARED_RAM:  next_fetch_type = FETCH_SRAM;
+        default:            next_fetch_type = FETCH_INVALID;
+    endcase
 
     unique case (pending_fetch_type)
         FETCH_ROM: begin
@@ -244,28 +247,23 @@ end
 always_ff @(posedge clk) begin
     if (!system_rst_n) begin
         is_empty            <= '1;
-        pending_fetch_addr  <= '0;
         pending_fetch_type  <= FETCH_NONE;
     end else begin
         is_empty            <= '0;
-        pending_fetch_addr  <= pc_to_fetch;
 
-        // NOTE: this assumes pc_to_fetch will be in the same region as the current fetch address
-        // (ok for PC++; revisit when branch prediction can jump to a different region)
-        if (is_rom_fetch) begin
-            pending_fetch_type <= FETCH_ROM;
-        end else if (is_sram_fetch) begin
-            pending_fetch_type <= FETCH_SRAM;
-        end else begin
-            pending_fetch_type <= FETCH_INVALID;
-        end
+        // Register the CPU address requests
+        reg_cpu_fetch_addr  <= cpu_fetch_addr;
+        reg_cpu_next_addr   <= cpu_next_fetch_addr;
+
+        // Set up the next memory read
+        reg_fetched_address <= pc_to_fetch;
+        pending_fetch_type  <= next_fetch_type;
     end
 end
 
-
 assign rom_fetch.clk   = clk;
 assign rom_fetch.rst_n = system_rst_n;
-assign rom_fetch.valid = is_rom_fetch;
+assign rom_fetch.valid = pending_fetch_type == FETCH_ROM;
 assign rom_fetch.wr_strobe = '0;
 assign rom_fetch.wr_data = '0;
 assign rom_fetch.addr = pc_to_fetch[ROM_ADDR_MSB:2];
@@ -279,7 +277,7 @@ assign sram_bus.valid = region_ram && cpu_request;
 assign sram_bus.wr_strobe = byte_enables;
 assign sram_bus.wr_data = data_write_bus;
 assign sram_bus.addr = address_bus[SRAM_ADDR_MSB:2];
-assign sram_ifetch.valid = is_sram_fetch;
+assign sram_ifetch.valid = pending_fetch_type == FETCH_SRAM;
 assign sram_ifetch.addr = pc_to_fetch[SRAM_ADDR_MSB:2];
 
 assign periph_bus.clk   = clk;

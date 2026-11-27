@@ -132,12 +132,16 @@ typedef enum logic [1:0] {
 } pc_adder_src_e;
 localparam pc_adder_src_e PC_ADDER_SRC_DEFAULT = PC_ADDER_SRC_CURR_PC;
 
-typedef enum logic [1:0] { // {funct_3[2], funct_3[0}
-    CMP_EQ       = 2'b00,
-    CMP_NE       = 2'b01,
-    CMP_LT       = 2'b10,
-    CMP_GE       = 2'b11
-} cmp_type_e;
+typedef enum logic [2:0] { // {1'b0, funct_3[2], funct_3[0]}, or CMP_TRUE or CMP_FALSE
+    BRANCH_CMP_EQ       = 3'd0, // beq
+    BRANCH_CMP_NE       = 3'd1, // bne
+    BRANCH_CMP_LT       = 3'd2,
+    BRANCH_CMP_GE       = 3'd3,
+    BRANCH_CMP_TRUE     = 3'd4, // Always branch (Jump instruction)
+    BRANCH_CMP_FALSE    = 3'd5, // Never branch (Neither a Jump nor a Branch instruction)
+    BRANCH_CMP_RSVD6    = 3'd6,
+    BRANCH_CMP_RSVD7    = 3'd7
+} branch_cmp_type_e;
 
 typedef enum logic [0:0] { // funct_3[1] 
     CMP_SIGNED   = 1'b0,
@@ -381,8 +385,8 @@ typedef struct packed {
 } AluControls;
 
 typedef struct packed {
+    // TODO: rename?
     logic        is_jump_instr;
-    logic        is_jump_register_instr;
     logic        is_branch_instr;
 } JumpBranchControls;
 
@@ -444,10 +448,9 @@ typedef struct packed {
     // Datapath
     logic [31:0]       left_op;     // rs1, imm, or pc
     logic [31:0]       right_op;    // rs2, imm, or csr
-    logic [31:0]       rs2_reg;     // For stores. TODO: optimize this out
+    logic [31:0]       rs2_csr_reg; // rs2 value to store, or CSR read value
     logic [31:0]       current_pc;
     logic [31:0]       immediate;
-    logic [31:0]       csr_read;
     logic  [4:0]       rs1_index;
     logic  [4:0]       rs2_index;
 
@@ -456,9 +459,9 @@ typedef struct packed {
     logic [2:0]        funct_3;
     AluControls        alu_ctrl;
     JumpBranchControls jump_branch_ctrl;
+    branch_cmp_type_e  branch_cmp_type;
     MemoryControls     mem_ctrl;
     WritebackControls  wb_ctrl;
-    logic              csr_instruction;
     If_Id_Traps        if_id_traps;
     logic              branch_redirect_predicted;
 } DecodeStageRegs;
