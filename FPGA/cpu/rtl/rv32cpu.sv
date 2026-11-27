@@ -64,10 +64,11 @@ logic [31:0]  branch_pc, branch_pc_predicted;
 logic memory_stall;
 
 // Resolved in MEM stage. Flushes IF/ID/EX.
+logic exception_redirect;
 logic exception_entry;  // includes external interrupts
 logic exception_return;
 logic external_interrupt;
-logic [31:2] exception_entry_pc;
+logic [31:0] exception_redirect_pc;
 
 // Pipeline stage flush signals
 logic flush_if_stage;
@@ -89,13 +90,13 @@ assign external_interrupt = machine_special_regs.mstatus.mie && execute_regs.val
                             && (mei_armed || mti_armed || ext_irqs_armed);
 
 // Ext Irq selecter (priority encoder)
-logic [4:0] ext_irq_selected;
+logic [4:0] ext_irq_selected_comb;
 
 always_comb begin
-    ext_irq_selected = '0;
+    ext_irq_selected_comb = '0;
     for (int i = 0; i < 16; i++) begin
         if (external_irqs[i]) begin
-            ext_irq_selected = 5'(i);
+            ext_irq_selected_comb = 5'(i);
             break;
         end
     end
@@ -112,16 +113,14 @@ always_comb begin
     fetch_addr = fetch_regs.current_pc[31:2];
     pc_plus4 = fetch_regs.current_pc + 32'd4;
 
-    if (exception_entry) begin
-        next_pc = {exception_entry_pc, 2'b00};
-    end else if (exception_return) begin
-        next_pc = machine_special_regs.mepc;
+    if (exception_redirect) begin
+        next_pc = exception_redirect_pc;
     end else if (branch_redirect_taken) begin
         next_pc = branch_pc;
-    end else if (branch_redirect_mispredicted) begin
-        next_pc = decode_regs.current_pc + 32'd4;
-    end else if (branch_redirect_predicted) begin
-        next_pc = branch_pc_predicted;
+    // end else if (branch_redirect_mispredicted) begin
+    //     next_pc = decode_regs.current_pc + 32'd4;
+    // end else if (branch_redirect_predicted && !decode_stall) begin
+    //     next_pc = branch_pc_predicted;
     end else begin
         next_pc = pc_plus4;
     end
@@ -287,6 +286,7 @@ always_comb begin
     // EX stage outputs
     alu_ctrl.alu_mux_ctrl  = ALU_MUX_DEFAULT;
     alu_ctrl.ex_mux_ctrl   = EX_MUX_DEFAULT;
+    alu_ctrl.pc_adder_src  = PC_ADDER_SRC_DEFAULT;
     // EX stage inputs
     alu_ctrl.alu_left_mux  = ALU_LEFT_MUX_DIRECT;
     alu_ctrl.alu_left_src  = ALU_LEFT_SRC_DONT_CARE;
@@ -331,6 +331,7 @@ always_comb begin
             alu_ctrl.alu_right_src  = ALU_RIGHT_SRC_DONT_CARE;
             alu_ctrl.alu_mux_ctrl   = ALU_MUX_DEFAULT;
             alu_ctrl.ex_mux_ctrl    = EX_MUX_PC4;
+            alu_ctrl.pc_adder_src   = PC_ADDER_SRC_DIRECT;
             jump_branch_ctrl.is_jump_instr = 1'b1;
             jump_branch_ctrl.is_jump_register_instr = 1'b1;
             wb_ctrl.writeback_en = 1'b1;
@@ -596,6 +597,14 @@ always_comb begin
         end
     end
 
+    if (alu_ctrl.pc_adder_src == PC_ADDER_SRC_DIRECT) begin
+        if (register_writeback_hazard(decode_regs.wb_ctrl, rs1_reg_select)) begin
+            alu_ctrl.pc_adder_src = PC_ADDER_SRC_FWD_EX;
+        end else if (register_writeback_hazard(execute_regs.wb_ctrl, rs1_reg_select)) begin
+            alu_ctrl.pc_adder_src = PC_ADDER_SRC_FWD_MEM;
+        end
+    end
+
     // Store is a special case: ALU gets RS1 + Immediate, and we forward RS2 to the LSU.
     if (mem_ctrl.write_enable) begin
         if (register_writeback_hazard(decode_regs.wb_ctrl, rs2_reg_select)) begin
@@ -627,7 +636,7 @@ always_comb begin
     branch_backwards = instr[31]; // MSB of sign-extended immediate (branch displacement)
     branch_valid     = fetch_regs.valid && jump_branch_ctrl.is_branch_instr;
 
-    branch_redirect_predicted = branch_valid && branch_backwards;
+    branch_redirect_predicted = '0; //branch_valid && branch_backwards;
     address_sum               = fetch_regs.fetch_pc + immediate_bits;
     branch_pc_predicted       = {address_sum[31:1], 1'b0};
 end
@@ -659,8 +668,8 @@ always_ff @(posedge clk) begin
         decode_regs.mem_ctrl               <= mem_ctrl;
         decode_regs.wb_ctrl                <= wb_ctrl;
         // TODO: refactor this
-        decode_regs.wb_ctrl.writeback_en   <= wb_ctrl.writeback_en && !(decode_stall || flush_id_stage);
-        decode_regs.wb_ctrl.csr_writeback_en <= wb_ctrl.csr_writeback_en && !(decode_stall || flush_id_stage);
+        decode_regs.wb_ctrl.writeback_en   <= wb_ctrl.writeback_en && fetch_regs.valid && !(decode_stall || flush_id_stage);
+        decode_regs.wb_ctrl.csr_writeback_en <= wb_ctrl.csr_writeback_en && fetch_regs.valid && !(decode_stall || flush_id_stage);
 
         decode_regs.if_id_traps            <= if_id_traps;
         decode_regs.branch_redirect_predicted <= branch_redirect_predicted;
@@ -693,7 +702,6 @@ always_comb begin
         end
         default: begin
             alu_left = decode_regs.left_op;
-            pc_adder_left = decode_regs.left_op;
             branch_rs1_value = decode_regs.left_op;
         end
     endcase
@@ -710,6 +718,22 @@ always_comb begin
         default: begin
             alu_right = decode_regs.right_op;
             branch_rs2_value = decode_regs.right_op;
+        end
+    endcase
+
+    // JALR uses rs1 + immediate; all other branching uses PC + immediate
+    unique case (decode_regs.alu_ctrl.pc_adder_src)
+        PC_ADDER_SRC_CURR_PC: begin
+            pc_adder_left = decode_regs.current_pc;
+        end
+        PC_ADDER_SRC_DIRECT: begin
+            pc_adder_left = decode_regs.left_op;
+        end
+        PC_ADDER_SRC_FWD_EX: begin
+            pc_adder_left = execute_regs.exec_result;
+        end
+        PC_ADDER_SRC_FWD_MEM: begin
+            pc_adder_left = memory_regs.writeback_data;
         end
     endcase
 
@@ -813,9 +837,7 @@ always_comb begin
         default: compare_result = '0;
     endcase
 
-    // JALR uses rs1 + immediate; all other branching uses PC + immediate
-    base_address = decode_regs.jump_branch_ctrl.is_jump_register_instr ? pc_adder_left[31:0] : decode_regs.current_pc[31:0];
-    address_sum = base_address + decode_regs.immediate[31:0];
+    address_sum = pc_adder_left[31:0] + decode_regs.immediate[31:0];
     branch_pc = {address_sum[31:1], 1'b0};
 
     branch_taken = decode_regs.jump_branch_ctrl.is_branch_instr && compare_result;
@@ -823,26 +845,25 @@ always_comb begin
                             && !decode_regs.branch_redirect_predicted;
 
     // Only handles the case where the branch is predicted as taken but it was not taken.
-    branch_redirect_mispredicted = decode_regs.valid && !branch_taken && decode_regs.branch_redirect_predicted;
+    // branch_redirect_mispredicted = decode_regs.valid && !branch_taken && decode_regs.branch_redirect_predicted;
+    branch_redirect_mispredicted = '0;
 end
 
 // ALU Result Muxes. The multiplier is separated from the ALU because it is
 // on the critical path.
 always_comb begin
-    case (alu_mux_e'(decode_regs.alu_ctrl.alu_mux_ctrl))
+    unique case (alu_mux_e'(decode_regs.alu_ctrl.alu_mux_ctrl))
         ALU_MUX_COMPARE:  alu_result = {31'b0, compare_result};
         ALU_MUX_ADDER:    alu_result = adder_sum;
         ALU_MUX_SHIFT:    alu_result = shifter_result;
         ALU_MUX_LOGIC:    alu_result = logic_result;
-        default:          alu_result = logic_result;
     endcase
 
-    case (ex_mux_e'(decode_regs.alu_ctrl.ex_mux_ctrl))
+    unique case (ex_mux_e'(decode_regs.alu_ctrl.ex_mux_ctrl))
         EX_MUX_MUL_HI:   ex_result = multiplier_full_result[63:32];
         EX_MUX_MUL_LO:   ex_result = multiplier_full_result[31:0];
         EX_MUX_ALU:      ex_result = alu_result;
         EX_MUX_PC4:      ex_result = decode_regs.current_pc + 32'd4;
-        default:         ex_result = alu_result;
     endcase
 end
 
@@ -864,7 +885,6 @@ always_ff @(posedge clk) begin
 
         execute_regs.valid            <= decode_regs.valid && !flush_ex_stage;
         execute_regs.funct_3          <= decode_regs.funct_3;
-        execute_regs.jump_branch_ctrl <= decode_regs.jump_branch_ctrl;
         execute_regs.mem_ctrl         <= decode_regs.mem_ctrl;
         execute_regs.mem_ctrl.write_enable <= decode_regs.mem_ctrl.write_enable && !flush_ex_stage;
         execute_regs.mem_ctrl.read_enable <= decode_regs.mem_ctrl.read_enable && !flush_ex_stage;
@@ -976,11 +996,10 @@ always_ff @(posedge clk) begin
         memory_regs.writeback_data  <= mem_result_mux;
 
         memory_regs.valid            <= execute_regs.valid && !exception_entry; // Skip WB for an instruction that caused a trap
-        memory_regs.jump_branch_ctrl <= execute_regs.jump_branch_ctrl;
         memory_regs.wb_ctrl          <= execute_regs.wb_ctrl;
         // TODO: refactor this
-        memory_regs.wb_ctrl.writeback_en <= execute_regs.wb_ctrl.writeback_en && !exception_entry;
-        memory_regs.wb_ctrl.csr_writeback_en <= execute_regs.wb_ctrl.csr_writeback_en && !exception_entry;
+        memory_regs.wb_ctrl.writeback_en <= execute_regs.valid && execute_regs.wb_ctrl.writeback_en && !exception_entry;
+        memory_regs.wb_ctrl.csr_writeback_en <= execute_regs.valid && execute_regs.wb_ctrl.csr_writeback_en && !exception_entry;
     end
 end
 
@@ -990,6 +1009,7 @@ end
 logic [31:0] mcause_data;
 logic [31:0] mtval_data;
 logic [31:0] mepc_addr;
+logic [31:0] pending_irq_vector_pc_reg;
 logic        mei_entry, mti_entry, ext_irqs_entry;
 If_Id_Traps  carried_traps;
 
@@ -997,7 +1017,6 @@ assign carried_traps = execute_regs.if_id_traps;
 
 // Determine trap type for mcause and trap value for mtval
 always_comb begin
-    logic [4:0] vector_table_index;
     exception_entry    = 1'b0;
     exception_return   = 1'b0; // TODO: handle trap simultaneous to mret
     mei_entry          = 1'b0;
@@ -1006,8 +1025,6 @@ always_comb begin
     mcause_data        = machine_special_regs.mcause;
     mtval_data         = machine_special_regs.mtval;
     mepc_addr          = execute_regs.current_pc;
-    exception_entry_pc = machine_special_regs.mtvec.base;
-    vector_table_index = '0;
     // TODO: mtval_data
 
     // Handle traps in program order (later pipeline stages first)
@@ -1042,21 +1059,20 @@ always_comb begin
         if (mti_armed) begin
             mti_entry        = 1'b1;
             mcause_data = write_mcause(1, IRQ_SRC_MTI);
-            vector_table_index = 5'd7;
 
         end else if (mei_armed) begin
             mei_entry        = 1'b1;
             mcause_data = write_mcause(1, IRQ_SRC_MEI);
-            vector_table_index = 5'd11;
 
         end else if (ext_irqs_armed) begin
             ext_irqs_entry    = 1'b1;
-            vector_table_index = 5'd16 + ext_irq_selected;
-            mcause_data = write_mcause(1, vector_table_index);
+            mcause_data = write_mcause(1, 5'd16 + ext_irq_selected_comb); // TODO: this should be registered
         end
     end
 
-    exception_entry_pc = machine_special_regs.mtvec.base + {25'b0, vector_table_index};
+    exception_redirect = exception_entry || exception_return;
+    exception_redirect_pc = exception_return ? machine_special_regs.mepc : 
+                            (external_interrupt ? pending_irq_vector_pc_reg : {machine_special_regs.mtvec.base, 2'b00});
 end
 
 // Special Registers
@@ -1066,6 +1082,7 @@ always_ff @(posedge clk) begin
     logic        csr_writeback_en;
     logic [3:0]  csr_class_bits;
     logic [7:0]  csr_offset_bits;
+    logic [4:0]  vector_table_index;
 
     csr_regs_wb_data = execute_regs.exec_result;
     csr_writeback_en = execute_regs.valid && execute_regs.wb_ctrl.csr_writeback_en;
@@ -1075,22 +1092,31 @@ always_ff @(posedge clk) begin
     machine_special_regs.mip.mei_pending <= mei_irq;
     machine_special_regs.mip.mti_pending <= mti_irq;
     machine_special_regs.mip.ext_vec_pending <= |external_irqs;
-
+    
     // Interrupt Pending Signals
+    vector_table_index = 5'd7;
+
     if (mti_entry) begin
         mti_armed <= 1'b0;
     end else if (mti_irq && machine_special_regs.mie.mti_enable) begin
         mti_armed <= 1'b1;
+        vector_table_index = 5'd7;
     end
     if (mei_entry) begin
         mei_armed <= 1'b0;
     end else if (mei_irq && machine_special_regs.mie.mei_enable) begin
         mei_armed <= 1'b1;
+        vector_table_index = 5'd11;
     end
     if (ext_irqs_entry) begin
         ext_irqs_armed <= 1'b0;
     end else if (|external_irqs & machine_special_regs.mie.ext_vec_enable) begin
         ext_irqs_armed <= 1'b1;
+        vector_table_index = 5'd16 + ext_irq_selected_comb;
+    end
+
+    if (mei_entry || mti_entry || ext_irqs_entry) begin
+        pending_irq_vector_pc_reg <= {machine_special_regs.mtvec.base, 2'b00} + {25'b0, vector_table_index, 2'b00};
     end
 
     if (!rst_n) begin
@@ -1151,11 +1177,8 @@ end
 
 // X-Register File
 always_ff @(posedge clk) begin
-    if (!memory_stall && memory_regs.valid && memory_regs.wb_ctrl.writeback_en) begin
-        if (memory_regs.wb_ctrl.rd_reg_select != '0) begin
-            // Writeback of ALU result, Load data, or CSR read data
-            x_register_file[memory_regs.wb_ctrl.rd_reg_select] <= memory_regs.writeback_data;
-        end
+    if (!memory_stall && memory_regs.wb_ctrl.writeback_en) begin
+        x_register_file[memory_regs.wb_ctrl.rd_reg_select] <= memory_regs.writeback_data;
     end
 end
 

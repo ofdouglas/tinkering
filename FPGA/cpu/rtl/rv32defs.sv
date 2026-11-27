@@ -123,6 +123,15 @@ typedef enum logic [1:0] {
     EX_STORE_MUX_FWD_MEM    = 2'd3
 } ex_store_mux_e;
 
+// Controls EX stage mux
+typedef enum logic [1:0] {
+    PC_ADDER_SRC_CURR_PC    = 2'd0, // Everything but JALR uses this
+    PC_ADDER_SRC_DIRECT     = 2'd1,
+    PC_ADDER_SRC_FWD_EX     = 2'd2,
+    PC_ADDER_SRC_FWD_MEM    = 2'd3
+} pc_adder_src_e;
+localparam pc_adder_src_e PC_ADDER_SRC_DEFAULT = PC_ADDER_SRC_CURR_PC;
+
 typedef enum logic [1:0] { // {funct_3[2], funct_3[0}
     CMP_EQ       = 2'b00,
     CMP_NE       = 2'b01,
@@ -153,11 +162,11 @@ typedef enum logic [1:0] {
 } ex_mux_e;
 localparam ex_mux_e EX_MUX_DEFAULT = EX_MUX_ALU;
 
-typedef enum logic [2:0] {
-    ALU_MUX_COMPARE = 3'd0,
-    ALU_MUX_ADDER   = 3'd1,
-    ALU_MUX_SHIFT   = 3'd2,
-    ALU_MUX_LOGIC   = 3'd3
+typedef enum logic [1:0] {
+    ALU_MUX_COMPARE = 2'd0,
+    ALU_MUX_ADDER   = 2'd1,
+    ALU_MUX_SHIFT   = 2'd2,
+    ALU_MUX_LOGIC   = 2'd3
 } alu_mux_e;
 localparam alu_mux_e ALU_MUX_DEFAULT = ALU_MUX_LOGIC;
 
@@ -354,10 +363,11 @@ typedef struct packed {
 
 typedef struct packed {
     // Overall control
-    alu_left_src_e  alu_left_src;
+    alu_left_src_e  alu_left_src;   // TODO: can be removed; not used after ID
     alu_left_mux_e  alu_left_mux;
-    alu_right_src_e alu_right_src;
+    alu_right_src_e alu_right_src;   // TODO: can be removed; not used after ID
     alu_right_mux_e alu_right_mux;
+    pc_adder_src_e  pc_adder_src;
     alu_mux_e       alu_mux_ctrl;
     ex_mux_e        ex_mux_ctrl;
     ex_store_mux_e  ex_store_mux_ctrl;
@@ -463,7 +473,6 @@ typedef struct packed {
     // Control path
     logic              valid;
     logic [2:0]        funct_3;
-    JumpBranchControls jump_branch_ctrl;
     MemoryControls     mem_ctrl;
     WritebackControls  wb_ctrl;
     If_Id_Traps        if_id_traps;
@@ -475,7 +484,6 @@ typedef struct packed {
 
     // Control path
     logic              valid;
-    JumpBranchControls jump_branch_ctrl;
     WritebackControls  wb_ctrl;
 } MemoryStageRegs;
 
