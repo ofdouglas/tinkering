@@ -83,12 +83,12 @@ typedef enum logic [0:0] { // funct_3[2]
 
 // Controls ID stage mux
 typedef enum logic [1:0] {
-    ALU_LEFT_SRC_ZERO      = 2'd0,
+    ALU_LEFT_SRC_RSVD0     = 2'd0, // reserved
     ALU_LEFT_SRC_IMM       = 2'd1,
     ALU_LEFT_SRC_PC        = 2'd2,
     ALU_LEFT_SRC_RS1       = 2'd3
 } alu_left_src_e;
-localparam alu_left_src_e ALU_LEFT_SRC_DONT_CARE = ALU_LEFT_SRC_IMM;
+localparam alu_left_src_e ALU_LEFT_SRC_DEFAULT = ALU_LEFT_SRC_RS1;
 
 // Controls ID stage mux
 typedef enum logic [1:0] {
@@ -97,11 +97,11 @@ typedef enum logic [1:0] {
     ALU_RIGHT_SRC_CSR       = 2'd2,
     ALU_RIGHT_SRC_RS2       = 2'd3
 } alu_right_src_e;
-localparam alu_right_src_e ALU_RIGHT_SRC_DONT_CARE = ALU_RIGHT_SRC_IMM;
+localparam alu_right_src_e ALU_RIGHT_SRC_DEFAULT = ALU_RIGHT_SRC_IMM;
 
 // Controls EX stage mux
 typedef enum logic [1:0] {
-    ALU_LEFT_MUX_DEFAULT     = 2'd0,
+    ALU_LEFT_MUX_RSVD0       = 2'd0, // reserved
     ALU_LEFT_MUX_DIRECT      = 2'd1,
     ALU_LEFT_MUX_FWD_EX      = 2'd2,
     ALU_LEFT_MUX_FWD_MEM     = 2'd3
@@ -109,7 +109,7 @@ typedef enum logic [1:0] {
 
 // Controls EX stage mux
 typedef enum logic [1:0] {
-    ALU_RIGHT_MUX_DEFAULT    = 2'd0,
+    ALU_RIGHT_MUX_RSVD0      = 2'd0,
     ALU_RIGHT_MUX_DIRECT     = 2'd1,
     ALU_RIGHT_MUX_FWD_EX     = 2'd2,
     ALU_RIGHT_MUX_FWD_MEM    = 2'd3
@@ -117,8 +117,8 @@ typedef enum logic [1:0] {
 
 // Controls EX stage mux
 typedef enum logic [1:0] {
-    EX_STORE_MUX_DIRECT     = 2'd0,
-    EX_STORE_MUX_CSR        = 2'd1,
+    EX_STORE_MUX_RSVD0      = 2'd0,
+    EX_STORE_MUX_DIRECT     = 2'd1,
     EX_STORE_MUX_FWD_EX     = 2'd2,
     EX_STORE_MUX_FWD_MEM    = 2'd3
 } ex_store_mux_e;
@@ -132,21 +132,16 @@ typedef enum logic [1:0] {
 } pc_adder_src_e;
 localparam pc_adder_src_e PC_ADDER_SRC_DEFAULT = PC_ADDER_SRC_CURR_PC;
 
-typedef enum logic [2:0] { // {1'b0, funct_3[2], funct_3[0]}, or CMP_TRUE or CMP_FALSE
+typedef enum logic [2:0] { 
     BRANCH_CMP_EQ       = 3'd0, // beq
     BRANCH_CMP_NE       = 3'd1, // bne
-    BRANCH_CMP_LT       = 3'd2,
-    BRANCH_CMP_GE       = 3'd3,
-    BRANCH_CMP_TRUE     = 3'd4, // Always branch (Jump instruction)
-    BRANCH_CMP_FALSE    = 3'd5, // Never branch (Neither a Jump nor a Branch instruction)
-    BRANCH_CMP_RSVD6    = 3'd6,
-    BRANCH_CMP_RSVD7    = 3'd7
+    BRANCH_CMP_TRUE     = 3'd2, // Always branch (Jump instruction)
+    BRANCH_CMP_FALSE    = 3'd3, // Never branch (Neither a Jump nor a Branch instruction)
+    BRANCH_CMP_LT_S     = 3'd4, // blt
+    BRANCH_CMP_GE_S     = 3'd5, // bge
+    BRANCH_CMP_LTU      = 3'd6, // bltu
+    BRANCH_CMP_GEU      = 3'd7  // bgeu
 } branch_cmp_type_e;
-
-typedef enum logic [0:0] { // funct_3[1] 
-    CMP_SIGNED   = 1'b0,
-    CMP_UNSIGNED = 1'b1
-} cmp_sign_e;
 
 typedef enum logic [0:0] { // funct_7[5]
    ADDER_CTRL_ADD  = 1'b0,
@@ -173,15 +168,6 @@ typedef enum logic [1:0] {
     ALU_MUX_LOGIC   = 2'd3
 } alu_mux_e;
 localparam alu_mux_e ALU_MUX_DEFAULT = ALU_MUX_LOGIC;
-
-typedef enum logic [2:0] {
-    BRCH_BEQ      = 3'b000,
-    BRCH_BNE      = 3'b001,
-    BRCH_BLT      = 3'b100,
-    BRCH_BGE      = 3'b101,
-    BRCH_BLTU     = 3'b110,
-    BRCH_BGEU     = 3'b111
-} branch_funct_3_e;
 
 typedef enum logic [1:0] {
     MEM_BYTE     = 2'b00,

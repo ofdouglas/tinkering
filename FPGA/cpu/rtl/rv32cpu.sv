@@ -252,11 +252,15 @@ always_comb begin
     alu_ctrl.pc_adder_src  = PC_ADDER_SRC_DEFAULT;
     // EX stage inputs
     alu_ctrl.alu_left_mux  = ALU_LEFT_MUX_DIRECT;
-    alu_ctrl.alu_left_src  = ALU_LEFT_SRC_DONT_CARE;
+    alu_ctrl.alu_left_src  = ALU_LEFT_SRC_DEFAULT;
     alu_ctrl.alu_right_mux = ALU_RIGHT_MUX_DIRECT;
-    alu_ctrl.alu_right_src = ALU_RIGHT_SRC_DONT_CARE;
-    id_left_op        = '0;
-    id_right_op       = '0;
+    alu_ctrl.alu_right_src = ALU_RIGHT_SRC_DEFAULT;
+    alu_ctrl.ex_store_mux_ctrl = EX_STORE_MUX_DIRECT;
+    // Optimization (default to most frequently used)
+    alu_ctrl.logic_ctrl    = LOGIC_OR;
+    alu_ctrl.adder_ctrl    = ADDER_CTRL_ADD;
+    alu_ctrl.pc_adder_src  = PC_ADDER_SRC_CURR_PC;
+    // Control defaults
     is_branch_instr   = '0;
     is_jump_instr     = '0;
     mem_ctrl          = '0;
@@ -264,10 +268,13 @@ always_comb begin
     wb_ctrl.rd_reg_select = instr[11:7];
     wb_ctrl.csr_address = instr[31:20];
 
+    // TODO: can we pass funct_7[5] instead of this bit?
+    alu_ctrl.shift_sign_ctrl = funct_7[5] ? SHIFTER_CTRL_SRA : SHIFTER_CTRL_SRL;
+    alu_ctrl.is_unsigned  = alu_immediate_e'(funct_3) == ALU_SLTIU;
+
     // Decode Opcode and set controls/operands
     case (opcode_e'(opcode))
         OPCODE_LUI: begin
-            alu_ctrl.alu_left_src  = ALU_LEFT_SRC_DONT_CARE;
             alu_ctrl.alu_right_src = ALU_RIGHT_SRC_IMM;
             alu_ctrl.alu_mux_ctrl  = ALU_MUX_LOGIC;
             alu_ctrl.logic_ctrl    = LOGIC_LUI;
@@ -282,8 +289,6 @@ always_comb begin
             wb_ctrl.writeback_en = 1'b1;
         end
         OPCODE_JAL: begin
-            alu_ctrl.alu_left_src  = ALU_LEFT_SRC_DONT_CARE;
-            alu_ctrl.alu_right_src = ALU_RIGHT_SRC_DONT_CARE;
             alu_ctrl.alu_mux_ctrl  = ALU_MUX_DEFAULT;
             alu_ctrl.ex_mux_ctrl   = EX_MUX_PC4;
             is_jump_instr = 1'b1;
@@ -292,8 +297,6 @@ always_comb begin
         OPCODE_JALR: begin
             // JALR uses the PC Adder; re-use left op to save pipeline space
             alu_ctrl.alu_left_src   = ALU_LEFT_SRC_RS1;
-            alu_ctrl.alu_right_src  = ALU_RIGHT_SRC_DONT_CARE;
-            alu_ctrl.alu_mux_ctrl   = ALU_MUX_DEFAULT;
             alu_ctrl.ex_mux_ctrl    = EX_MUX_PC4;
             alu_ctrl.pc_adder_src   = PC_ADDER_SRC_DIRECT;
             is_jump_instr = 1'b1;
@@ -302,9 +305,6 @@ always_comb begin
         OPCODE_BRANCH: begin
             alu_ctrl.alu_left_src  = ALU_LEFT_SRC_RS1;
             alu_ctrl.alu_right_src = ALU_RIGHT_SRC_RS2;
-            alu_ctrl.alu_mux_ctrl = ALU_MUX_COMPARE;
-            alu_ctrl.is_unsigned = (branch_funct_3_e'(funct_3) == BRCH_BLTU) || 
-                                   (branch_funct_3_e'(funct_3) == BRCH_BGEU);
             is_branch_instr = 1'b1;
         end
         OPCODE_LOAD: begin
@@ -326,8 +326,6 @@ always_comb begin
             alu_ctrl.ex_mux_ctrl   = EX_MUX_ALU;
             alu_ctrl.alu_left_src  = ALU_LEFT_SRC_RS1;
             alu_ctrl.alu_right_src = ALU_RIGHT_SRC_IMM;
-            alu_ctrl.is_unsigned  = alu_immediate_e'(funct_3) == ALU_SLTIU;
-            alu_ctrl.shift_sign_ctrl = funct_7[5] ? SHIFTER_CTRL_SRA : SHIFTER_CTRL_SRL;
             wb_ctrl.writeback_en  = 1'b1;
             case (alu_immediate_e'(funct_3))
                 ALU_ADDI:  alu_ctrl.alu_mux_ctrl = ALU_MUX_ADDER;
@@ -336,16 +334,16 @@ always_comb begin
                 ALU_SLTIU: alu_ctrl.alu_mux_ctrl = ALU_MUX_COMPARE;
                 ALU_XORI:  begin
                     alu_ctrl.alu_mux_ctrl = ALU_MUX_LOGIC;   
-                    alu_ctrl.logic_ctrl = LOGIC_XOR;
+                    alu_ctrl.logic_ctrl   = LOGIC_XOR;
                 end
                 ALU_SRAI:  alu_ctrl.alu_mux_ctrl = ALU_MUX_SHIFT;
                 ALU_ORI:   begin
                     alu_ctrl.alu_mux_ctrl = ALU_MUX_LOGIC;   
-                    alu_ctrl.logic_ctrl = LOGIC_OR;
+                    alu_ctrl.logic_ctrl   = LOGIC_OR;
                 end
                 ALU_ANDI:  begin
                     alu_ctrl.alu_mux_ctrl = ALU_MUX_LOGIC;   
-                    alu_ctrl.logic_ctrl = LOGIC_AND;
+                    alu_ctrl.logic_ctrl   = LOGIC_AND;
                 end
                 default:   alu_ctrl.alu_mux_ctrl = ALU_MUX_DEFAULT;
             endcase
@@ -354,10 +352,7 @@ always_comb begin
             alu_ctrl.ex_mux_ctrl   = EX_MUX_ALU;
             alu_ctrl.alu_left_src  = ALU_LEFT_SRC_RS1;
             alu_ctrl.alu_right_src = ALU_RIGHT_SRC_RS2;
-            alu_ctrl.is_unsigned = (alu_register_e'(funct_3) == ALU_SLTU);
-            alu_ctrl.adder_ctrl = ((alu_register_e'(funct_3) == ALU_ADD) && (funct_7[5] == 1'b0))
-                                   ? ADDER_CTRL_ADD : ADDER_CTRL_SUB;
-            alu_ctrl.shift_sign_ctrl = funct_7[5] ? SHIFTER_CTRL_SRA : SHIFTER_CTRL_SRL;
+            alu_ctrl.adder_ctrl = funct_7[5] ? ADDER_CTRL_SUB : ADDER_CTRL_ADD;
             wb_ctrl.writeback_en = 1'b1;
             if (funct_7 == MUL_TYPE_FUNCT7) begin
                 alu_ctrl.ex_mux_ctrl = EX_MUX_MUL_HI;
@@ -397,24 +392,22 @@ always_comb begin
                     ALU_SLTU: alu_ctrl.alu_mux_ctrl = ALU_MUX_COMPARE;
                     ALU_XOR:  begin
                         alu_ctrl.alu_mux_ctrl = ALU_MUX_LOGIC;
-                        alu_ctrl.logic_ctrl = LOGIC_XOR;
+                        alu_ctrl.logic_ctrl   = LOGIC_XOR;
                     end
                     ALU_SRL:  alu_ctrl.alu_mux_ctrl = ALU_MUX_SHIFT;
                     ALU_OR:   begin
                         alu_ctrl.alu_mux_ctrl = ALU_MUX_LOGIC;
-                        alu_ctrl.logic_ctrl = LOGIC_OR;
+                        alu_ctrl.logic_ctrl   = LOGIC_OR;
                     end
                     ALU_AND:  begin
                         alu_ctrl.alu_mux_ctrl = ALU_MUX_LOGIC;
-                        alu_ctrl.logic_ctrl = LOGIC_AND;
+                        alu_ctrl.logic_ctrl   = LOGIC_AND;
                     end
                     default:  alu_ctrl.alu_mux_ctrl = ALU_MUX_DEFAULT;
                 endcase
             end
         end
         OPCODE_FENCE: begin
-            alu_ctrl.alu_left_src  = ALU_LEFT_SRC_DONT_CARE;
-            alu_ctrl.alu_right_src = ALU_RIGHT_SRC_DONT_CARE;
             if_id_traps.illegal_instruction = 1'b1; // Not implemented yet
         end
         OPCODE_SYSTEM: begin
@@ -444,7 +437,6 @@ always_comb begin
                     alu_ctrl.alu_mux_ctrl    = ALU_MUX_LOGIC;
                     alu_ctrl.logic_ctrl      = LOGIC_OR;
                     alu_ctrl.ex_mux_ctrl     = EX_MUX_ALU;
-                    alu_ctrl.ex_store_mux_ctrl = EX_STORE_MUX_CSR;
                     wb_ctrl.writeback_en     = 1'b1;
                     wb_ctrl.csr_writeback_en = 1'b1;
                     wb_ctrl.csr_read         = 1'b1;
@@ -455,7 +447,6 @@ always_comb begin
                     alu_ctrl.alu_mux_ctrl    = ALU_MUX_LOGIC;
                     alu_ctrl.logic_ctrl      = LOGIC_CLEAR;
                     alu_ctrl.ex_mux_ctrl     = EX_MUX_ALU;
-                    alu_ctrl.ex_store_mux_ctrl = EX_STORE_MUX_CSR;
                     wb_ctrl.writeback_en     = 1'b1;
                     wb_ctrl.csr_read         = 1'b1;
                     wb_ctrl.csr_writeback_en = (rs1_reg_select == '0) ? 1'b0 : 1'b1;
@@ -466,7 +457,6 @@ always_comb begin
                     alu_ctrl.alu_mux_ctrl    = ALU_MUX_LOGIC;
                     alu_ctrl.logic_ctrl      = LOGIC_OR;
                     alu_ctrl.ex_mux_ctrl     = EX_MUX_ALU;
-                    alu_ctrl.ex_store_mux_ctrl = EX_STORE_MUX_CSR;
                     wb_ctrl.writeback_en     = 1'b1;
                     wb_ctrl.csr_read         = 1'b1;
                     wb_ctrl.csr_writeback_en = (rs1_reg_select == '0) ? 1'b0 : 1'b1;
@@ -477,7 +467,6 @@ always_comb begin
                     alu_ctrl.alu_mux_ctrl    = ALU_MUX_LOGIC;
                     alu_ctrl.logic_ctrl      = LOGIC_OR;
                     alu_ctrl.ex_mux_ctrl     = EX_MUX_ALU;
-                    alu_ctrl.ex_store_mux_ctrl = EX_STORE_MUX_CSR;
                     wb_ctrl.writeback_en     = 1'b1;
                     wb_ctrl.csr_read         = 1'b1;
                     wb_ctrl.csr_writeback_en = (rs1_reg_select == '0) ? 1'b0 : 1'b1;
@@ -488,7 +477,6 @@ always_comb begin
                     alu_ctrl.alu_mux_ctrl    = ALU_MUX_LOGIC;
                     alu_ctrl.logic_ctrl      = LOGIC_OR;
                     alu_ctrl.ex_mux_ctrl     = EX_MUX_ALU;
-                    alu_ctrl.ex_store_mux_ctrl = EX_STORE_MUX_CSR;
                     wb_ctrl.writeback_en     = 1'b1;
                     wb_ctrl.csr_read         = 1'b1;
                     wb_ctrl.csr_writeback_en = (rs1_reg_select == '0) ? 1'b0 : 1'b1;
@@ -499,7 +487,6 @@ always_comb begin
                     alu_ctrl.alu_mux_ctrl    = ALU_MUX_LOGIC;
                     alu_ctrl.logic_ctrl      = LOGIC_CLEAR;
                     alu_ctrl.ex_mux_ctrl     = EX_MUX_ALU;
-                    alu_ctrl.ex_store_mux_ctrl = EX_STORE_MUX_CSR;
                     wb_ctrl.writeback_en     = 1'b1;
                     wb_ctrl.csr_read         = 1'b1;
                     wb_ctrl.csr_writeback_en = (rs1_reg_select == '0) ? 1'b0 : 1'b1;
@@ -511,8 +498,6 @@ always_comb begin
         end
         default: begin
             if_id_traps.illegal_instruction = 1'b1;
-            alu_ctrl.alu_left_src  = ALU_LEFT_SRC_DONT_CARE;
-            alu_ctrl.alu_right_src = ALU_RIGHT_SRC_DONT_CARE;
             wb_ctrl.writeback_en = 1'b0;
         end
     endcase
@@ -520,15 +505,15 @@ always_comb begin
     unique case ({is_branch_instr, is_jump_instr})
         2'b00:  branch_cmp_type = BRANCH_CMP_FALSE;
         2'b01:  branch_cmp_type = BRANCH_CMP_TRUE;
-        2'b10:  branch_cmp_type = branch_cmp_type_e'({1'b0, funct_3[2], funct_3[0]});
+        2'b10:  branch_cmp_type = branch_cmp_type_e'(funct_3);
         2'b11:  branch_cmp_type = BRANCH_CMP_FALSE; // error
     endcase
 
     unique case (alu_ctrl.alu_left_src)
-        ALU_LEFT_SRC_ZERO:  id_left_op = '0;
         ALU_LEFT_SRC_IMM:   id_left_op = immediate_bits;
         ALU_LEFT_SRC_PC:    id_left_op = fetch_regs.fetch_pc;
         ALU_LEFT_SRC_RS1:   id_left_op = rs1_reg_mux;
+        ALU_LEFT_SRC_RSVD0: id_left_op = rs1_reg_mux;
     endcase
 
     unique case (alu_ctrl.alu_right_src)
@@ -630,7 +615,7 @@ always_ff @(posedge clk) begin
         // Data path
         decode_regs.left_op                <= id_left_op;
         decode_regs.right_op               <= id_right_op;
-        decode_regs.rs2_csr_reg            <= (alu_ctrl.ex_store_mux_ctrl == EX_STORE_MUX_CSR) ? csr_read_value : rs2_reg_mux;
+        decode_regs.rs2_csr_reg            <= csr_instruction ? csr_read_value : rs2_reg_mux;
         decode_regs.current_pc             <= fetch_regs.fetch_pc;
         decode_regs.immediate              <= immediate_bits;
         decode_regs.rs1_index              <= rs1_reg_select;
@@ -662,7 +647,7 @@ logic [31:0] alu_left, alu_right, rs2_store_value, pc_adder_left;
 logic [31:0] logic_result, shifter_result, adder_sum, alu_result, ex_result;
 logic left_sign, right_sign;
 logic negative_flag;
-logic cmp_less_than;
+logic cmp_less_than, cmp_less_than_signed;
 
 // Operand muxing
 always_comb begin
@@ -707,7 +692,7 @@ always_comb begin
     endcase
 
     unique case (decode_regs.alu_ctrl.ex_store_mux_ctrl)
-        EX_STORE_MUX_CSR, EX_STORE_MUX_DIRECT: begin
+        EX_STORE_MUX_RSVD0, EX_STORE_MUX_DIRECT: begin
             rs2_store_value = decode_regs.rs2_csr_reg;
         end
         EX_STORE_MUX_FWD_EX: begin
@@ -783,25 +768,23 @@ end
 // Use the comparator for both branches and SLT instructions
 // TODO: can we improve timing by using a separate comparator for SLT, SLTU, etc?
 always_comb begin
-    logic [32:0] cmp_wide_left, cmp_wide_right;
     logic [31:0] base_address, address_sum;
     logic equal_flag;
     logic compare_result;
 
-    equal_flag     = alu_left == alu_right;
-    cmp_wide_left  = {left_sign, alu_left};
-    cmp_wide_right = {right_sign, alu_right};
-    cmp_less_than  = $signed(cmp_wide_left) < $signed(cmp_wide_right);
+    equal_flag           = alu_left == alu_right;
+    cmp_less_than        = $unsigned(alu_left) < $unsigned(alu_right);
+    cmp_less_than_signed = (alu_left[31] ^ alu_right[31]) ? alu_left[31] : cmp_less_than;
 
     unique case (branch_cmp_type_e'(decode_regs.branch_cmp_type))
         BRANCH_CMP_EQ:    compare_result = equal_flag;
         BRANCH_CMP_NE:    compare_result = ~equal_flag;
-        BRANCH_CMP_LT:    compare_result = cmp_less_than;
-        BRANCH_CMP_GE:    compare_result = ~cmp_less_than;
-        BRANCH_CMP_TRUE:  compare_result = 1'b1;
-        BRANCH_CMP_FALSE: compare_result = 1'b0;
-        BRANCH_CMP_RSVD6: compare_result = 1'b0;
-        BRANCH_CMP_RSVD7: compare_result = 1'b0;
+        BRANCH_CMP_TRUE:  compare_result = 1'b1;                    // Jump instruction
+        BRANCH_CMP_FALSE: compare_result = 1'b0;                    // Not a jump or a branch
+        BRANCH_CMP_LT_S:  compare_result = cmp_less_than_signed;
+        BRANCH_CMP_GE_S:  compare_result = ~cmp_less_than_signed;
+        BRANCH_CMP_LTU:   compare_result = cmp_less_than;
+        BRANCH_CMP_GEU:   compare_result = ~cmp_less_than;
     endcase
 
     address_sum = pc_adder_left[31:0] + decode_regs.immediate[31:0];
@@ -818,7 +801,7 @@ end
 // on the critical path.
 always_comb begin
     unique case (alu_mux_e'(decode_regs.alu_ctrl.alu_mux_ctrl))
-        ALU_MUX_COMPARE:  alu_result = {31'b0, cmp_less_than};
+        ALU_MUX_COMPARE:  alu_result = {31'b0, decode_regs.alu_ctrl.is_unsigned ? cmp_less_than : cmp_less_than_signed};
         ALU_MUX_ADDER:    alu_result = adder_sum;
         ALU_MUX_SHIFT:    alu_result = shifter_result;
         ALU_MUX_LOGIC:    alu_result = logic_result;
