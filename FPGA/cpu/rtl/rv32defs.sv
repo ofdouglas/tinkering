@@ -381,6 +381,15 @@ typedef struct packed {
     logic zero_extend;
 } MemoryControls;
 
+typedef struct packed {
+    alu_mux_e         alu_mux_ctrl;
+    ex_mux_e          ex_mux_ctrl;
+    alu_logic_e       logic_ctrl;
+    mult_ctrl_t       mul_ctrl;
+    branch_cmp_type_e branch_cmp_type;
+    MemoryControls    mem_ctrl;
+} DecodeRomWord;
+
 // The `writeback_en` signals are the source of truth for WB. Decode clears them
 // in case of a bubble / flush / exception, or if rd == 0.
 typedef struct packed {

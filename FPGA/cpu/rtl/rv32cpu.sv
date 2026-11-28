@@ -1,7 +1,9 @@
 import RiscV_32_Definitions::*;
 
 module rv32cpu #(
-    parameter logic [31:0] RESET_PC = 32'h0001_0000
+    parameter logic [31:0] RESET_PC = 32'h0001_0000,
+    parameter bit USE_BRAM_DECODER = 1'b1,
+    parameter bit SAME_CYCLE_CSR_READ = 1'b1
 ) (
     input  logic                clk,
     input  logic                rst_n,
@@ -80,46 +82,44 @@ assign flush_ex_stage = exception_redirect;
 ///////////////////////////////////////////////////////////////////////////////
 // Stage 1: Instruction Fetch
 ///////////////////////////////////////////////////////////////////////////////
-logic [31:0] next_pc, pc_plus4;
+logic [31:0] next_pc;
 
 // Address generation
 always_comb begin
-    fetch_addr = fetch_regs.current_pc[31:2];
-    pc_plus4 = fetch_regs.current_pc + 32'd4;
-
     if (exception_redirect) begin
         next_pc = exception_redirect_pc;
     end else if (branch_redirect_taken) begin
         next_pc = branch_pc;
-    // end else if (branch_redirect_mispredicted) begin
-    //     next_pc = decode_regs.current_pc + 32'd4;
-    // end else if (branch_redirect_predicted && !decode_stall) begin
-    //     next_pc = branch_pc_predicted;
+    end else if (branch_redirect_mispredicted) begin
+        next_pc = decode_regs.current_pc + 32'd4;
+    end else if (branch_redirect_predicted && !decode_stall) begin
+        next_pc = branch_pc_predicted;
     end else begin
-        next_pc = pc_plus4;
+        next_pc = fetch_regs.current_pc + 32'd4;
     end
 
+    fetch_addr = fetch_regs.current_pc[31:2];
     next_fetch_addr = next_pc[31:2];
 end
 
 always_ff @(posedge clk) begin
+    logic is_valid, flush_needed;
+    flush_needed = decode_stall || memory_stall || flush_if_stage;
+    is_valid = fetch_valid && !flush_needed;
+
     if (!rst_n) begin
         fetch_regs.valid <= '0;
         fetch_regs.current_pc <= RESET_PC;
     end else if (memory_stall || (decode_stall && !flush_if_stage)) begin
         fetch_regs <= fetch_regs;
     end else begin
-        fetch_regs.valid        <= 1'b0;
+        fetch_regs.valid        <= is_valid;
         fetch_regs.unaligned_pc <= next_pc[1:0] != '0;
         fetch_regs.access_fault <= fetch_fault; // TODO: this and valid at the same time?
         fetch_regs.instruction  <= instruction_fetch;
         fetch_regs.fetch_pc     <= fetch_regs.current_pc;
 
-        if (flush_if_stage) begin
-            fetch_regs.valid      <= 1'b0;
-            fetch_regs.current_pc <= next_pc;
-        end else if (fetch_valid) begin
-            fetch_regs.valid      <= 1'b1;
+        if (flush_if_stage || fetch_valid) begin
             fetch_regs.current_pc <= next_pc;
         end
     end
@@ -159,13 +159,13 @@ logic              csr_read_addr_invalid;
 logic              csr_stall; // Stall on reading CSR reg file
 logic              load_use_stall;
 
-rv32_special_regs csr_file(
+rv32_special_regs #(.SAME_CYCLE_CSR_READ(SAME_CYCLE_CSR_READ)) csr_file(
     .clk(clk),
     .rst_n(rst_n),
     .rd_class_bits(csr_address[11:8]),
     .rd_offset_bits(csr_address[7:0]),
     .csr_read_value(csr_read_value),
-    .read_enable(csr_instruction && !csr_response_ready),
+    .read_enable(csr_instruction && (SAME_CYCLE_CSR_READ || !csr_response_ready)),
     .response_ready(csr_response_ready),
     .rd_addr_invalid(csr_read_addr_invalid),
     .wr_class_bits(execute_regs.wb_ctrl.csr_address[11:8]),
@@ -250,9 +250,13 @@ always_comb begin
         ALU_RIGHT_SRC_RS2:   id_right_op = rs2_reg_mux;
     endcase
 
-    csr_wb_stall = csr_instruction && (
-        csr_writeback_hazard(decode_regs.wb_ctrl, csr_address) || 
-        csr_writeback_hazard(execute_regs.wb_ctrl, csr_address));
+    // Potentially more expensive than it's worth -- csr_address is somewhat wide.
+    // csr_wb_stall = csr_instruction && (
+    //     csr_writeback_hazard(decode_regs.wb_ctrl, csr_address) || 
+    //     csr_writeback_hazard(execute_regs.wb_ctrl, csr_address));
+
+    csr_wb_stall = csr_instruction &&
+        (decode_regs.wb_ctrl.csr_writeback_en || execute_regs.wb_ctrl.csr_writeback_en);
 
     csr_read_stall = csr_read_hazard(decode_regs.wb_ctrl, rs1_reg_select) || 
                      csr_read_hazard(execute_regs.wb_ctrl, rs1_reg_select);
@@ -312,46 +316,72 @@ always_comb begin
     branch_backwards = fetch_regs.instruction[31]; // MSB of sign-extended immediate (branch displacement)
     branch_valid     = fetch_regs.valid && is_branch_instr;
 
-    branch_redirect_predicted = '0; //branch_valid && branch_backwards;
+    branch_redirect_predicted = branch_valid && branch_backwards;
     address_sum               = fetch_regs.fetch_pc + immediate_bits;
     branch_pc_predicted       = {address_sum[31:1], 1'b0};
 end
 
-always_ff @(posedge clk) begin
-    logic is_valid, is_issued;
-    is_valid  = fetch_regs.valid && !(decode_stall || flush_id_stage);
-    is_issued = is_valid && !if_id_traps.illegal_instruction;
+logic id_valid, id_issued;
+assign id_valid = fetch_regs.valid && !(decode_stall || flush_id_stage);
+assign id_issued = id_valid && !if_id_traps.illegal_instruction;
 
-    // TODO: handle  if_id_traps.illegal_instruction.  is_valid should be mutually
+DecodeStageRegs decode_pipe;
+if (USE_BRAM_DECODER) begin : gen_bram_decoder
+    DecodeRomWord rom_ctrl;
+    rv32_decoder_bram control_rom (
+        .clk(clk),
+        .enable(!memory_stall || !rst_n),
+        .issue(rst_n && id_issued),
+        .instruction(fetch_regs.instruction),
+        .controls(rom_ctrl)
+    );
+
+    // Both sources advance on the same edge. Forwarding selects, bit 30
+    // (SUB/SRA), operands and writeback qualifications come from ID flops.
+    always_comb begin
+        decode_regs = decode_pipe;
+        decode_regs.alu_ctrl.alu_mux_ctrl = rom_ctrl.alu_mux_ctrl;
+        decode_regs.alu_ctrl.ex_mux_ctrl  = rom_ctrl.ex_mux_ctrl;
+        decode_regs.alu_ctrl.logic_ctrl   = rom_ctrl.logic_ctrl;
+        decode_regs.alu_ctrl.mul_ctrl     = rom_ctrl.mul_ctrl;
+        decode_regs.branch_cmp_type       = rom_ctrl.branch_cmp_type;
+        decode_regs.mem_ctrl              = rom_ctrl.mem_ctrl;
+    end
+end else begin : gen_logic_decoder
+    assign decode_regs = decode_pipe;
+end
+
+always_ff @(posedge clk) begin
+    // TODO: handle  if_id_traps.illegal_instruction.  id_valid should be mutually
     // exclusive with illegal_instruction.
 
     if (!rst_n) begin
-        decode_regs.valid <= '0;
-        decode_regs.branch_cmp_type <= BRANCH_CMP_FALSE;
-        decode_regs.wb_ctrl.writeback_en <= '0;
-        decode_regs.wb_ctrl.csr_writeback_en <= '0;
+        decode_pipe.valid <= '0;
+        decode_pipe.branch_cmp_type <= BRANCH_CMP_FALSE;
+        decode_pipe.wb_ctrl.writeback_en <= '0;
+        decode_pipe.wb_ctrl.csr_writeback_en <= '0;
     end else if (memory_stall) begin
-        decode_regs <= decode_regs;
+        decode_pipe <= decode_pipe;
     end else begin
         // Data path
-        decode_regs.left_op                <= id_left_op;
-        decode_regs.right_op               <= id_right_op;
-        decode_regs.rs2_csr_reg            <= csr_instruction ? csr_read_value : rs2_reg_mux;
-        decode_regs.current_pc             <= fetch_regs.fetch_pc;
-        decode_regs.immediate              <= immediate_bits;
-        decode_regs.rs1_index              <= rs1_reg_select;
-        decode_regs.rs2_index              <= rs2_reg_select;
+        decode_pipe.left_op                <= id_left_op;
+        decode_pipe.right_op               <= id_right_op;
+        decode_pipe.rs2_csr_reg            <= csr_instruction ? csr_read_value : rs2_reg_mux;
+        decode_pipe.current_pc             <= fetch_regs.fetch_pc;
+        decode_pipe.immediate              <= immediate_bits;
+        decode_pipe.rs1_index              <= rs1_reg_select;
+        decode_pipe.rs2_index              <= rs2_reg_select;
 
         // Control path
-        decode_regs.valid                  <= is_valid;
-        decode_regs.funct_3                <= funct_3;
-        decode_regs.alu_ctrl               <= final_alu_ctrl;
-        decode_regs.branch_cmp_type        <= is_issued ? branch_cmp_type : BRANCH_CMP_FALSE;
-        decode_regs.mem_ctrl               <= is_issued ? mem_ctrl : invalidate_memory_ctrl(mem_ctrl);
-        decode_regs.wb_ctrl                <= is_issued ? wb_ctrl  : invalidate_writeback_ctrl(wb_ctrl);
+        decode_pipe.valid                  <= id_valid;
+        decode_pipe.funct_3                <= funct_3;
+        decode_pipe.alu_ctrl               <= final_alu_ctrl;
+        decode_pipe.branch_cmp_type        <= id_issued ? branch_cmp_type : BRANCH_CMP_FALSE;
+        decode_pipe.mem_ctrl               <= id_issued ? mem_ctrl : invalidate_memory_ctrl(mem_ctrl);
+        decode_pipe.wb_ctrl                <= id_issued ? wb_ctrl  : invalidate_writeback_ctrl(wb_ctrl);
   
-        decode_regs.if_id_traps               <= if_id_traps;
-        decode_regs.branch_redirect_predicted <= branch_redirect_predicted;
+        decode_pipe.if_id_traps               <= if_id_traps;
+        decode_pipe.branch_redirect_predicted <= branch_redirect_predicted;
     end
 end
 
@@ -501,8 +531,8 @@ always_comb begin
     branch_redirect_taken = compare_result && !decode_regs.branch_redirect_predicted;
 
     // Only handles the case where the branch is predicted as taken but it was not taken.
-    // branch_redirect_mispredicted = !branch_taken && decode_regs.branch_redirect_predicted;
-    branch_redirect_mispredicted = '0;
+    branch_redirect_mispredicted = !compare_result && decode_regs.branch_redirect_predicted;
+    // branch_redirect_mispredicted = '0;
 end
 
 // ALU Result Muxes. The multiplier is separated from the ALU because it is

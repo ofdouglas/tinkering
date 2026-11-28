@@ -62,11 +62,13 @@ SYSTEM_TB_SRCS = \
 	$(FPGA_DIR)/rtl/spi_master.sv \
 	$(CPU_DIR)/rtl/cpu_config_pkg.sv \
 	$(CPU_DIR)/rtl/bus_interface.sv \
+	$(CPU_DIR)/rtl/bus_adapter.sv \
 	$(CPU_DIR)/rtl/block_rom.sv \
 	$(CPU_DIR)/rtl/block_sram.sv \
 	$(CPU_DIR)/rtl/rv32defs.sv \
 	$(CPU_DIR)/rtl/rv32cpu.sv \
 	$(CPU_DIR)/rtl/rv32csr.sv \
+	$(CPU_DIR)/rtl/rv32csr_same_cycle.sv \
 	$(CPU_DIR)/rtl/rv32decoder.sv \
 	$(CPU_DIR)/rtl/debug_uart_controller.sv \
 	$(CPU_DIR)/rtl/gpio.sv \

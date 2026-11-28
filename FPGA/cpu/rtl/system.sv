@@ -1,6 +1,9 @@
 import cpu_config_pkg::*;
 
-module system(
+module system #(
+    parameter bit USE_BRAM_DECODER = 1'b0,
+    parameter bit SAME_CYCLE_CSR_READ = 1'b1
+) (
     input  logic clk_in,
     output logic [7:0] led,
     output logic uart_tx_out,
@@ -85,10 +88,18 @@ logic mei_irq;
 assign mei_irq = '0;
 assign external_irqs = {15'b0, uart_irq_out};
 
-// Peripheral bus
+// Peripheral bus. Adapter is a 1-cycle pipeline, so the CPU-facing and
+// peripheral-facing sides are separate interface instances.
 bus_slave_interface #(.ADDR_MSB(PERIPH_ADDR_MSB+3)) periph_bus();
+bus_slave_interface #(.ADDR_MSB(PERIPH_ADDR_MSB+3)) periph_bus_reg();
+
+bus_adapter #(.ADDR_MSB(PERIPH_ADDR_MSB+3)) periph_bus_adapter (
+    .bus_in (periph_bus.slave),
+    .bus_out(periph_bus_reg.master)
+);
+
 system_peripherals #(.ADDR_MSB(PERIPH_ADDR_MSB+3)) peripherals (
-    .bus(periph_bus.slave),
+    .bus(periph_bus_reg.slave),
     .sys_gpio_led_enables(gpio_led_enables),
     .uart_irq_out(uart_irq_out),
     .uart_tx_out(uart_tx_out),
@@ -101,6 +112,8 @@ system_peripherals #(.ADDR_MSB(PERIPH_ADDR_MSB+3)) peripherals (
     .mtime(mtime),
     .reset_request(watchdog_reset_request)
 );
+
+
 assign led = {debug_leds, gpio_led_enables[3:0]};
 
 // System bus. address_bus[31:28] selects regions
@@ -287,6 +300,9 @@ assign periph_bus.wr_strobe = byte_enables;
 assign periph_bus.wr_data = data_write_bus;
 assign periph_bus.addr = address_bus[PERIPH_ADDR_MSB+3:2];
 
+assign periph_bus_reg.clk   = clk;
+assign periph_bus_reg.rst_n = system_rst_n;
+
 assign memory_access_error = cpu_request && (periph_trap || (region_rom && is_write) ||
                                             !(region_rom || region_ram || region_periph));
 
@@ -302,7 +318,10 @@ always_ff @(posedge clk) begin
     end
 end
 
-rv32cpu cpu(
+rv32cpu #(
+    .USE_BRAM_DECODER(USE_BRAM_DECODER),
+    .SAME_CYCLE_CSR_READ(SAME_CYCLE_CSR_READ)
+) cpu(
     .clk               (clk),
     .rst_n             (system_rst_n),
     .instruction_fetch (instruction_fetch),

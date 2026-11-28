@@ -58,8 +58,12 @@ generate_target all [get_ips clk_wiz_0]
 set rtl_files [list \
     [file join $rtl_dir cpu_config_pkg.sv] \
     [file join $rtl_dir bus_interface.sv] \
+    [file join $rtl_dir bus_adapter.sv] \
     [file join $rtl_dir rv32defs.sv] \
+    [file join $rtl_dir rv32decoder.sv] \
     [file join $rtl_dir rv32cpu.sv] \
+    [file join $rtl_dir rv32csr.sv] \
+    [file join $rtl_dir rv32csr_same_cycle.sv] \
     [file join $rtl_dir reset_control.sv] \
     [file join $rtl_dir block_rom.sv] \
     [file join $rtl_dir block_sram.sv] \

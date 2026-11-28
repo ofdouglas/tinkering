@@ -1,4 +1,6 @@
-module rv32_special_regs (
+module rv32_special_regs #(
+    parameter bit SAME_CYCLE_CSR_READ = 1'b0
+) (
     input   logic clk,
     input   logic rst_n,
 
@@ -219,104 +221,79 @@ end
 // CSR Read
 ///////////////////////////////////////////////////////////////////////////////
 
-typedef enum logic [1:0] {
-    FSM_STATE_IDLE     = 2'd0,
-    FSM_STATE_READ     = 2'd1,
-    FSM_STATE_RESPONSE = 2'd2,
-    FSM_STATE_INVALID  = 2'd3
-} fsm_state_e;
-
-fsm_state_e fsm_state_reg;
-
-// Pipeline Input Registers
-logic [3:0] csr_class_reg;
-logic [7:0] csr_offset_reg;
-
-// Combinational Logic
-logic [31:0] csr_read_mux;
-logic        read_valid;
-
-// Pipeline Output Registers
-logic [31:0] csr_read_reg;
-logic        read_valid_reg;
-
 MachineSpecialRegs machine_special_regs;
+logic [3:0] read_class;
+logic [7:0] read_offset;
+logic [31:0] read_data;
+logic read_invalid;
 
-always_comb begin
-    read_valid = 1'b1;
-    case (csr_class_e'(csr_class_reg))
-        CSR_CLASS_MACHINE_RW: begin
-            case (csr_machine_rw_offset_e'(csr_offset_reg))
-                CSR_ADDRESS_MSTATUS: csr_read_mux = read_mstatus(machine_special_regs.mstatus);
-                CSR_ADDRESS_MISA:    csr_read_mux = MISA_VALUE;
-                CSR_ADDRESS_MIE:     csr_read_mux = read_mie(machine_special_regs.mie);
-                CSR_ADDRESS_MIP:     csr_read_mux = read_mip(machine_special_regs.mip);
-                CSR_ADDRESS_MTVEC:   csr_read_mux = machine_special_regs.mtvec;
-                CSR_ADDRESS_MEPC:    csr_read_mux = machine_special_regs.mepc;
-                CSR_ADDRESS_MCAUSE:  csr_read_mux = machine_special_regs.mcause;
-                CSR_ADDRESS_MTVAL:   csr_read_mux = machine_special_regs.mtval;
-                default:             read_valid = 1'b0;
-            endcase
-        end
-        CSR_CLASS_MACHINE_AUX_RW: begin
-            // Not implemented yet
-            read_valid = 1'b0;
-        end
-        CSR_CLASS_MACHINE_TIME: begin
-            // Not implemented yet
-            read_valid = 1'b0;
-        end
-        CSR_CLASS_MACHINE_INFO: begin
-            case (csr_machine_info_offset_e'(csr_offset_reg))
-                CSR_ADDRESS_MVENDORID:  csr_read_mux = 32'h00000000;
-                CSR_ADDRESS_MARCHID:    csr_read_mux = 32'h000000FD;
-                CSR_ADDRESS_MIMPID:     csr_read_mux = `RTL_BUILD_ID;
-                CSR_ADDRESS_MHARTID:    csr_read_mux = 32'h00000000;
-                CSR_ADDRESS_MCONFIGPTR: csr_read_mux = 32'h00000000;
-                default:                read_valid = 1'b0;
-            endcase
-        end
-        default: begin
-            read_valid = 1'b1;
-        end
-    endcase
-end
+rv32csr_same_cycle #(.BUILD_ID(`RTL_BUILD_ID)) read_mux (
+    .regs(machine_special_regs),
+    .rd_class(read_class),
+    .rd_offset(read_offset),
+    .value(read_data),
+    .addr_invalid(read_invalid)
+);
 
-assign csr_read_value = csr_read_reg;
+if (SAME_CYCLE_CSR_READ) begin : gen_same_cycle_read
+    assign read_class = rd_class_bits;
+    assign read_offset = rd_offset_bits;
+    assign csr_read_value = read_data;
+    assign response_ready = 1'b1;
+    assign rd_addr_invalid = read_enable && read_invalid;
+end else begin : gen_registered_read
+    typedef enum logic [1:0] {
+        FSM_STATE_IDLE     = 2'd0,
+        FSM_STATE_READ     = 2'd1,
+        FSM_STATE_RESPONSE = 2'd2,
+        FSM_STATE_INVALID  = 2'd3
+    } fsm_state_e;
 
-always_ff @(posedge clk) begin
-    if (!rst_n) begin
-        fsm_state_reg <= FSM_STATE_IDLE;
-        response_ready   <= 1'b0;
-        rd_addr_invalid <= 1'b0;
-    end else begin
-        response_ready   <= 1'b0;
-        rd_addr_invalid <= 1'b0;
+    fsm_state_e fsm_state_reg;
 
-        csr_read_reg   <= csr_read_mux;
-        read_valid_reg <= read_valid;
+    logic [3:0] csr_class_reg;
+    logic [7:0] csr_offset_reg;
+    logic [31:0] csr_read_reg;
+    logic read_valid_reg;
 
-        case (fsm_state_reg)
-            FSM_STATE_IDLE: begin
-                if (read_enable) begin
-                    fsm_state_reg  <= FSM_STATE_READ;
-                    csr_class_reg  <= rd_class_bits;
-                    csr_offset_reg <= rd_offset_bits;
+    assign read_class = csr_class_reg;
+    assign read_offset = csr_offset_reg;
+    assign csr_read_value = csr_read_reg;
+
+    always_ff @(posedge clk) begin
+        if (!rst_n) begin
+            fsm_state_reg <= FSM_STATE_IDLE;
+            response_ready   <= 1'b0;
+            rd_addr_invalid <= 1'b0;
+        end else begin
+            response_ready   <= 1'b0;
+            rd_addr_invalid <= 1'b0;
+
+            csr_read_reg   <= read_data;
+            read_valid_reg <= !read_invalid;
+
+            case (fsm_state_reg)
+                FSM_STATE_IDLE: begin
+                    if (read_enable) begin
+                        fsm_state_reg  <= FSM_STATE_READ;
+                        csr_class_reg  <= rd_class_bits;
+                        csr_offset_reg <= rd_offset_bits;
+                    end
                 end
-            end
-            FSM_STATE_READ: begin
-                fsm_state_reg     <= FSM_STATE_RESPONSE;
-            end
-            FSM_STATE_RESPONSE: begin
-                fsm_state_reg     <= FSM_STATE_IDLE;
-                response_ready    <= 1'b1;
-                rd_addr_invalid   <= !read_valid_reg;
-            end
-            FSM_STATE_INVALID: begin
-                fsm_state_reg     <= FSM_STATE_IDLE;
-                rd_addr_invalid   <= 1'b1;
-            end
-        endcase
+                FSM_STATE_READ: begin
+                    fsm_state_reg     <= FSM_STATE_RESPONSE;
+                end
+                FSM_STATE_RESPONSE: begin
+                    fsm_state_reg     <= FSM_STATE_IDLE;
+                    response_ready    <= 1'b1;
+                    rd_addr_invalid   <= !read_valid_reg;
+                end
+                FSM_STATE_INVALID: begin
+                    fsm_state_reg     <= FSM_STATE_IDLE;
+                    rd_addr_invalid   <= 1'b1;
+                end
+            endcase
+        end
     end
 end
 
