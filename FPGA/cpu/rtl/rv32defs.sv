@@ -366,7 +366,6 @@ typedef struct packed {
     adder_ctrl_e    adder_ctrl;
     shift_sign_e    shift_sign_ctrl;
     alu_logic_e     logic_ctrl;
-    logic           is_unsigned;
     mult_ctrl_t     mul_ctrl;
 } AluControls;
 
@@ -401,6 +400,17 @@ typedef struct packed {
     // logic    breakpoint_instruction
 } If_Id_Traps;
 
+function automatic WritebackControls invalidate_writeback_ctrl(WritebackControls ctrl);
+    ctrl.writeback_en = '0;
+    ctrl.csr_writeback_en = '0;
+    return ctrl;
+endfunction
+
+function automatic MemoryControls invalidate_memory_ctrl(MemoryControls ctrl);
+    ctrl.read_enable = '0;
+    ctrl.write_enable = '0;
+    return ctrl;
+endfunction
 
 function automatic logic register_writeback_hazard(WritebackControls wb_ctrl, logic [4:0] reg_select);
     return wb_ctrl.writeback_en && (wb_ctrl.rd_reg_select == reg_select);
@@ -455,7 +465,7 @@ typedef struct packed {
 typedef struct packed {
     // Datapath
     logic [31:0]       exec_result; // Address, or WB data for main datapath or CSRs
-    logic [31:0]       rs2_csr_reg;     // Memory store data, or CSR read -> x-registers
+    logic [31:0]       rs2_csr_reg; // Memory store data, or CSR read -> x-registers
     logic [31:0]       current_pc;
     logic  [4:0]       rs2_index;
 

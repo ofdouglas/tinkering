@@ -310,10 +310,10 @@ module cpu_tb;
         $display("cputest:   bus    valid=%0d addr=0x%08x wr_strobe=0x%x wr_data=0x%08x rd_valid=%0d",
                  valid, {addr, 2'b00}, wr_strobe, wr_data, rd_valid);
         $display("cputest:   csr    mepc=0x%08x mcause=0x%08x mtval=0x%08x mtvec=0x%08x",
-                 dut.machine_special_regs.mepc,
-                 dut.machine_special_regs.mcause,
-                 dut.machine_special_regs.mtval,
-                 {dut.machine_special_regs.mtvec.base, 2'b00});
+                 dut.csr_file.machine_special_regs.mepc,
+                 dut.csr_file.machine_special_regs.mcause,
+                 dut.csr_file.machine_special_regs.mtval,
+                 {dut.csr_file.machine_special_regs.mtvec.base, 2'b00});
         $display("cputest:   sp(x2)=0x%08x gp(x3)=0x%08x",
                  dut.x_register_file[2], dut.x_register_file[3]);
         if (dump_regs_on_fail) begin

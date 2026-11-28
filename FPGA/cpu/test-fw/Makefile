@@ -28,6 +28,7 @@ RTL_SRCS := $(CPU_DIR)/rtl/cpu_config_pkg.sv \
             $(CPU_DIR)/sim/test_data_pkg.sv \
             $(CPU_DIR)/rtl/rv32defs.sv \
             $(CPU_DIR)/rtl/rv32cpu.sv \
+			$(CPU_DIR)/rtl/rv32csr.sv \
             $(CPU_DIR)/rtl/bus_interface.sv \
             $(CPU_DIR)/rtl/block_sram.sv \
             $(CPU_DIR)/sim/test_sram_block.sv \

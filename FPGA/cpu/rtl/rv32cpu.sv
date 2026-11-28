@@ -111,18 +111,18 @@ always_ff @(posedge clk) begin
     end else if (memory_stall || (decode_stall && !flush_if_stage)) begin
         fetch_regs <= fetch_regs;
     end else begin
+        fetch_regs.valid        <= 1'b0;
         fetch_regs.unaligned_pc <= next_pc[1:0] != '0;
-        fetch_regs.valid <= 1'b0;
         fetch_regs.access_fault <= fetch_fault; // TODO: this and valid at the same time?
         fetch_regs.instruction  <= instruction_fetch;
         fetch_regs.fetch_pc     <= fetch_regs.current_pc;
 
         if (flush_if_stage) begin
+            fetch_regs.valid      <= 1'b0;
             fetch_regs.current_pc <= next_pc;
-            fetch_regs.valid <= 1'b0;
         end else if (fetch_valid) begin
+            fetch_regs.valid      <= 1'b1;
             fetch_regs.current_pc <= next_pc;
-            fetch_regs.valid <= 1'b1;
         end
     end
 end
@@ -223,6 +223,7 @@ always_comb begin
     end
 
     case (opcode_e'(opcode))
+        default:         immediate_bits = {instr[31:12], 12'h000};
         OPCODE_LUI:      immediate_bits = {instr[31:12], 12'h000};
         OPCODE_AUIPC:    immediate_bits = {instr[31:12], 12'h000};
         OPCODE_JAL:      immediate_bits = {{11{instr[31]}}, instr[31], instr[19:12], instr[20], instr[30:21], 1'b0};
@@ -233,7 +234,6 @@ always_comb begin
         OPCODE_IMM_ALU:  immediate_bits = {{20{instr[31]}}, instr[31:20]};
         OPCODE_SYSTEM:   immediate_bits = {27'd0, rs1_reg_select[4:0]};
         // TODO: cleanup for immediate shifts: func7 bit shows up in immediate_bits, but is ignored in ALU
-        default:         immediate_bits = '0;
     endcase
 end
 
@@ -270,11 +270,11 @@ always_comb begin
 
     // TODO: can we pass funct_7[5] instead of this bit?
     alu_ctrl.shift_sign_ctrl = funct_7[5] ? SHIFTER_CTRL_SRA : SHIFTER_CTRL_SRL;
-    alu_ctrl.is_unsigned  = alu_immediate_e'(funct_3) == ALU_SLTIU;
 
     // Decode Opcode and set controls/operands
     case (opcode_e'(opcode))
         OPCODE_LUI: begin
+            alu_ctrl.alu_left_src  = ALU_LEFT_SRC_IMM;
             alu_ctrl.alu_right_src = ALU_RIGHT_SRC_IMM;
             alu_ctrl.alu_mux_ctrl  = ALU_MUX_LOGIC;
             alu_ctrl.logic_ctrl    = LOGIC_LUI;
@@ -369,13 +369,11 @@ always_comb begin
                         alu_ctrl.mul_ctrl.rs2_signed   = '1;
                     end
                     MUL_HIGH_SIGNED_UNSIGNED: begin
-                        alu_ctrl.is_unsigned           = '1;
                         alu_ctrl.mul_ctrl.upper_result = '1;
                         alu_ctrl.mul_ctrl.rs1_signed   = '1;
                         alu_ctrl.mul_ctrl.rs2_signed   = '0;
                     end
                     MUL_HIGH_UNSIGNED: begin
-                        alu_ctrl.is_unsigned           = '1;
                         alu_ctrl.mul_ctrl.upper_result = '1;
                         alu_ctrl.mul_ctrl.rs1_signed   = '0;
                         alu_ctrl.mul_ctrl.rs2_signed   = '0;
@@ -599,10 +597,12 @@ always_comb begin
 end
 
 always_ff @(posedge clk) begin
-    logic is_valid;
-    is_valid = fetch_regs.valid && !(decode_stall || flush_id_stage);
+    logic is_valid, is_issued;
+    is_valid  = fetch_regs.valid && !(decode_stall || flush_id_stage);
+    is_issued = is_valid && !if_id_traps.illegal_instruction;
 
-    // TODO: handle  if_id_traps.illegal_instruction
+    // TODO: handle  if_id_traps.illegal_instruction.  is_valid should be mutually
+    // exclusive with illegal_instruction.
 
     if (!rst_n) begin
         decode_regs.valid <= '0;
@@ -625,14 +625,11 @@ always_ff @(posedge clk) begin
         decode_regs.valid                  <= is_valid;
         decode_regs.funct_3                <= funct_3;
         decode_regs.alu_ctrl               <= alu_ctrl;
-        decode_regs.branch_cmp_type        <= (is_valid & !if_id_traps.illegal_instruction) ? branch_cmp_type : BRANCH_CMP_FALSE;
-        decode_regs.mem_ctrl               <= mem_ctrl;
-        decode_regs.wb_ctrl                <= wb_ctrl;
-        // TODO: refactor this
-        decode_regs.wb_ctrl.writeback_en     <= wb_ctrl.writeback_en && is_valid;
-        decode_regs.wb_ctrl.csr_writeback_en <= wb_ctrl.csr_writeback_en && is_valid;
-
-        decode_regs.if_id_traps            <= if_id_traps;
+        decode_regs.branch_cmp_type        <= is_issued ? branch_cmp_type : BRANCH_CMP_FALSE;
+        decode_regs.mem_ctrl               <= is_issued ? mem_ctrl : invalidate_memory_ctrl(mem_ctrl);
+        decode_regs.wb_ctrl                <= is_issued ? wb_ctrl  : invalidate_writeback_ctrl(wb_ctrl);
+  
+        decode_regs.if_id_traps               <= if_id_traps;
         decode_regs.branch_redirect_predicted <= branch_redirect_predicted;
     end
 end
@@ -645,7 +642,6 @@ logic [63:0] multiplier_full_result;
 logic [31:0] mul_result;
 logic [31:0] alu_left, alu_right, rs2_store_value, pc_adder_left;
 logic [31:0] logic_result, shifter_result, adder_sum, alu_result, ex_result;
-logic left_sign, right_sign;
 logic negative_flag;
 logic cmp_less_than, cmp_less_than_signed;
 
@@ -702,14 +698,16 @@ always_comb begin
             rs2_store_value = memory_regs.writeback_data;
         end
     endcase
-
-    left_sign  = decode_regs.alu_ctrl.is_unsigned ? 1'b0 : alu_left[31];
-    right_sign = decode_regs.alu_ctrl.is_unsigned ? 1'b0 : alu_right[31];
 end
 
 // Multiplier
 always_comb begin
     logic [32:0] multiplier_left, multiplier_right;
+    logic left_sign, right_sign;
+
+    left_sign  = decode_regs.alu_ctrl.mul_ctrl.rs1_signed ? 1'b0 : alu_left[31];
+    right_sign = decode_regs.alu_ctrl.mul_ctrl.rs2_signed ? 1'b0 : alu_right[31];
+
     multiplier_left  = {left_sign ? alu_left[31] : 1'b0, alu_left};
     multiplier_right = {right_sign ? alu_right[31] : 1'b0, alu_right};
 
@@ -722,46 +720,35 @@ always_comb begin
     is_arithmetic = decode_regs.alu_ctrl.shift_sign_ctrl == SHIFTER_CTRL_SRA;
 
     case (alu_logic_e'(decode_regs.alu_ctrl.logic_ctrl))
-        LOGIC_XOR:   logic_result = alu_left ^ alu_right;
-        LOGIC_LUI:   logic_result = decode_regs.immediate;
-        LOGIC_OR:    logic_result = alu_left | alu_right;
         LOGIC_AND:   logic_result = alu_left & alu_right;
         LOGIC_CLEAR: logic_result = ~alu_left & alu_right;
-        default:     logic_result = '0;
+        LOGIC_XOR:   logic_result = alu_left ^ alu_right;
+        LOGIC_LUI:   logic_result = alu_left | alu_right; // (imm | imm) == imm
+        LOGIC_OR:    logic_result = alu_left | alu_right;
+        default:     logic_result = alu_left | alu_right;
     endcase
 
-    case (alu_shift_e'(decode_regs.funct_3[2]))
-        SHIFT_LEFT: begin
-            shifter_result = alu_left << alu_right[4:0];
-        end
-        SHIFT_RIGHT: begin
-            if (is_arithmetic) begin
-                shifter_result = $signed(alu_left) >>> alu_right[4:0];
-            end else begin
-                shifter_result = alu_left >> alu_right[4:0];
-            end
-        end
-        default: begin
-            shifter_result = '0;
-        end
-    endcase
+    if (decode_regs.funct_3[2] == SHIFT_LEFT) begin
+        shifter_result = alu_left << alu_right[4:0];
+    end else if (is_arithmetic) begin
+        shifter_result = $signed(alu_left) >>> alu_right[4:0];
+    end else begin
+        shifter_result = alu_left >> alu_right[4:0];
+    end
 end
 
 // Datapath Adder 
 always_comb begin
     logic is_subtract;
-    logic [32:0] adder_left, adder_right, carry_in, adder_result;  // 1 extra bit for carry-out
+    logic [32:0] adder_result;
 
-    is_subtract = decode_regs.alu_ctrl.adder_ctrl == ADDER_CTRL_SUB;
+    is_subtract   = decode_regs.alu_ctrl.adder_ctrl == ADDER_CTRL_SUB;
+    adder_result  = {1'b0, alu_left}
+                  + {1'b0, (is_subtract ? ~alu_right : alu_right)}
+                  + {32'b0, is_subtract};
 
-    // Datapath Adder
-    adder_left  = {left_sign, alu_left};
-    adder_right = {right_sign, alu_right};
-    carry_in = {32'b0, is_subtract};
-    adder_result = adder_left + (is_subtract ? ~adder_right : adder_right) + carry_in;
     negative_flag = adder_result[32];
-
-    adder_sum = adder_result[31:0];
+    adder_sum     = adder_result[31:0];
 end
 
 // Comparator and PC Adder / Branch Decision (read by earlier stages)
@@ -774,7 +761,7 @@ always_comb begin
 
     equal_flag           = alu_left == alu_right;
     cmp_less_than        = $unsigned(alu_left) < $unsigned(alu_right);
-    cmp_less_than_signed = (alu_left[31] ^ alu_right[31]) ? alu_left[31] : cmp_less_than;
+    cmp_less_than_signed = $signed(alu_left) < $signed(alu_right);
 
     unique case (branch_cmp_type_e'(decode_regs.branch_cmp_type))
         BRANCH_CMP_EQ:    compare_result = equal_flag;
@@ -800,8 +787,11 @@ end
 // ALU Result Muxes. The multiplier is separated from the ALU because it is
 // on the critical path.
 always_comb begin
+    logic is_unsigned;
+    is_unsigned = decode_regs.funct_3[0]; // SLTU or SLTIU
+
     unique case (alu_mux_e'(decode_regs.alu_ctrl.alu_mux_ctrl))
-        ALU_MUX_COMPARE:  alu_result = {31'b0, decode_regs.alu_ctrl.is_unsigned ? cmp_less_than : cmp_less_than_signed};
+        ALU_MUX_COMPARE:  alu_result = {31'b0, is_unsigned ? cmp_less_than : cmp_less_than_signed};
         ALU_MUX_ADDER:    alu_result = adder_sum;
         ALU_MUX_SHIFT:    alu_result = shifter_result;
         ALU_MUX_LOGIC:    alu_result = logic_result;
@@ -817,31 +807,29 @@ end
 
 // ALU Mux and Pipeline Registers
 always_ff @(posedge clk) begin
+    logic is_valid;
+    is_valid = decode_regs.valid && !flush_ex_stage;
+
     if (!rst_n) begin
-        execute_regs.valid <= '0;
-        execute_regs.wb_ctrl.writeback_en <= '0;
+        execute_regs.valid                    <= '0;
+        execute_regs.wb_ctrl.writeback_en     <= '0;
         execute_regs.wb_ctrl.csr_writeback_en <= '0;
     end else if (memory_stall) begin
         execute_regs <= execute_regs;
     end else begin
+        execute_regs.valid          <= is_valid;
         // Result from ALU, MUL, or PC+4
-        execute_regs.exec_result      <= ex_result;
+        execute_regs.exec_result    <= ex_result;
         // Forward unmodified rs2 for store instructions
-        execute_regs.rs2_csr_reg      <= rs2_store_value;
-        execute_regs.current_pc       <= decode_regs.current_pc;
-        execute_regs.rs2_index        <= decode_regs.rs2_index;
+        execute_regs.rs2_csr_reg    <= rs2_store_value;
+        execute_regs.current_pc     <= decode_regs.current_pc;
+        execute_regs.rs2_index      <= decode_regs.rs2_index;
+        execute_regs.funct_3        <= decode_regs.funct_3;
+        execute_regs.mem_ctrl       <= is_valid ? decode_regs.mem_ctrl : invalidate_memory_ctrl(decode_regs.mem_ctrl);
+        execute_regs.wb_ctrl        <= is_valid ? decode_regs.wb_ctrl  : invalidate_writeback_ctrl(decode_regs.wb_ctrl);
 
-        execute_regs.valid            <= decode_regs.valid && !flush_ex_stage;
-        execute_regs.funct_3          <= decode_regs.funct_3;
-        execute_regs.mem_ctrl         <= decode_regs.mem_ctrl;
-        execute_regs.mem_ctrl.write_enable <= decode_regs.mem_ctrl.write_enable && !flush_ex_stage;
-        execute_regs.mem_ctrl.read_enable <= decode_regs.mem_ctrl.read_enable && !flush_ex_stage;
-        execute_regs.wb_ctrl          <= decode_regs.wb_ctrl;
-        // TODO: refactor this
-        execute_regs.wb_ctrl.writeback_en <= decode_regs.wb_ctrl.writeback_en && !flush_ex_stage;
-        execute_regs.wb_ctrl.csr_writeback_en <= decode_regs.wb_ctrl.csr_writeback_en && !flush_ex_stage;
-
-        execute_regs.if_id_traps      <= decode_regs.if_id_traps;
+        // TODO: invalidate this too?
+        execute_regs.if_id_traps    <= decode_regs.if_id_traps;
     end
 end
 
@@ -862,11 +850,11 @@ logic load_fault_prev, store_fault_prev;
 assign wr_data = shifted_wr_data;
 assign addr = execute_regs.exec_result[31:2];
 assign wr_strobe = (mem_stage_is_store) ? byte_lanes : '0;
-assign mem_stage_is_store  = execute_regs.valid && execute_regs.mem_ctrl.write_enable;
-assign mem_stage_is_load   = execute_regs.valid && execute_regs.mem_ctrl.read_enable;
+assign mem_stage_is_store  = execute_regs.mem_ctrl.write_enable;
+assign mem_stage_is_load   = execute_regs.mem_ctrl.read_enable;
 assign mem_response_ready  = (mem_stage_is_store && wr_ack) || (mem_stage_is_load && rd_valid);
 assign mem_fault           = (mem_stage_is_store && store_fault_prev) || (mem_stage_is_load && load_fault_prev);
-assign valid = mem_stage_is_store || mem_stage_is_load;
+assign valid               = mem_stage_is_store || mem_stage_is_load;
 
 always_comb begin
     logic [31:0] store_value_mux;
@@ -921,7 +909,7 @@ assign memory_stall = (mem_stage_is_store || mem_stage_is_load)
 always_ff @(posedge clk) begin
     if (!rst_n) begin
         mem_response_wait <= 1'b0;
-    end else if (!execute_regs.valid || !(execute_regs.mem_ctrl.read_enable || execute_regs.mem_ctrl.write_enable)) begin
+    end else if (!execute_regs.valid || !(mem_stage_is_store || mem_stage_is_load)) begin
         mem_response_wait <= 1'b0;
     end else if (!mem_response_wait) begin
         mem_response_wait <= 1'b1;
@@ -935,25 +923,23 @@ assign mem_result_mux = execute_regs.mem_ctrl.read_enable ? shifted_rd_data :
                         (execute_regs.wb_ctrl.csr_read ? execute_regs.rs2_csr_reg : execute_regs.exec_result);
 
 always_ff @(posedge clk) begin
+    logic is_valid;
+    is_valid = execute_regs.valid && !exception_entry; // Skip WB for an instruction that caused a trap
+
     if (!rst_n) begin
         memory_regs.valid <= '0;
         memory_regs.wb_ctrl.writeback_en <= '0;
         memory_regs.wb_ctrl.csr_writeback_en <= '0;
-        load_fault_prev <= '0;
+        load_fault_prev  <= '0;
         store_fault_prev <= '0;
     end else if (memory_stall) begin
         memory_regs <= memory_regs;
     end else if (!memory_stall) begin
-        memory_regs.writeback_data  <= mem_result_mux;
-
-        memory_regs.valid            <= execute_regs.valid && !exception_entry; // Skip WB for an instruction that caused a trap
-        memory_regs.wb_ctrl          <= execute_regs.wb_ctrl;
-        // TODO: refactor this
-        memory_regs.wb_ctrl.writeback_en     <= execute_regs.wb_ctrl.writeback_en && !exception_entry;
-        memory_regs.wb_ctrl.csr_writeback_en <= execute_regs.wb_ctrl.csr_writeback_en && !exception_entry;
-
-        load_fault_prev <= load_fault;
-        store_fault_prev <= store_fault;
+        memory_regs.valid          <= is_valid;
+        memory_regs.writeback_data <= mem_result_mux;
+        memory_regs.wb_ctrl        <= is_valid ? execute_regs.wb_ctrl : invalidate_writeback_ctrl(execute_regs.wb_ctrl);
+        load_fault_prev   <= load_fault;
+        store_fault_prev  <= store_fault;
     end
 end
 

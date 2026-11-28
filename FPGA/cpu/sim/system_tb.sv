@@ -100,16 +100,16 @@ module system_tb;
             dut.unaligned_write_trap,
             dut.debug_leds);
         $display("system_tb:   irq    mti=%b mei=%b pending=%b",
-            dut.mti_irq, dut.mei_irq, dut.cpu.external_interrupt);
+            dut.mti_irq, dut.mei_irq, dut.cpu.csr_file.external_interrupt);
         $display("system_tb:   csr    mtvec=0x%08x mepc=0x%08x mcause=0x%08x mtval=0x%08x",
-            {dut.cpu.machine_special_regs.mtvec.base, 2'b00},
-            dut.cpu.machine_special_regs.mepc,
-            dut.cpu.machine_special_regs.mcause,
-            dut.cpu.machine_special_regs.mtval);
+            {dut.cpu.csr_file.machine_special_regs.mtvec.base, 2'b00},
+            dut.cpu.csr_file.machine_special_regs.mepc,
+            dut.cpu.csr_file.machine_special_regs.mcause,
+            dut.cpu.csr_file.machine_special_regs.mtval);
         $display("system_tb:   csr    mstatus.mie=%b mpie=%b mie=%x",
-            dut.cpu.machine_special_regs.mstatus.mie,
-            dut.cpu.machine_special_regs.mstatus.mpie,
-            dut.cpu.machine_special_regs.mie);
+            dut.cpu.csr_file.machine_special_regs.mstatus.mie,
+            dut.cpu.csr_file.machine_special_regs.mstatus.mpie,
+            dut.cpu.csr_file.machine_special_regs.mie);
         $display("system_tb:   csr   mtime = 0x%016x",  dut.mtime);
         $display("system_tb:   csr   mtime_compare = 0x%016x", dut.peripherals.rv32_machine_timer.comp_value);
         $display("system_tb:   --- integer registers ---");
