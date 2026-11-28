@@ -57,27 +57,28 @@ SYSTEM_SIM_BUILD_ID_STAMP = $(SYSTEM_SIM_DIR)/.rtl-build-id-$(RTL_BUILD_ID)
 VIVADO_BAT ?= $(lastword $(wildcard /mnt/c/Xilinx/Vivado/*/bin/vivado.bat))
 VIVADO ?= $(if $(VIVADO_BAT),cmd.exe /C $(VIVADO_BAT),vivado)
 SYSTEM_TB_SRCS = \
-	$(CPU_DIR)/sim/test_data_pkg.sv \
-	$(CPU_DIR)/rtl/cpu_config_pkg.sv \
-	$(CPU_DIR)/rtl/bus_interface.sv \
-	$(CPU_DIR)/rtl/rv32defs.sv \
-	$(CPU_DIR)/rtl/rv32cpu.sv \
-	$(CPU_DIR)/rtl/block_rom.sv \
-	$(CPU_DIR)/rtl/block_sram.sv \
-	$(CPU_DIR)/rtl/reset_control.sv \
-	$(CPU_DIR)/rtl/system_peripherals.sv \
-	$(CPU_DIR)/rtl/gpio.sv \
-	$(CPU_DIR)/rtl/uart_periph.sv \
-	$(CPU_DIR)/rtl/spi_periph.sv \
-	$(CPU_DIR)/rtl/rv32_machine_timers.sv \
-	$(CPU_DIR)/rtl/watchdog.sv \
 	$(FPGA_DIR)/rtl/queue.sv \
 	$(FPGA_DIR)/rtl/uart.sv \
 	$(FPGA_DIR)/rtl/spi_master.sv \
-	$(CPU_DIR)/rtl/system.sv \
-	$(CPU_DIR)/sim/system_tb.sv \
+	$(CPU_DIR)/rtl/cpu_config_pkg.sv \
+	$(CPU_DIR)/rtl/bus_interface.sv \
+	$(CPU_DIR)/rtl/block_rom.sv \
+	$(CPU_DIR)/rtl/block_sram.sv \
+	$(CPU_DIR)/rtl/rv32defs.sv \
+	$(CPU_DIR)/rtl/rv32cpu.sv \
+	$(CPU_DIR)/rtl/rv32csr.sv \
+	$(CPU_DIR)/rtl/rv32decoder.sv \
 	$(CPU_DIR)/rtl/debug_uart_controller.sv \
-	$(CPU_DIR)/rtl/rv32csr.sv
+	$(CPU_DIR)/rtl/gpio.sv \
+	$(CPU_DIR)/rtl/reset_control.sv \
+	$(CPU_DIR)/rtl/rv32_machine_timers.sv \
+	$(CPU_DIR)/rtl/system_peripherals.sv \
+	$(CPU_DIR)/rtl/spi_periph.sv \
+	$(CPU_DIR)/rtl/system.sv \
+	$(CPU_DIR)/rtl/uart_periph.sv \
+	$(CPU_DIR)/rtl/watchdog.sv \
+	$(CPU_DIR)/sim/test_data_pkg.sv \
+	$(CPU_DIR)/sim/system_tb.sv
 
 
 WDOG_RESET_MAIN_O = $(BUILD_DIR)/bootloader/wdog_reset_main.o
