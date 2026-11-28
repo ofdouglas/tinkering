@@ -32,7 +32,7 @@ module rv32_special_regs (
     input   logic store_unaligned,
 
     output  logic exception_redirect,
-    output  logic exception_entry,      // TODO: is this redundant?
+    output  logic exception_entry,
     output  logic [31:0] exception_redirect_pc
 );
 
@@ -46,9 +46,9 @@ privilege_mode_e   privilege_mode;
 
 // Ext Irq selecter (priority encoder)
 logic [4:0] ext_irq_selected_comb;
-logic [4:0] vector_table_index;
 logic external_interrupt;
 logic exception_return;
+logic trap_entry;
 
 // Registered IRQ pending signals (TODO: refactor)
 logic mti_armed, mei_armed, ext_irqs_armed;
@@ -69,7 +69,7 @@ logic        mei_entry, mti_entry, ext_irqs_entry;
 
 // Determine trap type for mcause and trap value for mtval
 always_comb begin
-    exception_entry    = 1'b0;
+    trap_entry         = 1'b0;
     exception_return   = 1'b0; // TODO: handle trap simultaneous to mret
     mei_entry          = 1'b0;
     mti_entry          = 1'b0;
@@ -81,7 +81,7 @@ always_comb begin
     // Handle traps in program order (later pipeline stages first)
     // Ex: An instruction fetch trap should be discarded if Decode generated a trap.
     if (mem_fault && traps_valid) begin
-        exception_entry  = 1'b1;
+        trap_entry  = 1'b1;
         if (load_fault) begin
             // TODO: unaligned trap
             mcause_data = write_mcause(0, TRAP_LOAD_ACCESS_FAULT);
@@ -90,23 +90,21 @@ always_comb begin
         end
 
     end else if (traps.illegal_instruction && traps_valid) begin
-        exception_entry  = 1'b1;
+        trap_entry  = 1'b1;
         mcause_data = write_mcause(0, TRAP_ILLEGAL_INST);
 
     end else if (traps.ecall_instruction && traps_valid) begin
-        exception_entry  = 1'b1;
+        trap_entry  = 1'b1;
         mcause_data = write_mcause(0, TRAP_ECALL_M); // TODO: U-mode and S-mode support
 
     end else if (traps.mret_instruction && traps_valid) begin
         exception_return = 1'b1;
 
     end else if (traps.fetch_access_fault && traps_valid) begin
-        exception_entry  = 1'b1;
+        trap_entry  = 1'b1;
         mcause_data = write_mcause(0, traps.fetch_alignment_fault ? TRAP_INST_ADDR_MISALIGNED : TRAP_INST_ACCESS_FAULT);
 
     end else if (external_interrupt) begin
-        exception_entry   = 1'b1;
-
         if (mti_armed) begin
             mti_entry        = 1'b1;
             mcause_data = write_mcause(1, IRQ_SRC_MTI);
@@ -121,11 +119,16 @@ always_comb begin
         end
     end
 
+    exception_entry = trap_entry || external_interrupt;
     exception_redirect = exception_entry || exception_return;
     exception_redirect_pc = exception_return ? machine_special_regs.mepc : 
                             (external_interrupt ? pending_irq_vector_pc_reg : {machine_special_regs.mtvec.base, 2'b00});
 end
 
+
+function automatic logic [31:0] make_irq_vector_pc(logic [29:0] base, logic [4:0] vector_table_index);
+    return {base, 2'b00} + {25'b0, vector_table_index, 2'b00};
+endfunction
 
 always_ff @(posedge clk) begin
     machine_special_regs.mip.mei_pending <= mei_irq;
@@ -140,29 +143,24 @@ always_ff @(posedge clk) begin
             break;
         end
     end
-    vector_table_index = ext_irq_selected_comb + 5'd16;
 
     if (mti_entry) begin
         mti_armed <= 1'b0;
     end else if (mti_irq && machine_special_regs.mie.mti_enable) begin
         mti_armed <= 1'b1;
-        vector_table_index = 5'd7;
+        pending_irq_vector_pc_reg <= make_irq_vector_pc(machine_special_regs.mtvec.base, 5'd7);
     end
     if (mei_entry) begin
         mei_armed <= 1'b0;
     end else if (mei_irq && machine_special_regs.mie.mei_enable) begin
         mei_armed <= 1'b1;
-        vector_table_index = 5'd11;
+        pending_irq_vector_pc_reg <= make_irq_vector_pc(machine_special_regs.mtvec.base, 5'd11);
     end
     if (ext_irqs_entry) begin
         ext_irqs_armed <= 1'b0;
     end else if (|external_irqs & machine_special_regs.mie.ext_vec_enable) begin
         ext_irqs_armed <= 1'b1;
-        vector_table_index = 5'd16 + ext_irq_selected_comb;
-    end
-
-    if (external_interrupt) begin
-        pending_irq_vector_pc_reg <= {machine_special_regs.mtvec.base, 2'b00} + {25'b0, vector_table_index, 2'b00};
+        pending_irq_vector_pc_reg <= make_irq_vector_pc(machine_special_regs.mtvec.base, 5'd16 + ext_irq_selected_comb);
     end
 
     if (!rst_n) begin

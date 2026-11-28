@@ -39,7 +39,7 @@ module rv32cpu #(
 ///////////////////////////////////////////////////////////////////////////////
 // Core Registers, Special Registers, and Pipeline Registers
 ///////////////////////////////////////////////////////////////////////////////
-logic [31:0]       x_register_file[31:0];
+logic [31:0]         x_register_file[31:0];
 
 FetchStageRegs       fetch_regs;    // Pipeline Stage 1 result
 DecodeStageRegs      decode_regs;   // Pipeline Stage 2 results
@@ -50,7 +50,6 @@ MemoryStageRegs      memory_regs;   // Pipeline Stage 4 result
 ///////////////////////////////////////////////////////////////////////////////
 // Control Signals (Combinatorial)
 ///////////////////////////////////////////////////////////////////////////////
-
 // NOP the ID instruction; decode it again next cycle. Pause IF.
 logic decode_stall; // AKA pipeline bubble
 
@@ -63,8 +62,7 @@ logic memory_stall;
 
 // Resolved in MEM stage. Flushes IF/ID/EX.
 logic exception_redirect;
-logic exception_entry;  // includes external interrupts
-logic exception_return;
+logic exception_entry;
 logic [31:0] exception_redirect_pc;
 
 // Pipeline stage flush signals
@@ -131,16 +129,6 @@ end
 ///////////////////////////////////////////////////////////////////////////////
 // Stage 2: Decode
 ///////////////////////////////////////////////////////////////////////////////
-logic [31:0] instr;
-logic [11:0] csr_address;
-logic [2:0]  funct_3;
-logic [4:0]  rs1_reg_select, rs2_reg_select;
-
-assign instr           = fetch_regs.instruction;
-assign funct_3         = instr[14:12];
-assign rs1_reg_select  = instr[19:15];
-assign rs2_reg_select  = instr[24:20];
-
 // Datapath results
 logic [31:0]  rs1_reg_mux, rs2_reg_mux, id_left_op, id_right_op, immediate_bits;
 logic [31:0]  csr_read_value;
@@ -148,6 +136,11 @@ logic         csr_response_ready;
 logic         rd_addr_invalid, wr_addr_invalid;
 
 // Decoded control signals
+logic [11:0]  csr_address;
+logic [2:0]   funct_3;
+logic [4:0]   rs1_reg_select, rs2_reg_select;
+
+// Decoded control signals (rv32_decoder module)
 AluControls        decoded_alu_ctrl, final_alu_ctrl;
 branch_cmp_type_e  branch_cmp_type;    // Registered and used by EX
 logic              is_branch_instr;
@@ -169,19 +162,17 @@ logic              load_use_stall;
 rv32_special_regs csr_file(
     .clk(clk),
     .rst_n(rst_n),
-    .rd_class_bits(instr[31:28]),
-    .rd_offset_bits(instr[27:20]),
+    .rd_class_bits(csr_address[11:8]),
+    .rd_offset_bits(csr_address[7:0]),
     .csr_read_value(csr_read_value),
     .read_enable(csr_instruction && !csr_response_ready),
     .response_ready(csr_response_ready),
     .rd_addr_invalid(csr_read_addr_invalid),
-
     .wr_class_bits(execute_regs.wb_ctrl.csr_address[11:8]),
     .wr_offset_bits(execute_regs.wb_ctrl.csr_address[7:0]),
     .write_enable(execute_regs.valid && execute_regs.wb_ctrl.csr_writeback_en),
     .csr_write_value(execute_regs.exec_result),
     .wr_addr_invalid(wr_addr_invalid),
-
     .mti_irq(mti_irq),
     .mei_irq(mei_irq),
     .external_irqs(external_irqs),
@@ -212,8 +203,12 @@ rv32_decoder decode_logic(
     .mret_instruction(mret_instruction)
 );
 
-// Read register file
+// Basic instruction decode and Register file Read
 always_comb begin
+    funct_3         = fetch_regs.instruction[14:12];
+    rs1_reg_select  = fetch_regs.instruction[19:15];
+    rs2_reg_select  = fetch_regs.instruction[24:20];
+
     if (rs1_reg_select == '0) begin
         rs1_reg_mux = '0;
     end else if (register_writeback_hazard(memory_regs.wb_ctrl, rs1_reg_select)) begin
@@ -314,7 +309,7 @@ end
 always_comb begin
     logic [31:0] address_sum;
     logic branch_valid, branch_backwards;
-    branch_backwards = instr[31]; // MSB of sign-extended immediate (branch displacement)
+    branch_backwards = fetch_regs.instruction[31]; // MSB of sign-extended immediate (branch displacement)
     branch_valid     = fetch_regs.valid && is_branch_instr;
 
     branch_redirect_predicted = '0; //branch_valid && branch_backwards;
@@ -487,7 +482,7 @@ always_comb begin
 
     equal_flag           = alu_left == alu_right;
     cmp_less_than        = $unsigned(alu_left) < $unsigned(alu_right);
-    cmp_less_than_signed = $signed(alu_left) < $signed(alu_right);
+    cmp_less_than_signed = (alu_left[31] ^ alu_right[31]) ? alu_left[31] : cmp_less_than;
 
     unique case (branch_cmp_type_e'(decode_regs.branch_cmp_type))
         BRANCH_CMP_EQ:    compare_result = equal_flag;
