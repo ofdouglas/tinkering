@@ -281,7 +281,7 @@ module cpu_tb;
         logic [31:0] decode_pc;
         logic [31:0] exec_pc;
 
-        fetch_pc  = dut.fetch_regs.current_pc;
+        fetch_pc  = dut.fetch_addr_full;
         decode_pc = dut.decode_regs.valid ? dut.decode_regs.current_pc : 32'hffff_ffff;
         exec_pc   = dut.execute_regs.valid ? dut.execute_regs.current_pc : 32'hffff_ffff;
 
@@ -425,8 +425,8 @@ module cpu_tb;
             // TODO: refactor this to be more flexible
             if (!irq_armed &&
                 dut.x_register_file[18] == 32'h0000_010d &&
-                (dut.fetch_regs.fetch_pc == IRQ_WAIT_PC ||
-                 dut.fetch_regs.current_pc == IRQ_WAIT_PC ||
+                ((dut.fetch_regs.valid && dut.fetch_regs.fetch_pc == IRQ_WAIT_PC) ||
+                 dut.fetch_addr_full == IRQ_WAIT_PC ||
                  (dut.decode_regs.valid && dut.decode_regs.current_pc == IRQ_WAIT_PC) ||
                  (dut.execute_regs.valid && dut.execute_regs.current_pc == IRQ_WAIT_PC))) begin
                 irq_armed <= 1'b1;

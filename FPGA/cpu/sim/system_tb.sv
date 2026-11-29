@@ -56,7 +56,7 @@ module system_tb;
             dut.rst_n, dut.system_rst_n, dut.clk_locked);
         $display("system_tb:   fetch  valid=%b current_pc=0x%08x fetch_pc=0x%08x insn=0x%08x",
             dut.cpu.fetch_regs.valid,
-            dut.cpu.fetch_regs.current_pc,
+            dut.cpu.fetch_addr_full,
             dut.cpu.fetch_regs.fetch_pc,
             dut.cpu.fetch_regs.instruction);
         $display("system_tb:   ifetch addr=0x%08x valid=%b fetch_hit=%b data=0x%08x",
@@ -99,8 +99,8 @@ module system_tb;
             dut.periph_trap,
             dut.unaligned_write_trap,
             dut.debug_leds);
-        $display("system_tb:   irq    mti=%b mei=%b pending=%b",
-            dut.mti_irq, dut.mei_irq, dut.cpu.csr_file.external_interrupt);
+        $display("system_tb:   irq    mti=%b mei=%b entry=%b",
+            dut.mti_irq, dut.mei_irq, dut.cpu.interrupt_entry);
         $display("system_tb:   csr    mtvec=0x%08x mepc=0x%08x mcause=0x%08x mtval=0x%08x",
             {dut.cpu.csr_file.machine_special_regs.mtvec.base, 2'b00},
             dut.cpu.csr_file.machine_special_regs.mepc,

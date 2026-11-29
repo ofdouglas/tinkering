@@ -15,13 +15,14 @@ typedef struct packed {
 // Used combinationally by ID and at elaboration time to build the EX control ROM.
 function automatic InstructionControls decode_controls(input logic [31:0] instruction);
     InstructionControls ctrl;
-    logic [6:0] opcode, funct_7;
+    logic [6:0] funct_7;
+    logic [6:2] major_opcode;
     logic [2:0] funct_3;
     logic [11:0] funct_12;
     logic [4:0] rs1_reg_select;
     logic is_jump_instr;
 
-    opcode = instruction[6:0];
+    major_opcode = instruction[6:2];
     funct_3 = instruction[14:12];
     funct_7 = instruction[31:25];
     funct_12 = instruction[31:20];
@@ -56,7 +57,7 @@ function automatic InstructionControls decode_controls(input logic [31:0] instru
     ctrl.alu_ctrl.shift_sign_ctrl = funct_7[5] ? SHIFTER_CTRL_SRA : SHIFTER_CTRL_SRL;
 
     // Decode Opcode and set controls/operands
-    case (opcode_e'(opcode))
+    case (opcode_e'(major_opcode))
         OPCODE_LUI: begin
             ctrl.alu_ctrl.alu_left_src  = ALU_LEFT_SRC_IMM;
             ctrl.alu_ctrl.alu_right_src = ALU_RIGHT_SRC_IMM;
@@ -98,6 +99,7 @@ function automatic InstructionControls decode_controls(input logic [31:0] instru
             ctrl.alu_ctrl.ex_mux_ctrl = EX_MUX_ALU;
             ctrl.wb_ctrl.writeback_en = 1'b1;
             ctrl.mem_ctrl.read_enable = 1'b1;
+            ctrl.mem_ctrl.rd_or_wr_enabled = 1'b1;
         end
         OPCODE_STORE: begin
             ctrl.alu_ctrl.alu_left_src  = ALU_LEFT_SRC_RS1;
@@ -105,6 +107,7 @@ function automatic InstructionControls decode_controls(input logic [31:0] instru
             ctrl.alu_ctrl.alu_mux_ctrl = ALU_MUX_ADDER;
             ctrl.alu_ctrl.ex_mux_ctrl = EX_MUX_ALU;
             ctrl.mem_ctrl.write_enable = 1'b1;
+            ctrl.mem_ctrl.rd_or_wr_enabled = 1'b1;
         end
         OPCODE_IMM_ALU: begin
             ctrl.alu_ctrl.ex_mux_ctrl   = EX_MUX_ALU;
@@ -322,21 +325,21 @@ module rv32_decoder import RiscV_32_Definitions::*; (
 );
 
 // Instruction fields
-logic [6:0] opcode;
+logic [6:2] major_opcode;
 logic [2:0] funct_3;
 logic [4:0] rs1_reg_select;
 
-assign opcode          = instruction[6:0];
+assign major_opcode    = instruction[6:2];
 assign funct_3         = instruction[14:12];
 assign rs1_reg_select  = instruction[19:15];
-assign csr_instruction = (opcode == OPCODE_SYSTEM && funct_3 != system_funct3_e'(SYS3_OTHER));
+assign csr_instruction = (major_opcode == OPCODE_SYSTEM) && (funct_3 != system_funct3_e'(SYS3_OTHER));
 
 // Construct the immediate value
 always_comb begin
     logic [31:0] instr;
     instr = instruction;
 
-    case (opcode_e'(opcode))
+    case (opcode_e'(major_opcode))
         default:         immediate_bits = {instr[31:12], 12'h000};
         OPCODE_LUI:      immediate_bits = {instr[31:12], 12'h000};
         OPCODE_AUIPC:    immediate_bits = {instr[31:12], 12'h000};
@@ -370,6 +373,7 @@ module rv32_decoder_bram import RiscV_32_Definitions::*; (
     input  logic clk,
     input  logic enable,
     input  logic issue,
+    input  logic predict_taken,
     input  logic [31:0] instruction,
     output DecodeRomWord controls
 );
@@ -387,7 +391,9 @@ module rv32_decoder_bram import RiscV_32_Definitions::*; (
 
     always_comb begin
         address.major_opcode = instruction[6:2];
-        address.funct3 = instruction[14:12];
+        // Conditional branch funct3 pairs differ only in bit 0. Select the
+        // opposite comparison in the table when ID predicts the branch taken.
+        address.funct3 = {instruction[14:13], instruction[12] ^ predict_taken};
         address.multiply = instruction[31:25] == MUL_TYPE_FUNCT7;
     end
 

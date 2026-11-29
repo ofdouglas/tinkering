@@ -62,15 +62,19 @@ logic [31:0]  branch_pc, branch_pc_predicted;
 // Pause everything
 logic memory_stall;
 
-// Resolved in MEM stage. Flushes IF/ID/EX.
-logic exception_redirect;
-logic exception_entry;
-logic [31:0] exception_redirect_pc;
+// PC updates from Exception / CSR unit
+logic trap_entry, interrupt_entry, exception_return;
+logic [31:0] irq_vector_pc;
+logic [31:0] shadow_mtvec_next; // Next value for mtvec.base shadow reg
+logic [31:0] shadow_mepc_next;  // Next value for mepc shadow reg
 
 // Pipeline stage flush signals
 logic flush_if_stage;
 logic flush_id_stage;
 logic flush_ex_stage;
+logic exception_redirect;
+
+assign exception_redirect = trap_entry || interrupt_entry || exception_return;
 
 // TODO (later optimization): some instructions are safe to retire after an interrupt is started.
 // Ex: an ALU operation in EX doesn't need to be flushed when entering an interrupt.
@@ -82,45 +86,99 @@ assign flush_ex_stage = exception_redirect;
 ///////////////////////////////////////////////////////////////////////////////
 // Stage 1: Instruction Fetch
 ///////////////////////////////////////////////////////////////////////////////
-logic [31:0] next_pc;
+logic [31:0]    main_pc_next, branch_miss_pc, fetch_addr_full;
+fetch_source_e  fetch_source_next;
+
+logic [4:0] predecode_rs1_reg_select, predecode_rs2_reg_select;
+opcode_e    predecode_opcode;
 
 // Address generation
 always_comb begin
-    if (exception_redirect) begin
-        next_pc = exception_redirect_pc;
+    // 1. Select current fetch address from candidate PC registers
+    unique case (fetch_regs.fetch_source)
+        FETCH_SRC_MAIN_PC:      fetch_addr_full = fetch_regs.main_pc;
+        FETCH_SRC_BRANCH_RES:   fetch_addr_full = fetch_regs.branch_res_pc;
+        FETCH_SRC_BRANCH_PRED:  fetch_addr_full = fetch_regs.branch_pred_pc;
+        FETCH_SRC_IRQ_OR_MISS:  fetch_addr_full = fetch_regs.irq_or_miss_pc;
+    endcase
+    fetch_addr = fetch_addr_full[31:2];
+
+    // 2. Determine the next fetch source, and the next Main PC register value
+    // Trap entry, exception return, and normal PC increment use FETCH_SRC_MAIN_PC
+    fetch_source_next  = FETCH_SRC_MAIN_PC;
+    main_pc_next       = fetch_addr_full + 32'd4;
+
+    if (trap_entry) begin
+        main_pc_next       = fetch_regs.shadow_mtvec;
+
+    end else if (exception_return) begin
+        main_pc_next       = fetch_regs.shadow_mepc;
+
+    end else if (interrupt_entry) begin
+        fetch_source_next  = FETCH_SRC_IRQ_OR_MISS;
+
     end else if (branch_redirect_taken) begin
-        next_pc = branch_pc;
+        fetch_source_next  = FETCH_SRC_BRANCH_RES;
+
     end else if (branch_redirect_mispredicted) begin
-        next_pc = decode_regs.current_pc + 32'd4;
-    end else if (branch_redirect_predicted && !decode_stall) begin
-        next_pc = branch_pc_predicted;
-    end else begin
-        next_pc = fetch_regs.current_pc + 32'd4;
+        fetch_source_next  = FETCH_SRC_IRQ_OR_MISS;
+
+    end else if (branch_redirect_predicted) begin
+        fetch_source_next  = FETCH_SRC_BRANCH_PRED;
     end
 
-    fetch_addr = fetch_regs.current_pc[31:2];
-    next_fetch_addr = next_pc[31:2];
+    // 3. Generate PC for branch misses
+    branch_miss_pc = decode_regs.current_pc + 32'd4;
+
+    // 4. Prefetch hint address
+    // TODO: can we include branch targets in this?
+    next_fetch_addr = main_pc_next[31:2];
+
+    // Predecode control signals
+    predecode_opcode         = opcode_e'(instruction_fetch[6:2]);
+    predecode_rs1_reg_select = instruction_fetch[19:15];
+    predecode_rs2_reg_select = instruction_fetch[24:20];
 end
 
 always_ff @(posedge clk) begin
-    logic is_valid, flush_needed;
-    flush_needed = decode_stall || memory_stall || flush_if_stage;
-    is_valid = fetch_valid && !flush_needed;
-
     if (!rst_n) begin
-        fetch_regs.valid <= '0;
-        fetch_regs.current_pc <= RESET_PC;
-    end else if (memory_stall || (decode_stall && !flush_if_stage)) begin
-        fetch_regs <= fetch_regs;
+        fetch_regs.valid        <= '0;
+        fetch_regs.main_pc      <= RESET_PC;
+        fetch_regs.fetch_source <= FETCH_SRC_MAIN_PC;
+        // fetch_regs.rs1_load_use_conflict <= '0;
+        // fetch_regs.rs2_load_use_hazard <= '0;
+        // fetch_regs.op_uses_rs2         <= '0;
     end else begin
-        fetch_regs.valid        <= is_valid;
-        fetch_regs.unaligned_pc <= next_pc[1:0] != '0;
-        fetch_regs.access_fault <= fetch_fault; // TODO: this and valid at the same time?
-        fetch_regs.instruction  <= instruction_fetch;
-        fetch_regs.fetch_pc     <= fetch_regs.current_pc;
+        // Unconditional write for potential-next-pc values in the hot path,
+        // as well as exception PC shadow registers
+        fetch_regs.branch_res_pc  <= branch_pc;
+        fetch_regs.branch_pred_pc <= branch_pc_predicted;
+        fetch_regs.irq_or_miss_pc <= interrupt_entry ? irq_vector_pc : branch_miss_pc;
+        fetch_regs.shadow_mtvec   <= shadow_mtvec_next;
+        fetch_regs.shadow_mepc    <= shadow_mepc_next;
 
-        if (flush_if_stage || fetch_valid) begin
-            fetch_regs.current_pc <= next_pc;
+        if (!memory_stall && (!decode_stall || flush_id_stage)) begin
+            fetch_regs.valid        <= fetch_valid && !flush_if_stage;
+            fetch_regs.fetch_pc     <= fetch_addr_full;
+            fetch_regs.instruction  <= instruction_fetch;
+            // TODO: fetch_fault will be ignored because of (fetch_regs.valid == '0)
+            fetch_regs.access_fault <= fetch_fault;                 // TODO: propagate to trap entry
+            fetch_regs.unaligned_pc <= fetch_addr_full[1:0] != '0;  // TODO: next fetch will be invalid
+
+            // fetch_regs.rs1_load_use_conflict <= 
+            //         register_writeback_hazard(wb_ctrl, predecode_rs1_reg_select) && 
+            //         predecode_op_uses_rs1(predecode_opcode);
+            // fetch_regs.rs2_load_use_hazard <= register_writeback_hazard(wb_ctrl, predecode_rs2_reg_select);
+            // fetch_regs.op_uses_rs2         <= predecode_op_uses_rs2(predecode_opcode);
+        end
+
+        if (!memory_stall && (flush_if_stage || (!decode_stall && fetch_valid))) begin
+            fetch_regs.main_pc      <= main_pc_next;
+            fetch_regs.fetch_source <= fetch_source_next;
+        end else begin
+            // Keep the outstanding address while the candidate registers refill.
+            fetch_regs.main_pc      <= fetch_addr_full;
+            fetch_regs.fetch_source <= FETCH_SRC_MAIN_PC;
         end
     end
 end
@@ -177,15 +235,18 @@ rv32_special_regs #(.SAME_CYCLE_CSR_READ(SAME_CYCLE_CSR_READ)) csr_file(
     .mei_irq(mei_irq),
     .external_irqs(external_irqs),
     .traps(execute_regs.if_id_traps),
-    .mem_fault(mem_fault),
+    .mem_fault(store_fault),
     .mem_stall(memory_stall),
     .load_fault(load_fault),
     .store_unaligned(store_unaligned),
     .traps_valid(execute_regs.valid),
-    .mepc(execute_regs.current_pc),
-    .exception_redirect(exception_redirect),
-    .exception_entry(exception_entry),
-    .exception_redirect_pc(exception_redirect_pc)
+    .mepc_new(execute_regs.current_pc),
+    .trap_entry(trap_entry),
+    .interrupt_entry(interrupt_entry),
+    .exception_return(exception_return),
+    .shadow_mepc_next(shadow_mepc_next),
+    .shadow_mtvec_next(shadow_mtvec_next),
+    .irq_vector_pc(irq_vector_pc)
 );
 
 rv32_decoder decode_logic(
@@ -228,7 +289,8 @@ end
 
 // Operand forwarding and control hazards
 always_comb begin
-    logic id_uses_rs1, id_uses_rs2;
+    logic id_uses_rs1;
+    logic id_uses_rs2;
 
     if_id_traps.fetch_access_fault    = fetch_regs.access_fault;
     if_id_traps.fetch_alignment_fault = fetch_regs.access_fault && fetch_regs.unaligned_pc;
@@ -255,18 +317,27 @@ always_comb begin
     //     csr_writeback_hazard(decode_regs.wb_ctrl, csr_address) || 
     //     csr_writeback_hazard(execute_regs.wb_ctrl, csr_address));
 
+    // Stall if we need to read the CSR file, but any CSR write is pending
     csr_wb_stall = csr_instruction &&
         (decode_regs.wb_ctrl.csr_writeback_en || execute_regs.wb_ctrl.csr_writeback_en);
 
-    csr_read_stall = csr_read_hazard(decode_regs.wb_ctrl, rs1_reg_select) || 
-                     csr_read_hazard(execute_regs.wb_ctrl, rs1_reg_select);
+    // Stall if the instruction ahead of us will save a CSR read into our rs1 or rs2
+    // (this is deliberately coarse, to try and reduce the critical path)
+    csr_read_stall = csr_read_hazard(decode_regs.wb_ctrl) || csr_read_hazard(execute_regs.wb_ctrl);
 
-    id_uses_rs1 = decoded_alu_ctrl.alu_left_src  == ALU_LEFT_SRC_RS1;
-    id_uses_rs2 = (decoded_alu_ctrl.alu_right_src == ALU_RIGHT_SRC_RS2) || (mem_ctrl.write_enable);
-
+    // Stall if the instruction ahead of us will load into our rs1 or rs2
+    id_uses_rs1 = decoded_alu_ctrl.alu_left_src == ALU_LEFT_SRC_RS1;
+    id_uses_rs2 = (decoded_alu_ctrl.alu_right_src == ALU_RIGHT_SRC_RS2) || mem_ctrl.write_enable;
     load_use_stall = decode_regs.mem_ctrl.read_enable && (
                      (id_uses_rs1 && register_writeback_hazard(decode_regs.wb_ctrl, rs1_reg_select)) || 
                      (id_uses_rs2 && register_writeback_hazard(decode_regs.wb_ctrl, rs2_reg_select)));
+
+    // id_uses_rs2 = fetch_regs.op_uses_rs2 || mem_ctrl.write_enable;
+    // load_use_stall = decode_regs.mem_ctrl.read_enable && (
+    //                 fetch_regs.rs1_load_use_conflict ||
+    //                 (fetch_regs.rs2_load_use_hazard && id_uses_rs2));
+                    //   (id_uses_rs1 && fetch_regs.rs1_load_use_hazard) || 
+                    //   (id_uses_rs2 && fetch_regs.rs2_load_use_hazard)); 
 
     final_alu_ctrl = decoded_alu_ctrl;
 
@@ -310,13 +381,11 @@ end
 // Static branch predictor:
 // - Backwards always predicted as taken
 // - Forwards always predicted as not taken
+logic predict_taken;
 always_comb begin
     logic [31:0] address_sum;
-    logic branch_valid, branch_backwards;
-    branch_backwards = fetch_regs.instruction[31]; // MSB of sign-extended immediate (branch displacement)
-    branch_valid     = fetch_regs.valid && is_branch_instr;
-
-    branch_redirect_predicted = branch_valid && branch_backwards;
+    predict_taken             = is_branch_instr && fetch_regs.instruction[31];
+    branch_redirect_predicted = fetch_regs.valid && predict_taken && !(decode_stall || flush_id_stage);
     address_sum               = fetch_regs.fetch_pc + immediate_bits;
     branch_pc_predicted       = {address_sum[31:1], 1'b0};
 end
@@ -332,6 +401,7 @@ if (USE_BRAM_DECODER) begin : gen_bram_decoder
         .clk(clk),
         .enable(!memory_stall || !rst_n),
         .issue(rst_n && id_issued),
+        .predict_taken(predict_taken),
         .instruction(fetch_regs.instruction),
         .controls(rom_ctrl)
     );
@@ -376,7 +446,7 @@ always_ff @(posedge clk) begin
         decode_pipe.valid                  <= id_valid;
         decode_pipe.funct_3                <= funct_3;
         decode_pipe.alu_ctrl               <= final_alu_ctrl;
-        decode_pipe.branch_cmp_type        <= id_issued ? branch_cmp_type : BRANCH_CMP_FALSE;
+        decode_pipe.branch_cmp_type        <= finalize_branch_cmp(branch_cmp_type, id_issued, branch_redirect_predicted);
         decode_pipe.mem_ctrl               <= id_issued ? mem_ctrl : invalidate_memory_ctrl(mem_ctrl);
         decode_pipe.wb_ctrl                <= id_issued ? wb_ctrl  : invalidate_writeback_ctrl(wb_ctrl);
   
@@ -384,7 +454,6 @@ always_ff @(posedge clk) begin
         decode_pipe.branch_redirect_predicted <= branch_redirect_predicted;
     end
 end
-
 
 ///////////////////////////////////////////////////////////////////////////////
 // Stage 3: Execute
@@ -528,11 +597,12 @@ always_comb begin
     address_sum = pc_adder_left[31:0] + decode_regs.immediate[31:0];
     branch_pc = {address_sum[31:1], 1'b0};
 
+    // branch_redirect_taken = compare_result;
     branch_redirect_taken = compare_result && !decode_regs.branch_redirect_predicted;
 
     // Only handles the case where the branch is predicted as taken but it was not taken.
-    branch_redirect_mispredicted = !compare_result && decode_regs.branch_redirect_predicted;
-    // branch_redirect_mispredicted = '0;
+    // This works because ID inverts the comparison polarity when it predicts a branch as taken.
+    branch_redirect_mispredicted = compare_result && decode_regs.branch_redirect_predicted;
 end
 
 // ALU Result Muxes. The multiplier is separated from the ALU because it is
@@ -558,8 +628,13 @@ end
 
 // ALU Mux and Pipeline Registers
 always_ff @(posedge clk) begin
+    MemoryControls mem_ctrl_final;
+    WritebackControls wb_ctrl_final;
     logic is_valid;
+
     is_valid = decode_regs.valid && !flush_ex_stage;
+    mem_ctrl_final = is_valid ? decode_regs.mem_ctrl : invalidate_memory_ctrl(decode_regs.mem_ctrl);
+    wb_ctrl_final  = is_valid ? decode_regs.wb_ctrl  : invalidate_writeback_ctrl(decode_regs.wb_ctrl);
 
     if (!rst_n) begin
         execute_regs.valid                    <= '0;
@@ -575,9 +650,10 @@ always_ff @(posedge clk) begin
         execute_regs.rs2_csr_reg    <= rs2_store_value;
         execute_regs.current_pc     <= decode_regs.current_pc;
         execute_regs.rs2_index      <= decode_regs.rs2_index;
-        execute_regs.funct_3        <= decode_regs.funct_3;
-        execute_regs.mem_ctrl       <= is_valid ? decode_regs.mem_ctrl : invalidate_memory_ctrl(decode_regs.mem_ctrl);
-        execute_regs.wb_ctrl        <= is_valid ? decode_regs.wb_ctrl  : invalidate_writeback_ctrl(decode_regs.wb_ctrl);
+        execute_regs.load_unsigned  <= load_sign_e'(decode_regs.funct_3[2]);
+        execute_regs.mem_ctrl       <= mem_ctrl_final;
+        execute_regs.wb_ctrl        <= wb_ctrl_final;
+        execute_regs.mem_size       <= make_mem_size(decode_regs.funct_3, mem_ctrl_final.rd_or_wr_enabled);
 
         // TODO: invalidate this too?
         execute_regs.if_id_traps    <= decode_regs.if_id_traps;
@@ -588,74 +664,77 @@ end
 ///////////////////////////////////////////////////////////////////////////////
 // Stage 4A: Memory Access
 ///////////////////////////////////////////////////////////////////////////////
-logic [3:0] byte_lanes;
-logic [31:0] shifted_wr_data, shifted_rd_data;
-logic mem_response_wait;
+// Combinational logic
+logic [31:0] shifted_rd_data, store_value_mux;
+logic [3:0]  byte_lanes;
 logic mem_stage_is_load;
 logic mem_stage_is_store;
 logic mem_response_ready;
-logic mem_fault;
 
-logic load_fault_prev, store_fault_prev;
-
-assign wr_data = shifted_wr_data;
-assign addr = execute_regs.exec_result[31:2];
-assign wr_strobe = (mem_stage_is_store) ? byte_lanes : '0;
 assign mem_stage_is_store  = execute_regs.mem_ctrl.write_enable;
 assign mem_stage_is_load   = execute_regs.mem_ctrl.read_enable;
 assign mem_response_ready  = (mem_stage_is_store && wr_ack) || (mem_stage_is_load && rd_valid);
-assign mem_fault           = (mem_stage_is_store && store_fault_prev) || (mem_stage_is_load && load_fault_prev);
-assign valid               = mem_stage_is_store || mem_stage_is_load;
 
+// Registers
+logic mem_fault_prev, load_fault_prev, store_fault_prev;
+logic mem_response_wait;
+
+// Store logic
 always_comb begin
-    logic [31:0] store_value_mux;
-    mem_size_e mem_size;
-    logic      zero_extend;
-
-    mem_size = mem_size_e'(execute_regs.funct_3[1:0]);
-    zero_extend = (execute_regs.funct_3[2] == LOAD_UNSIGNED);
-
     if (register_writeback_hazard(memory_regs.wb_ctrl, execute_regs.rs2_index)) begin
         store_value_mux = memory_regs.writeback_data;
     end else begin
         store_value_mux = execute_regs.rs2_csr_reg;
     end
 
-    case (mem_size)
+    unique case (execute_regs.mem_size)
         MEM_BYTE : begin
             byte_lanes = 1'b0001 << execute_regs.exec_result[1:0];
-            shifted_wr_data = store_value_mux << (execute_regs.exec_result[1:0] * 8);
+            wr_data   = store_value_mux << (execute_regs.exec_result[1:0] * 8);
         end
         MEM_HALF : begin
             byte_lanes = (execute_regs.exec_result[1]) ? 4'b1100 : 4'b0011;
-            shifted_wr_data = store_value_mux << (execute_regs.exec_result[1] ? 16 : 0);
+            wr_data   = store_value_mux << (execute_regs.exec_result[1] ? 16 : 0);
         end
         MEM_WORD : begin
             byte_lanes = 4'b1111;
-            shifted_wr_data = store_value_mux;
+            wr_data = store_value_mux;
         end
-        default: begin
+        MEM_NONE: begin
             byte_lanes = 4'b0000;
-            shifted_wr_data = store_value_mux;
+            wr_data = store_value_mux;
         end
         // TODO: unaligned access traps
     endcase
 
+    addr  = execute_regs.exec_result[31:2];
+    valid = mem_stage_is_store || mem_stage_is_load;
+
+    // TODO: can get rid of this mux after the bus interface is reworked so that write_enable
+    // gates writes independent of byte_lanes / wr_strobe (to be renamed)
+    wr_strobe = mem_stage_is_store ? byte_lanes : 4'd0;
+end
+
+// Load logic
+always_comb begin
+    logic zero_extend;
+    zero_extend = execute_regs.load_unsigned;
+
     case (byte_lanes)
-        4'b0001 : shifted_rd_data = zero_extend ? {24'd0, rd_data[7:0]}   : {{24{rd_data[7]}}, rd_data[7:0]};
-        4'b0010 : shifted_rd_data = zero_extend ? {24'd0, rd_data[15:8]}  : {{24{rd_data[15]}}, rd_data[15:8]};
-        4'b0100 : shifted_rd_data = zero_extend ? {24'd0, rd_data[23:16]} : {{24{rd_data[23]}}, rd_data[23:16]};
-        4'b1000 : shifted_rd_data = zero_extend ? {24'd0, rd_data[31:24]} : {{24{rd_data[31]}}, rd_data[31:24]};
-        4'b0011 : shifted_rd_data = zero_extend ? {16'd0, rd_data[15:0]}    : {{16{rd_data[15]}}, rd_data[15:0]};
-        4'b1100 : shifted_rd_data = zero_extend ? {16'd0, rd_data[31:16]}   : {{16{rd_data[31]}}, rd_data[31:16]};
+        4'b0001 : shifted_rd_data = execute_regs.load_unsigned ? {24'd0, rd_data[7:0]}   : {{24{rd_data[15]}}, rd_data[7:0]};
+        4'b0010 : shifted_rd_data = execute_regs.load_unsigned ? {24'd0, rd_data[15:8]}  : {{24{rd_data[15]}}, rd_data[15:8]};
+        4'b0100 : shifted_rd_data = execute_regs.load_unsigned ? {24'd0, rd_data[23:16]} : {{24{rd_data[23]}}, rd_data[23:16]};
+        4'b1000 : shifted_rd_data = execute_regs.load_unsigned ? {24'd0, rd_data[31:24]} : {{24{rd_data[31]}}, rd_data[31:24]};
+        4'b0011 : shifted_rd_data = execute_regs.load_unsigned ? {16'd0, rd_data[15:0]}  : {{16{rd_data[15]}}, rd_data[15:0]};
+        4'b1100 : shifted_rd_data = execute_regs.load_unsigned ? {16'd0, rd_data[31:16]} : {{16{rd_data[31]}}, rd_data[31:16]};
         4'b1111 : shifted_rd_data = rd_data;
         default : shifted_rd_data = rd_data;
     endcase
 end
 
-assign memory_stall = (mem_stage_is_store || mem_stage_is_load)
+assign memory_stall = execute_regs.mem_ctrl.rd_or_wr_enabled
                       && (!mem_response_wait || !mem_response_ready)
-                      && !mem_fault;
+                      && !mem_fault_prev;
 
 always_ff @(posedge clk) begin
     if (!rst_n) begin
@@ -675,7 +754,7 @@ assign mem_result_mux = execute_regs.mem_ctrl.read_enable ? shifted_rd_data :
 
 always_ff @(posedge clk) begin
     logic is_valid;
-    is_valid = execute_regs.valid && !exception_entry; // Skip WB for an instruction that caused a trap
+    is_valid = execute_regs.valid && !(trap_entry || interrupt_entry); // Skip WB for an instruction that caused a trap
 
     if (!rst_n) begin
         memory_regs.valid <= '0;
@@ -683,6 +762,7 @@ always_ff @(posedge clk) begin
         memory_regs.wb_ctrl.csr_writeback_en <= '0;
         load_fault_prev  <= '0;
         store_fault_prev <= '0;
+        mem_fault_prev   <= '0;
     end else if (memory_stall) begin
         memory_regs <= memory_regs;
     end else if (!memory_stall) begin
@@ -691,6 +771,7 @@ always_ff @(posedge clk) begin
         memory_regs.wb_ctrl        <= is_valid ? execute_regs.wb_ctrl : invalidate_writeback_ctrl(execute_regs.wb_ctrl);
         load_fault_prev   <= load_fault;
         store_fault_prev  <= store_fault;
+        mem_fault_prev    <= (store_fault && mem_stage_is_store) || (load_fault && mem_stage_is_load);
     end
 end
 

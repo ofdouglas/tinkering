@@ -1,5 +1,5 @@
 module rv32_special_regs #(
-    parameter bit SAME_CYCLE_CSR_READ = 1'b0
+    parameter bit SAME_CYCLE_CSR_READ = 1'b1
 ) (
     input   logic clk,
     input   logic rst_n,
@@ -26,48 +26,70 @@ module rv32_special_regs #(
 
     input   If_Id_Traps traps,
     input   logic traps_valid,
-    input   logic [31:0] mepc,
+    input   logic [31:0] mepc_new,
 
     input   logic mem_fault,
     input   logic mem_stall,
     input   logic load_fault,
     input   logic store_unaligned,
 
-    output  logic exception_redirect,
-    output  logic exception_entry,
-    output  logic [31:0] exception_redirect_pc
+    output  logic trap_entry,
+    output  logic interrupt_entry,
+    output  logic exception_return,
+    output  logic [31:0] irq_vector_pc,
+    output  logic [31:0] shadow_mtvec_next,
+    output  logic [31:0] shadow_mepc_next
 );
 
 // TODO: fault on invalid CSR access
 
 ///////////////////////////////////////////////////////////////////////////////
-// Exception Handling
+// Exception Handling + CSR Write
 ///////////////////////////////////////////////////////////////////////////////
-
 privilege_mode_e   privilege_mode;
 
 // Ext Irq selecter (priority encoder)
 logic [4:0] ext_irq_selected_comb;
-logic external_interrupt;
-logic exception_return;
-logic trap_entry;
 
-// Registered IRQ pending signals (TODO: refactor)
-logic mti_armed, mei_armed, ext_irqs_armed;
-
-// Take IRQs on a valid MEM-stage instruction, not a bubble (mepc would be 0)
-// and not while a memory op is stalled.
-assign external_interrupt = machine_special_regs.mstatus.mie && traps_valid && !mem_stall
-                            && (mei_armed || mti_armed || ext_irqs_armed);
-
-///////////////////////////////////////////////////////////////////////////////
-// CSR Write
-///////////////////////////////////////////////////////////////////////////////
 logic [31:0] mcause_data;
 logic [31:0] mtval_data;
 logic [31:0] pending_irq_vector_pc_reg;
 logic        mei_entry, mti_entry, ext_irqs_entry;
 
+// Registered IRQ pending signals (TODO: refactor)
+logic mti_armed, mei_armed, ext_irqs_armed;
+
+// Aggregate of above pending IRQ signals
+// NOTE: this intentionally allows IRQs to be taken during the cycle immediately
+// after a write that clears the global interrupt enable.
+logic any_irq_armed;
+
+// Take IRQs on a valid MEM-stage instruction, not a bubble (mepc would be 0)
+// and not while a memory op is stalled.
+assign interrupt_entry = any_irq_armed && traps_valid && !mem_stall;
+
+// assign interrupt_entry = machine_special_regs.mstatus.mie && traps_valid && !mem_stall
+//                          && (mei_armed || mti_armed || ext_irqs_armed);
+
+assign irq_vector_pc     = pending_irq_vector_pc_reg;
+// IF samples these on the same edge as the architectural CSR write.
+always_comb begin
+    shadow_mtvec_next = {machine_special_regs.mtvec.base, 2'b00};
+    shadow_mepc_next  = machine_special_regs.mepc;
+    if (!rst_n) begin
+        shadow_mtvec_next = '0;
+    end else if (!mem_stall) begin
+        if (trap_entry || interrupt_entry) begin
+            shadow_mepc_next = mepc_new;
+        end else if (!exception_return && write_enable && wr_class_bits == CSR_CLASS_MACHINE_RW) begin
+            case (csr_machine_rw_offset_e'(wr_offset_bits))
+                CSR_ADDRESS_MTVEC: shadow_mtvec_next = {csr_write_value[31:2], 2'b00};
+                CSR_ADDRESS_MEPC:  shadow_mepc_next = csr_write_value;
+                default: ;
+            endcase
+        end
+    end
+end
 
 // Determine trap type for mcause and trap value for mtval
 always_comb begin
@@ -106,7 +128,7 @@ always_comb begin
         trap_entry  = 1'b1;
         mcause_data = write_mcause(0, traps.fetch_alignment_fault ? TRAP_INST_ADDR_MISALIGNED : TRAP_INST_ACCESS_FAULT);
 
-    end else if (external_interrupt) begin
+    end else if (interrupt_entry) begin
         if (mti_armed) begin
             mti_entry        = 1'b1;
             mcause_data = write_mcause(1, IRQ_SRC_MTI);
@@ -120,11 +142,6 @@ always_comb begin
             mcause_data = write_mcause(1, 5'd16 + ext_irq_selected_comb); // TODO: this should be registered
         end
     end
-
-    exception_entry = trap_entry || external_interrupt;
-    exception_redirect = exception_entry || exception_return;
-    exception_redirect_pc = exception_return ? machine_special_regs.mepc : 
-                            (external_interrupt ? pending_irq_vector_pc_reg : {machine_special_regs.mtvec.base, 2'b00});
 end
 
 
@@ -146,22 +163,29 @@ always_ff @(posedge clk) begin
         end
     end
 
+    // TODO: this doesn't allow tail-chaining
     if (mti_entry) begin
         mti_armed <= 1'b0;
-    end else if (mti_irq && machine_special_regs.mie.mti_enable) begin
+        any_irq_armed <= 1'b0;
+    end else if (mti_irq && is_mti_enabled(machine_special_regs)) begin
         mti_armed <= 1'b1;
+        any_irq_armed <= 1'b1;
         pending_irq_vector_pc_reg <= make_irq_vector_pc(machine_special_regs.mtvec.base, 5'd7);
     end
     if (mei_entry) begin
         mei_armed <= 1'b0;
-    end else if (mei_irq && machine_special_regs.mie.mei_enable) begin
+        any_irq_armed <= 1'b0;
+    end else if (mei_irq && is_mei_enabled(machine_special_regs)) begin
         mei_armed <= 1'b1;
+        any_irq_armed <= 1'b1;
         pending_irq_vector_pc_reg <= make_irq_vector_pc(machine_special_regs.mtvec.base, 5'd11);
     end
     if (ext_irqs_entry) begin
         ext_irqs_armed <= 1'b0;
-    end else if (|external_irqs & machine_special_regs.mie.ext_vec_enable) begin
+        any_irq_armed <= 1'b0;
+    end else if (|external_irqs & is_ext_vec_enabled(machine_special_regs)) begin
         ext_irqs_armed <= 1'b1;
+        any_irq_armed <= 1'b1;
         pending_irq_vector_pc_reg <= make_irq_vector_pc(machine_special_regs.mtvec.base, 5'd16 + ext_irq_selected_comb);
     end
 
@@ -178,10 +202,10 @@ always_ff @(posedge clk) begin
     end else if (mem_stall) begin
         machine_special_regs         <= machine_special_regs;
 
-    end else if (exception_entry) begin
+    end else if (trap_entry || interrupt_entry) begin
         machine_special_regs.mstatus.mie  <= '0;
         machine_special_regs.mstatus.mpie <= machine_special_regs.mstatus.mie;
-        machine_special_regs.mepc         <= mepc;
+        machine_special_regs.mepc         <= mepc_new;
         machine_special_regs.mcause       <= mcause_data;
         machine_special_regs.mtval        <= mtval_data;
 

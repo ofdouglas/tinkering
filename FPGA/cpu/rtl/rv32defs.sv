@@ -4,18 +4,19 @@ package RiscV_32_Definitions;
 // Instruction Decode Enums
 ///////////////////////////////////////////////////////////////////////////////
 
-typedef enum logic [6:0] {
-    OPCODE_LUI      = 7'b0110111,
-    OPCODE_AUIPC    = 7'b0010111,
-    OPCODE_JAL      = 7'b1101111,
-    OPCODE_JALR     = 7'b1100111,
-    OPCODE_BRANCH   = 7'b1100011,
-    OPCODE_LOAD     = 7'b0000011,
-    OPCODE_STORE    = 7'b0100011,
-    OPCODE_IMM_ALU  = 7'b0010011,
-    OPCODE_REG_ALU  = 7'b0110011,
-    OPCODE_FENCE    = 7'b0001111, // includes PAUSE
-    OPCODE_SYSTEM   = 7'b1110011  
+// Major opcode (2 LSB are always 1, and are ignored)
+typedef enum logic [6:2] {
+    OPCODE_LUI      = 5'b01101,
+    OPCODE_AUIPC    = 5'b00101,
+    OPCODE_JAL      = 5'b11011,
+    OPCODE_JALR     = 5'b11001,
+    OPCODE_BRANCH   = 5'b11000,
+    OPCODE_LOAD     = 5'b00000,
+    OPCODE_STORE    = 5'b01000,
+    OPCODE_IMM_ALU  = 5'b00100,
+    OPCODE_REG_ALU  = 5'b01100,
+    OPCODE_FENCE    = 5'b00011, // includes PAUSE
+    OPCODE_SYSTEM   = 5'b11100  
 } opcode_e;
 
 typedef enum logic [2:0] {
@@ -132,6 +133,9 @@ typedef enum logic [1:0] {
 } pc_adder_src_e;
 localparam pc_adder_src_e PC_ADDER_SRC_DEFAULT = PC_ADDER_SRC_CURR_PC;
 
+// Bit [2]: < or ==
+// Bit [1]: Type (sign, or ==/!= vs 1/0)
+// Bit [0]: Polarity
 typedef enum logic [2:0] { 
     BRANCH_CMP_EQ       = 3'd0, // beq
     BRANCH_CMP_NE       = 3'd1, // bne
@@ -172,13 +176,14 @@ localparam alu_mux_e ALU_MUX_DEFAULT = ALU_MUX_LOGIC;
 typedef enum logic [1:0] {
     MEM_BYTE     = 2'b00,
     MEM_HALF     = 2'b01,
-    MEM_WORD     = 2'b10
+    MEM_WORD     = 2'b10,
+    MEM_NONE     = 2'b11
 } mem_size_e;
 
-typedef enum logic [0:0] { // funct_3[2]
+typedef enum logic { // funct_3[2]
     LOAD_SIGNED   = 1'b0,
     LOAD_UNSIGNED = 1'b1
-} load_signed_e;
+} load_sign_e;
 
 localparam logic [6:0] MUL_TYPE_FUNCT7 = 7'b0000001;
 
@@ -187,6 +192,22 @@ typedef struct packed {
     logic           rs1_signed;
     logic           rs2_signed;
 } mult_ctrl_t;
+
+// This reverses the polarity of the branch comparison (e.g. bne -> beq, bltu -> bgeu)
+function automatic branch_cmp_type_e invert_branch_polarity(branch_cmp_type_e cmp_type);
+    logic [2:0] bits;
+    bits = cmp_type;
+    return branch_cmp_type_e'({bits[2:1], ~bits[0]});
+endfunction
+
+function automatic branch_cmp_type_e finalize_branch_cmp(branch_cmp_type_e cmp_type, logic id_issued, logic branch_pred);
+    if (!id_issued) begin
+        return BRANCH_CMP_FALSE;
+    end else if (branch_pred) begin
+        return invert_branch_polarity(cmp_type);
+    end
+    return cmp_type;
+endfunction
 
 ///////////////////////////////////////////////////////////////////////////////
 // mcause codes (RISC-V privileged ISA, bits 4:0; bit 31 = interrupt)
@@ -378,6 +399,7 @@ typedef struct packed {
 typedef struct packed {
     logic read_enable;
     logic write_enable;
+    logic rd_or_wr_enabled;
     logic zero_extend;
 } MemoryControls;
 
@@ -409,6 +431,10 @@ typedef struct packed {
     // logic    breakpoint_instruction
 } If_Id_Traps;
 
+function automatic mem_size_e make_mem_size(logic [2:0] funct_3, logic mem_access);
+    return mem_access ? mem_size_e'(funct_3[1:0]) : MEM_NONE;
+endfunction
+
 function automatic WritebackControls invalidate_writeback_ctrl(WritebackControls ctrl);
     ctrl.writeback_en = '0;
     ctrl.csr_writeback_en = '0;
@@ -418,6 +444,7 @@ endfunction
 function automatic MemoryControls invalidate_memory_ctrl(MemoryControls ctrl);
     ctrl.read_enable = '0;
     ctrl.write_enable = '0;
+    ctrl.rd_or_wr_enabled = '0;
     return ctrl;
 endfunction
 
@@ -429,24 +456,69 @@ function automatic logic csr_writeback_hazard(WritebackControls wb_ctrl, logic [
     return wb_ctrl.csr_writeback_en && (wb_ctrl.csr_address == csr_addr);
 endfunction
 
-function automatic logic csr_read_hazard(WritebackControls wb_ctrl, logic [4:0] reg_select);
-    return wb_ctrl.writeback_en && (wb_ctrl.rd_reg_select == reg_select) && wb_ctrl.csr_read;
+// function automatic logic csr_read_hazard(WritebackControls wb_ctrl, logic [4:0] reg_select);
+//     return wb_ctrl.writeback_en && (wb_ctrl.rd_reg_select == reg_select) && wb_ctrl.csr_read;
+// endfunction
+
+function automatic logic csr_read_hazard(WritebackControls wb_ctrl);
+    return wb_ctrl.writeback_en && wb_ctrl.csr_read;
+endfunction
+
+// Not all SYSTEM instructions use rs1. This check is intentionally coarse,
+// because it is done in predecode (during IF stage).
+function automatic logic predecode_op_uses_rs1(opcode_e op);
+    return (op != OPCODE_AUIPC) && (op != OPCODE_LUI) && (op != OPCODE_SYSTEM);
+endfunction
+
+// This function has full coverage for use of rs2 (assuming the instruction isn't invalidated).
+function automatic logic predecode_op_uses_rs2(opcode_e op);
+    return (op == OPCODE_BRANCH) || (op == OPCODE_REG_ALU);
 endfunction
 
 ///////////////////////////////////////////////////////////////////////////////
 // Pipeline Registers
 ///////////////////////////////////////////////////////////////////////////////
 
+typedef enum logic [1:0] {
+    FETCH_SRC_MAIN_PC     = 2'd0,   // Current PC, trap entry PC, or exception return PC
+    FETCH_SRC_BRANCH_PRED = 2'd1,   // PC from ID stage branch predictor  (branch taken in ID)
+    FETCH_SRC_BRANCH_RES  = 2'd2,   // PC from EX stage branch resolution (branch taken in EX, normally)
+    FETCH_SRC_IRQ_OR_MISS = 2'd3    // PC from EX stage branch resolution (branch taken in EX, mispredicted)
+                                    // or an external interrupt vector
+} fetch_source_e;
+
+typedef enum logic [1:0] {
+    MAIN_PC_MUX_PC_PLUS4    = 2'd0,
+    MAIN_PC_MUX_RSVD1       = 2'd1,
+    MAIN_PC_MUX_TRAP_ENTRY  = 2'd2,
+    MAIN_PC_MUX_EXC_RETURN  = 2'd3
+} main_pc_source_e;
+
 typedef struct packed {
-    // Datapath
-    logic [31:0]       current_pc;
+    // Fetch address registers
+    logic [31:0]       main_pc;
+    logic [31:0]       branch_res_pc;
+    logic [31:0]       branch_pred_pc;
+    logic [31:0]       irq_or_miss_pc;
+
+    // Shadow registers (inputs to main_pc)
+    logic [31:0]       shadow_mtvec;
+    logic [31:0]       shadow_mepc;
+
+    // Fetched instruction and its address
     logic [31:0]       fetch_pc;
     logic [31:0]       instruction;
 
     // Control path
+    fetch_source_e     fetch_source;
     logic              valid;
     logic              access_fault;
     logic              unaligned_pc;
+
+    // Predecode of control signals
+    // logic              rs1_load_use_conflict; // Definite conflict on rs1
+    // logic              rs2_load_use_hazard;   // Potential rs2 conflict; resolved in ID
+    // logic              op_uses_rs2;
 } FetchStageRegs;
 
 typedef struct packed {
@@ -480,7 +552,8 @@ typedef struct packed {
 
     // Control path
     logic              valid;
-    logic [2:0]        funct_3;
+    mem_size_e         mem_size;
+    load_sign_e        load_unsigned;
     MemoryControls     mem_ctrl;
     WritebackControls  wb_ctrl;
     If_Id_Traps        if_id_traps;
@@ -540,6 +613,22 @@ typedef struct packed {
     logic [31:0]     mcause;  // bit[31] is_interrupt, bit[30:0] exception_code
     logic [31:0]     mtval;   // bit[31:0] trap_value
 } MachineSpecialRegs;
+
+function automatic logic is_msi_enabled(MachineSpecialRegs msr_regs);
+    return msr_regs.mie.msi_enable && msr_regs.mstatus.mie;
+endfunction
+
+function automatic logic is_mti_enabled(MachineSpecialRegs msr_regs);
+    return msr_regs.mie.mti_enable && msr_regs.mstatus.mie;
+endfunction
+
+function automatic logic is_mei_enabled(MachineSpecialRegs msr_regs);
+    return msr_regs.mie.mei_enable && msr_regs.mstatus.mie;
+endfunction
+
+function automatic logic is_ext_vec_enabled(MachineSpecialRegs msr_regs);
+    return msr_regs.mie.ext_vec_enable && msr_regs.mstatus.mie;
+endfunction
 
 ///////////////////////////////////////////////////////////////////////////////
 // CSR Access Functions
