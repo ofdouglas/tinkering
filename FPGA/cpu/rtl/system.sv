@@ -2,7 +2,13 @@ import cpu_config_pkg::*;
 
 module system #(
     parameter bit USE_BRAM_DECODER = 1'b0,
-    parameter bit SAME_CYCLE_CSR_READ = 1'b1
+    parameter bit SAME_CYCLE_CSR_READ = 1'b1,
+    parameter int unsigned ROM_READ_STAGES = 1,
+    parameter int unsigned TCM_SRAM_WRITE_STAGES = 1,
+    parameter int unsigned TCM_SRAM_READ_STAGES = 1,
+    parameter int unsigned MAIN_SRAM_REQUEST_STAGES = 2,
+    parameter int unsigned MAIN_SRAM_READ_STAGES = 2,
+    parameter int unsigned MAIN_SRAM_WRITE_STAGES = 2
 ) (
     input  logic clk_in,
     output logic [7:0] led,
@@ -25,6 +31,18 @@ logic watchdog_reset_request; // from watchdog peripheral
 logic debug_reset_request; // from debug UART
 logic reset_request; // combined reset request
 assign reset_request = watchdog_reset_request || debug_reset_request;
+
+// TODO: get rid of debug LEDs once we have better signaling for HW faults
+logic [7:0] gpio_led_enables;
+logic [3:0] debug_leds;
+logic [63:0] mtime;
+logic [15:0] external_irqs;
+logic uart_irq_out;
+logic mti_irq;
+logic mei_irq;
+// TODO: implement mei_irq
+assign mei_irq = '0;
+assign external_irqs = {15'b0, uart_irq_out};
 
 reset_control reset_controller(
     .clk(clk),
@@ -62,31 +80,46 @@ bus_slave_interface #(.ADDR_MSB(ROM_ADDR_MSB)) rom_fetch();
 bus_slave_read_port #(.ADDR_MSB(ROM_ADDR_MSB)) rom_alt_port();
 block_rom #(
     .WORD_ADDR_BITS(ROM_ADDR_MSB-1),
-    .ADDR_MSB(ROM_ADDR_MSB)
+    .ADDR_MSB(ROM_ADDR_MSB),
+    .NUM_PIPE_STAGES(ROM_READ_STAGES)
 ) cpu_rom (
     .bus_main(rom_fetch.slave),
     .bus_port2(rom_alt_port.slave)
 );
 
-// Data RAM for the CPU (bus_main = data, bus_port2 = instruction fetch)
-bus_slave_interface #(.ADDR_MSB(SRAM_ADDR_MSB)) sram_bus();
-bus_slave_read_port #(.ADDR_MSB(SRAM_ADDR_MSB)) sram_ifetch();
-block_sram #(.WORD_ADDR_BITS(SRAM_ADDR_MSB-1)) cpu_sram (
-    .bus_main(sram_bus.slave),
-    .bus_port2(sram_ifetch.slave)
+// Tightly-coupled data RAM for the CPU (bus_main = data, bus_port2 = instruction fetch)
+bus_slave_interface #(.ADDR_MSB(TCM_SRAM_ADDR_MSB)) tcm_sram_bus();
+bus_slave_read_port #(.ADDR_MSB(TCM_SRAM_ADDR_MSB)) tcm_sram_ifetch();
+block_sram #(
+    .WORD_ADDR_BITS(TCM_SRAM_ADDR_MSB-1),
+    .READ_PIPE_STAGES(TCM_SRAM_READ_STAGES),
+    .WRITE_PIPE_STAGES(TCM_SRAM_WRITE_STAGES)
+) cpu_sram (
+    .bus_main(tcm_sram_bus.slave),
+    .bus_port2(tcm_sram_ifetch.slave)
 );
 
-// TODO: get rid of debug LEDs once we have better signaling for HW faults
-logic [7:0] gpio_led_enables;
-logic [3:0] debug_leds;
-logic [63:0] mtime;
-logic [15:0] external_irqs;
-logic uart_irq_out;
-logic mti_irq;
-logic mei_irq;
-// TODO: implement mei_irq
-assign mei_irq = '0;
-assign external_irqs = {15'b0, uart_irq_out};
+// Main data RAM (larger, but has access latency)
+bus_slave_interface #(.ADDR_MSB(MAIN_SRAM_ADDR_MSB)) main_sram_bus();
+bus_slave_read_port #(.ADDR_MSB(MAIN_SRAM_ADDR_MSB)) main_sram_ifetch(); // Unused
+
+bus_slave_interface #(.ADDR_MSB(MAIN_SRAM_ADDR_MSB)) main_sram_bus_reg();
+bus_adapter #(
+    .ADDR_MSB(MAIN_SRAM_ADDR_MSB),
+    .NUM_PIPE_STAGES(MAIN_SRAM_REQUEST_STAGES)
+) main_sram_bus_adapter (
+    .bus_in (main_sram_bus.slave),
+    .bus_out(main_sram_bus_reg.master)
+);
+
+block_sram #(
+    .WORD_ADDR_BITS(MAIN_SRAM_ADDR_MSB-1),
+    .READ_PIPE_STAGES(MAIN_SRAM_READ_STAGES),
+    .WRITE_PIPE_STAGES(MAIN_SRAM_WRITE_STAGES)
+) main_sram (
+    .bus_main(main_sram_bus_reg.slave),
+    .bus_port2(main_sram_ifetch.slave)
+);
 
 // Peripheral bus. Adapter is a 1-cycle pipeline, so the CPU-facing and
 // peripheral-facing sides are separate interface instances.
@@ -113,7 +146,6 @@ system_peripherals #(.ADDR_MSB(PERIPH_ADDR_MSB+3)) peripherals (
     .reset_request(watchdog_reset_request)
 );
 
-
 assign led = {debug_leds, gpio_led_enables[3:0]};
 
 // System bus. address_bus[31:28] selects regions
@@ -139,7 +171,7 @@ always_comb begin
     logic aligned_write;
     case (address_bus[1:0])
         // 1, 2, or 4 bytes
-        2'b00 : aligned_write = (byte_enables == 4'b0001) ||  (byte_enables == 4'b0010) ||
+        2'b00 : aligned_write = (byte_enables == 4'b0001) || (byte_enables == 4'b0010) ||
                                 (byte_enables == 4'b0100) || (byte_enables == 4'b1000) ||
                                 (byte_enables == 4'b0011) || (byte_enables == 4'b1100) || 
                                 (byte_enables == 4'b1111);
@@ -152,10 +184,11 @@ end
 logic [3:0] region;
 assign region = address_bus[REGION_BITS_MSB:REGION_BITS_LSB];
 
-logic region_rom, region_ram, region_periph;
-assign region_rom     = (region == REGION_BOOT_ROM);
-assign region_ram     = (region == REGION_SHARED_RAM);
-assign region_periph  = (region == REGION_PERIPH);
+logic region_rom, region_tcm_ram, region_main_ram, region_periph;
+assign region_rom       = (region == REGION_BOOT_ROM);
+assign region_tcm_ram   = (region == REGION_TCM_SRAM);
+assign region_main_ram  = (region == REGION_MAIN_SRAM);
+assign region_periph    = (region == REGION_PERIPH);
 
 always_comb begin
     memory_access_valid = 1'b0;
@@ -165,9 +198,12 @@ always_comb begin
 
     if (region_rom) begin
         memory_rd_valid = rom_alt_port.rd_valid;
-    end else if (region_ram) begin
-        memory_rd_valid = sram_bus.rd_valid;
-        memory_wr_ack = sram_bus.wr_ack;
+    end else if (region_tcm_ram) begin
+        memory_rd_valid = tcm_sram_bus.rd_valid;
+        memory_wr_ack = tcm_sram_bus.wr_ack;
+    end else if (region_main_ram) begin
+        memory_rd_valid = main_sram_bus.rd_valid;
+        memory_wr_ack = main_sram_bus.wr_ack;
     end else if (region_periph) begin
         memory_rd_valid = periph_bus.rd_valid;
         memory_wr_ack = periph_bus.wr_ack;
@@ -182,116 +218,121 @@ always_comb begin
     
     if (region_rom) begin
         data_read_bus = rom_alt_port.rd_data;
-    end else if (region_ram) begin
-        data_read_bus = sram_bus.rd_data;
+    end else if (region_tcm_ram) begin
+        data_read_bus = tcm_sram_bus.rd_data;
+    end else if (region_main_ram) begin
+        data_read_bus = main_sram_bus.rd_data;
     end else if (region_periph) begin
         data_read_bus = periph_bus.rd_data;
     end
 end
 
+// Queue of request regions (upper 4 address bits of each request)
+logic region_queue_out_valid, region_queue_pop;
+logic region_queue_in_ready, region_queue_in_valid;
+logic [3:0] region_queue_data_in, region_queue_data_out;
+queue #(
+    .WIDTH(4),
+    .DEPTH(8)
+) rq_region_queue (
+    .clk(clk),
+    .rst_n(rst_n),
+    .in_data(region_queue_data_in),
+    .in_valid(region_queue_in_valid),
+    .in_ready(region_queue_in_ready),
+    .out_data(region_queue_data_out),
+    .out_valid(region_queue_out_valid),
+    .out_strobe(region_queue_pop)
+);
 
-typedef enum logic [1:0] {
-    FETCH_ROM,
-    FETCH_SRAM,
-    FETCH_NONE,
-    FETCH_INVALID
-} fetch_type_e;
-
-// Registers (Pipelined fetch)
-logic [31:2] reg_cpu_fetch_addr, reg_cpu_next_addr;
-logic [31:2] reg_fetched_address;
-fetch_type_e pending_fetch_type;
-logic        is_empty;
-
-// TODO: only need to store and compare MEMORY_ADDR_MSB:2 bits of the address
-
-// Combinatorial
-logic [31:2] pc_to_fetch;
-logic        fetch_hit;
-fetch_type_e next_fetch_type;
-
-// CPU Interface (combinatorial)
+// CPU : I-Cache Interface (combinatorial)
 logic [31:2] cpu_fetch_addr;
-logic [31:2] cpu_next_fetch_addr;
-logic [31:0] instruction_fetch;
-logic        fetch_valid;
-logic        fetch_fault;
+logic [31:0] cache_fetch_addr;
+logic [31:0] cache_instruction, cpu_instruction;
+logic        cache_fetch_valid, cpu_fetch_valid;
+logic        cache_fetch_request;
+logic        cpu_stall, cpu_fetch_redirect;
+logic        cache_fetch_error, cpu_fetch_error;
 
-// TODO: only need to compare MEMORY_ADDR_MSB:2 bits of the address, plus fetch_type
+
+
+// Fetch Region Selection
+logic fetch_region_rom, fetch_region_tcm_sram;
+logic valid_rom_fetch, valid_tcm_sram_fetch;
+
+assign fetch_region_rom      = (cache_fetch_addr[31:28] == REGION_BOOT_ROM);
+assign fetch_region_tcm_sram = (cache_fetch_addr[31:28] == REGION_TCM_SRAM);
+assign valid_rom_fetch       = cache_fetch_request && fetch_region_rom;
+assign valid_tcm_sram_fetch  = cache_fetch_request && fetch_region_tcm_sram;
+
+// Enqueue new transactions
+assign region_queue_data_in  = cache_fetch_addr[31:28];
+assign region_queue_in_valid = valid_rom_fetch || valid_tcm_sram_fetch;
+
 always_comb begin
-    fetch_hit     = (cpu_fetch_addr == reg_fetched_address) && !is_empty;
-    pc_to_fetch   = (is_empty || !fetch_hit) ? reg_cpu_fetch_addr : reg_cpu_next_addr;
-
-    case (pc_to_fetch[31:28])
-        REGION_BOOT_ROM:    next_fetch_type = FETCH_ROM;
-        REGION_SHARED_RAM:  next_fetch_type = FETCH_SRAM;
-        default:            next_fetch_type = FETCH_INVALID;
-    endcase
-
-    unique case (pending_fetch_type)
-        FETCH_ROM: begin
-            instruction_fetch = rom_fetch.rd_data;
-            fetch_fault       = fetch_hit && rom_fetch.error;
-            fetch_valid       = fetch_hit && rom_fetch.rd_valid && !rom_fetch.error;
+    // Complete pending transactions
+    case (region_queue_data_out)
+        REGION_BOOT_ROM: begin
+            cache_instruction = rom_fetch.rd_data;
+            cache_fetch_error = rom_fetch.error;
+            cache_fetch_valid = rom_fetch.rd_valid && !rom_fetch.error && region_queue_out_valid;
         end
-        FETCH_SRAM: begin
-            instruction_fetch = sram_ifetch.rd_data;
-            fetch_fault       = fetch_hit && sram_ifetch.error;
-            fetch_valid       = fetch_hit && sram_ifetch.rd_valid && !sram_ifetch.error;
-        end
-        FETCH_NONE: begin
-            instruction_fetch = 32'h0000_0013;
-            fetch_fault       = '0; // No fault: this is the startup condition.
-            fetch_valid       = '0;
-        end
-        FETCH_INVALID: begin
-            instruction_fetch = 32'h0000_0013;
-            fetch_fault       = '1;
-            fetch_valid       = '0;
+        REGION_TCM_SRAM: begin
+            cache_instruction = tcm_sram_ifetch.rd_data;
+            cache_fetch_error = tcm_sram_ifetch.error;
+            cache_fetch_valid = tcm_sram_ifetch.rd_valid && !tcm_sram_ifetch.error && region_queue_out_valid;
         end
         default: begin
-            instruction_fetch = 32'h0000_0013;
-            fetch_fault       = '1;
-            fetch_valid       = '0;
+            cache_instruction = 32'h0000_0013;
+            cache_fetch_error = 1'b0;
+            cache_fetch_valid = 1'b0;
         end
     endcase
+
+    region_queue_pop  = (cache_fetch_valid || cache_fetch_error) && region_queue_out_valid;
 end
 
-always_ff @(posedge clk) begin
-    if (!system_rst_n) begin
-        is_empty            <= '1;
-        pending_fetch_type  <= FETCH_NONE;
-    end else begin
-        is_empty            <= '0;
-
-        // Register the CPU address requests
-        reg_cpu_fetch_addr  <= cpu_fetch_addr;
-        reg_cpu_next_addr   <= cpu_next_fetch_addr;
-
-        // Set up the next memory read
-        reg_fetched_address <= pc_to_fetch;
-        pending_fetch_type  <= next_fetch_type;
-    end
-end
 
 assign rom_fetch.clk   = clk;
 assign rom_fetch.rst_n = system_rst_n;
-assign rom_fetch.valid = pending_fetch_type == FETCH_ROM;
+assign rom_fetch.valid = valid_rom_fetch;
 assign rom_fetch.wr_strobe = '0;
 assign rom_fetch.wr_data = '0;
-assign rom_fetch.addr = pc_to_fetch[ROM_ADDR_MSB:2];
-assign rom_alt_port.valid = region_rom && cpu_request && !is_write;
+assign rom_fetch.addr = cache_fetch_addr[ROM_ADDR_MSB:2];
+// A data load holds cpu_request until completion. Issue it once so a
+// delayed copy of its response cannot satisfy the following load.
+logic rom_load_pending;
+always_ff @(posedge clk) begin
+    if (!system_rst_n || rom_alt_port.rd_valid || rom_alt_port.error)
+        rom_load_pending <= 1'b0;
+    else if (rom_alt_port.valid)
+        rom_load_pending <= 1'b1;
+end
+assign rom_alt_port.valid = region_rom && cpu_request && !is_write && !rom_load_pending;
 assign rom_alt_port.addr = address_bus[ROM_ADDR_MSB:2];
 assign rom_trap = rom_fetch.error || rom_alt_port.error;
 
-assign sram_bus.clk   = clk;
-assign sram_bus.rst_n = system_rst_n;
-assign sram_bus.valid = region_ram && cpu_request;
-assign sram_bus.wr_strobe = byte_enables;
-assign sram_bus.wr_data = data_write_bus;
-assign sram_bus.addr = address_bus[SRAM_ADDR_MSB:2];
-assign sram_ifetch.valid = pending_fetch_type == FETCH_SRAM;
-assign sram_ifetch.addr = pc_to_fetch[SRAM_ADDR_MSB:2];
+assign tcm_sram_bus.clk   = clk;
+assign tcm_sram_bus.rst_n = system_rst_n;
+assign tcm_sram_bus.valid = region_tcm_ram && cpu_request;
+assign tcm_sram_bus.wr_strobe = byte_enables;
+assign tcm_sram_bus.wr_data = data_write_bus;
+assign tcm_sram_bus.addr = address_bus[TCM_SRAM_ADDR_MSB:2];
+
+assign tcm_sram_ifetch.valid = valid_tcm_sram_fetch;
+assign tcm_sram_ifetch.addr = cache_fetch_addr[TCM_SRAM_ADDR_MSB:2];
+
+assign main_sram_bus.clk   = clk;
+assign main_sram_bus.rst_n = system_rst_n;
+assign main_sram_bus.valid = region_main_ram && cpu_request;
+assign main_sram_bus.wr_strobe = byte_enables;
+assign main_sram_bus.wr_data = data_write_bus;
+assign main_sram_bus.addr = address_bus[MAIN_SRAM_ADDR_MSB:2];
+
+assign main_sram_bus_reg.clk   = clk;
+assign main_sram_bus_reg.rst_n = system_rst_n;
+assign main_sram_ifetch.valid = 1'b0;
+assign main_sram_ifetch.addr = '0;
 
 assign periph_bus.clk   = clk;
 assign periph_bus.rst_n = system_rst_n;
@@ -304,7 +345,7 @@ assign periph_bus_reg.clk   = clk;
 assign periph_bus_reg.rst_n = system_rst_n;
 
 assign memory_access_error = cpu_request && (periph_trap || (region_rom && is_write) ||
-                                            !(region_rom || region_ram || region_periph));
+                                            !(region_rom || region_tcm_ram || region_main_ram || region_periph));
 
 // Latch HW faults
 always_ff @(posedge clk) begin
@@ -324,11 +365,12 @@ rv32cpu #(
 ) cpu(
     .clk               (clk),
     .rst_n             (system_rst_n),
-    .instruction_fetch (instruction_fetch),
+    .instruction_fetch (cpu_instruction),
     .fetch_addr        (cpu_fetch_addr),
-    .next_fetch_addr   (cpu_next_fetch_addr),
-    .fetch_valid       (fetch_valid),
-    .fetch_fault       (fetch_fault),
+    .fetch_redirect    (cpu_fetch_redirect),
+    .fetch_valid       (cpu_fetch_valid),
+    .fetch_fault       (cpu_fetch_error),
+    .cpu_stall         (cpu_stall),
     .load_fault        (memory_access_error && !is_write),
     .store_fault       (memory_access_error && is_write),
     .store_unaligned   (unaligned_write_trap),
@@ -342,6 +384,22 @@ rv32cpu #(
     .rd_valid          (memory_rd_valid),
     .rd_data           (data_read_bus),
     .wr_ack            (memory_wr_ack)
+);
+
+instruction_cache i_cache (
+    .clk(clk),
+    .rst_n(system_rst_n),
+    .cpu_fetch_addr(cpu_fetch_addr),
+    .cpu_fetch_redirect(cpu_fetch_redirect),
+    .cpu_stall(cpu_stall),
+    .cpu_fetch_valid(cpu_fetch_valid),
+    .cpu_fetch_error(cpu_fetch_error),
+    .cpu_instruction(cpu_instruction),
+    .ext_fetch_addr(cache_fetch_addr),
+    .ext_fetch_request(cache_fetch_request),
+    .ext_fetch_valid(cache_fetch_valid),
+    .ext_fetch_error(cache_fetch_error),
+    .ext_instruction(cache_instruction)
 );
 
 endmodule

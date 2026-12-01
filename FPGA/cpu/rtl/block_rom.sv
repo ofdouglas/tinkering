@@ -1,7 +1,8 @@
 // Dual-port Block ROM
 module block_rom #(
     parameter int WORD_ADDR_BITS = 11,
-    parameter int ADDR_MSB = WORD_ADDR_BITS + 1
+    parameter int ADDR_MSB = WORD_ADDR_BITS + 1,
+    parameter int unsigned NUM_PIPE_STAGES = 1 // Includes the synchronous ROM read
 ) (
     bus_slave_interface.slave bus_main,
     bus_slave_read_port.slave bus_port2
@@ -36,25 +37,48 @@ generate
     end
 endgenerate
 
+if (NUM_PIPE_STAGES < 1) begin : gen_invalid_depth
+    $error("block_rom requires at least one synchronous read stage");
+end
+
+typedef struct packed {
+    logic        valid;
+    logic        error;
+    logic [31:0] data;
+} rom_response_t;
+
+rom_response_t main_read [1:NUM_PIPE_STAGES];
+rom_response_t port2_read [1:NUM_PIPE_STAGES];
+
 always_ff @(posedge bus_main.clk) begin
     if (!bus_main.rst_n) begin
-        bus_main.rd_valid  <= 1'b0;
-        bus_main.error     <= 1'b0;
-        bus_main.wr_ack    <= 1'b0;
-        bus_main.rd_data   <= '0;
-        bus_port2.rd_valid <= 1'b0;
-        bus_port2.error    <= 1'b0;
-        bus_port2.rd_data  <= '0;
+        main_read[1]  <= '0;
+        port2_read[1] <= '0;
     end else begin
-        bus_main.rd_valid  <= bus_main.valid && (~|bus_main.wr_strobe);
-        bus_main.error     <= write_error || main_word_addr_error;
-        bus_main.wr_ack    <= 1'b0;
-        bus_main.rd_data   <= rom_word_array[main_word_addr];
-        bus_port2.rd_data  <= rom_word_array[port2_word_addr];
-        bus_port2.rd_valid <= bus_port2.valid && (~port2_word_addr_error);
-        bus_port2.error    <= port2_word_addr_error;
+        main_read[1].data   <= rom_word_array[main_word_addr];
+        main_read[1].valid  <= bus_main.valid && !(|bus_main.wr_strobe);
+        main_read[1].error  <= write_error || main_word_addr_error;
+        port2_read[1].data  <= rom_word_array[port2_word_addr];
+        port2_read[1].valid <= bus_port2.valid && !port2_word_addr_error;
+        port2_read[1].error <= port2_word_addr_error;
     end
 end
+
+for (genvar i = 2; i <= NUM_PIPE_STAGES; i++) begin : gen_read_stage
+    always_ff @(posedge bus_main.clk) begin
+        if (!bus_main.rst_n) begin
+            main_read[i]  <= '0;
+            port2_read[i] <= '0;
+        end else begin
+            main_read[i]  <= main_read[i-1];
+            port2_read[i] <= port2_read[i-1];
+        end
+    end
+end
+
+assign {bus_main.rd_valid, bus_main.error, bus_main.rd_data} = main_read[NUM_PIPE_STAGES];
+assign {bus_port2.rd_valid, bus_port2.error, bus_port2.rd_data} = port2_read[NUM_PIPE_STAGES];
+assign bus_main.wr_ack = 1'b0;
 
 `ifdef SYNTHESIS
 initial begin

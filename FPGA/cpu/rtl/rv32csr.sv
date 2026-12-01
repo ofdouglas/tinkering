@@ -94,7 +94,7 @@ end
 // Determine trap type for mcause and trap value for mtval
 always_comb begin
     trap_entry         = 1'b0;
-    exception_return   = 1'b0; // TODO: handle trap simultaneous to mret
+    exception_return   = 1'b0;
     mei_entry          = 1'b0;
     mti_entry          = 1'b0;
     ext_irqs_entry     = 1'b0;
@@ -193,6 +193,7 @@ always_ff @(posedge clk) begin
         mti_armed <= 1'b0;
         mei_armed <= 1'b0;
         ext_irqs_armed <= '0;
+        any_irq_armed  <= '0;
         machine_special_regs.mstatus <= '0;
         machine_special_regs.mie     <= '0;
         machine_special_regs.mip     <= '0;

@@ -1,22 +1,21 @@
 ENTRY(_start)
 MEMORY {
     BOOT_ROM   (rx)  : ORIGIN = 0x00010000, LENGTH = 8K
-    /* SRAM_DATA  (rwx) : ORIGIN = 0x10000000, LENGTH = 32K
-    SRAM_TEXT  (rx)  : ORIGIN = 0x10008000, LENGTH = 32K */
-    SRAM_DATA  (rwx) : ORIGIN = 0x10000000, LENGTH = 8K
-    SRAM_TEXT  (rx)  : ORIGIN = 0x10002000, LENGTH = 24K
+    /* TCM_SRAM_DATA  (rwx) : ORIGIN = 0x10000000, LENGTH = 8K */
+    TCM_SRAM_TEXT  (rx)  : ORIGIN = 0x10000000, LENGTH = 32K
+    MAIN_SRAM_DATA  (rwx) : ORIGIN = 0x20000000, LENGTH = 64K
 }
 
 STACK_SIZE = 512 * 4;
 HEAP_SIZE  = 512 * 1;
 
-_SRAM_TEXT_START = ORIGIN(SRAM_TEXT);
-_SRAM_TEXT_END = ORIGIN(SRAM_TEXT) + LENGTH(SRAM_TEXT);
-_SRAM_TEXT_LENGTH = LENGTH(SRAM_TEXT);
+_TCM_SRAM_TEXT_START = ORIGIN(TCM_SRAM_TEXT);
+_TCM_SRAM_TEXT_END = ORIGIN(TCM_SRAM_TEXT) + LENGTH(TCM_SRAM_TEXT);
+_TCM_SRAM_TEXT_LENGTH = LENGTH(TCM_SRAM_TEXT);
 
-_SRAM_DATA_START = ORIGIN(SRAM_DATA);
-_SRAM_DATA_END = ORIGIN(SRAM_DATA) + LENGTH(SRAM_DATA);
-_SRAM_DATA_LENGTH = LENGTH(SRAM_DATA);
+_TCM_SRAM_DATA_START = ORIGIN(TCM_SRAM_DATA);
+_TCM_SRAM_DATA_END = ORIGIN(TCM_SRAM_DATA) + LENGTH(TCM_SRAM_DATA);
+_TCM_SRAM_DATA_LENGTH = LENGTH(TCM_SRAM_DATA);
 
 _BOOT_ROM_START = ORIGIN(BOOT_ROM);
 _BOOT_ROM_END = ORIGIN(BOOT_ROM) + LENGTH(BOOT_ROM);
@@ -67,7 +66,7 @@ SECTIONS {
         . = ALIGN(4);
         _bss_end = .;
 
-    } > SRAM_DATA
+    } > MAIN_SRAM_DATA
 
     .data :
     {
@@ -76,7 +75,7 @@ SECTIONS {
         *(.data .data.* .sdata .sdata.*)
         . = ALIGN(4);
         _data_end = .;
-    } > SRAM_DATA AT> BOOT_ROM
+    } > MAIN_SRAM_DATA AT> BOOT_ROM
 
     _copy_data = LOADADDR(.data);
 
@@ -86,13 +85,23 @@ SECTIONS {
         _heap_start = .;
         . = . + HEAP_SIZE;
         _heap_end = .;
-    } > SRAM_DATA
+    } > MAIN_SRAM_DATA
 
     .stack :
     {
-        _stack_top = ORIGIN(SRAM_DATA) + LENGTH(SRAM_DATA);
+        _stack_top = ORIGIN(MAIN_SRAM_DATA) + LENGTH(MAIN_SRAM_DATA);
         _stack_bottom = _stack_top - STACK_SIZE;
         . = _stack_bottom;
         . = . + STACK_SIZE;
-    } > SRAM_DATA
+    } > MAIN_SRAM_DATA
+
+    .tcm_sram_text (NOLOAD) :
+    {
+        _tcm_sram_text_start = .;
+        KEEP (*(.tcm_sram_text*))
+        . = ALIGN(4);
+        . += _TCM_SRAM_TEXT_LENGTH;
+        _tcm_sram_text_end = .;
+        _tcm_sram_text_length = _tcm_sram_text_end - _tcm_sram_text_start;
+    } > TCM_SRAM_TEXT
 }

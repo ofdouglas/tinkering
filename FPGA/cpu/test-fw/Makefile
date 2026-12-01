@@ -35,6 +35,7 @@ RTL_SRCS := $(CPU_DIR)/rtl/cpu_config_pkg.sv \
             $(CPU_DIR)/rtl/block_sram.sv \
             $(CPU_DIR)/sim/test_sram_block.sv \
             $(CPU_DIR)/sim/slow_memory_adapter.sv \
+			$(CPU_DIR)/rtl/multiplier_pipeline.sv \
             $(CPU_DIR)/sim/cpu_tb.sv
 
 TEST_HEXES := $(foreach t,$(TESTS),$(MEM_DIR)/$(t).hex)

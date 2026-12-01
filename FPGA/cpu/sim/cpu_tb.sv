@@ -8,12 +8,12 @@ module cpu_tb;
     localparam int ROM_ADDR_BITS = 11;  // 8 KiB instruction ROM, matches linker.ld
     localparam int ROM_WORDS = 2 ** ROM_ADDR_BITS;
     localparam int DATA_ADDR_BITS = 11; // 8 KiB data SRAM, matches cpu_config_pkg
-    localparam int SRAM_WORDS = 2 ** DATA_ADDR_BITS;
+    localparam int TCM_SRAM_WORDS = 2 ** DATA_ADDR_BITS;
     localparam int NUM_REGS = 32;
     localparam logic [31:0] TEST_ROM_BASE = 32'h0001_0000;
-    localparam logic [31:0] TEST_RAM_BASE = 32'h1000_0000;
+    localparam logic [31:0] TCM_SRAM_BASE = 32'h1000_0000;
+    localparam logic [31:0] TCM_SRAM_END = TCM_SRAM_BASE + (TCM_SRAM_WORDS * 4);
     localparam logic [31:0] TEST_ROM_END = TEST_ROM_BASE + (ROM_WORDS * 4);
-    localparam logic [31:0] TEST_RAM_END = TEST_RAM_BASE + (SRAM_WORDS * 4);
     localparam logic [31:2] TEST_ROM_WORD_BASE = TEST_ROM_BASE[31:2];
     localparam logic [31:0] NOP_INSTRUCTION = 32'h0000_0013;
     localparam string DEFAULT_TEST_HEX = "crc.hex";
@@ -24,8 +24,9 @@ module cpu_tb;
 
     logic [31:0] instruction_fetch;
     logic [31:2] fetch_addr;
-    logic [31:2] cpu_next_fetch_addr;
+    logic fetch_redirect;
     logic fetch_valid;
+    logic cpu_stall;
     logic valid;
     logic [3:0] wr_strobe;
     logic [31:0] wr_data;
@@ -98,7 +99,7 @@ module cpu_tb;
         sram_ifetch_bus.valid = 1'b0;
         sram_ifetch_bus.addr  = fetch_addr[DATA_ADDR_BITS+1:2];
 
-        if ((byte_addr >= TEST_RAM_BASE) && (byte_addr < TEST_RAM_END)) begin
+        if ((byte_addr >= TCM_SRAM_BASE) && (byte_addr < TCM_SRAM_END)) begin
             sram_ifetch_bus.valid = 1'b1;
             instruction_fetch    = sram_ifetch_bus.rd_data;
             fetch_valid          = sram_ifetch_bus.rd_valid;
@@ -132,9 +133,9 @@ module cpu_tb;
                 invalid_addr = (byte_addr < TEST_ROM_BASE) || (byte_addr >= TEST_ROM_END);
                 rom_busy = valid ? 1'b1 : 1'b0;
             end
-            cpu_config_pkg::REGION_SHARED_RAM: begin
+            cpu_config_pkg::REGION_TCM_SRAM: begin
                 rd_data = sram_rd_data;
-                invalid_addr = (byte_addr < TEST_RAM_BASE) || (byte_addr >= TEST_RAM_END);
+                invalid_addr = (byte_addr < TCM_SRAM_BASE) || (byte_addr >= TCM_SRAM_END);
                 rom_busy = 1'b0;
             end
             cpu_config_pkg::REGION_PERIPH: begin
@@ -176,9 +177,10 @@ module cpu_tb;
         .rst_n       (rst_n),
         .instruction_fetch (instruction_fetch),
         .fetch_addr (fetch_addr),
-        .next_fetch_addr (cpu_next_fetch_addr),
+        .fetch_redirect(fetch_redirect),
         .fetch_valid (fetch_valid),
         .fetch_fault (fetch_fault),
+        .cpu_stall(cpu_stall),
         .load_fault (load_fault),
         .store_fault (store_fault),
         .store_unaligned (store_unaligned),
@@ -244,7 +246,7 @@ module cpu_tb;
 
         sram_check_words = 0;
         if (!$value$plusargs("CPUTEST_SRAM_WORDS=%d", sram_check_words)) begin
-            sram_check_words = SRAM_WORDS;
+            sram_check_words = TCM_SRAM_WORDS;
         end
 
         mem_latency = 1;

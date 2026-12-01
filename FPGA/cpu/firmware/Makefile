@@ -70,6 +70,8 @@ SYSTEM_TB_SRCS = \
 	$(CPU_DIR)/rtl/rv32csr.sv \
 	$(CPU_DIR)/rtl/rv32csr_same_cycle.sv \
 	$(CPU_DIR)/rtl/rv32decoder.sv \
+	$(CPU_DIR)/rtl/multiplier_pipeline.sv \
+	$(CPU_DIR)/rtl/instruction_cache.sv \
 	$(CPU_DIR)/rtl/debug_uart_controller.sv \
 	$(CPU_DIR)/rtl/gpio.sv \
 	$(CPU_DIR)/rtl/reset_control.sv \

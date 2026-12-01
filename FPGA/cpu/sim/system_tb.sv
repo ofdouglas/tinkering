@@ -7,7 +7,7 @@ module system_tb;
     localparam time CLK_PERIOD = 10ns;  // 100 MHz, matches Nexys Video sysclk
     localparam time UART_BIT_PERIOD = (CLK_PERIOD * 2) * 27 * 16; // x2 for 100->50 MHz conversion
     localparam time TEST_TIMEOUT = 50ms;
-    localparam int SYSTEM_SRAM_WORDS = 2 ** (SRAM_ADDR_MSB - 1);
+    localparam int SYSTEM_SRAM_WORDS = 2 ** (TCM_SRAM_ADDR_MSB - 1);
     localparam int SRAM_TEXT_WORD_INDEX = (32'h0000_8000) / 4;
     localparam int MAX_APP_BYTES = 32 * 1024;
 
@@ -59,10 +59,9 @@ module system_tb;
             dut.cpu.fetch_addr_full,
             dut.cpu.fetch_regs.fetch_pc,
             dut.cpu.fetch_regs.instruction);
-        $display("system_tb:   ifetch addr=0x%08x valid=%b fetch_hit=%b data=0x%08x",
+        $display("system_tb:   ifetch addr=0x%08x valid=%b data=0x%08x",
             {dut.cpu.fetch_addr, 2'b00},
             dut.cpu.fetch_valid,
-            dut.fetch_hit,
             dut.cpu.instruction_fetch);
         $display("system_tb:   decode valid=%b pc=0x%08x rs1=x%0d rs2=x%0d mem_rd=%b mem_wr=%b",
             dut.cpu.decode_regs.valid,
@@ -125,7 +124,7 @@ module system_tb;
     endtask
 
     function automatic logic [31:0] sram_word_to_byte_addr(input int word_index);
-        return SHARED_RAM_BASE + (word_index * 4);
+        return TCM_SRAM_BASE + (word_index * 4);
     endfunction
 
     task automatic dump_sram_words(input int start_word, input int num_words);

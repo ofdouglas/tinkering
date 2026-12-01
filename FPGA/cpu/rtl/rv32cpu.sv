@@ -8,10 +8,12 @@ module rv32cpu #(
     input  logic                clk,
     input  logic                rst_n,
 
+    // Instruction fetch interface
     input  logic [31 : 0]       instruction_fetch,
     output logic [31 : 2]       fetch_addr,
-    output logic [31 : 2]       next_fetch_addr,
+    output logic                fetch_redirect,
     input  logic                fetch_valid,
+    output logic                cpu_stall,
 
     // Exception signals
     input  logic                fetch_fault,
@@ -62,6 +64,11 @@ logic [31:0]  branch_pc, branch_pc_predicted;
 // Pause everything
 logic memory_stall;
 
+logic mult_stall;
+
+// TODO: revise this
+assign cpu_stall = decode_stall || memory_stall || mult_stall;
+
 // PC updates from Exception / CSR unit
 logic trap_entry, interrupt_entry, exception_return;
 logic [31:0] irq_vector_pc;
@@ -89,6 +96,9 @@ assign flush_ex_stage = exception_redirect;
 logic [31:0]    main_pc_next, branch_miss_pc, fetch_addr_full;
 fetch_source_e  fetch_source_next;
 
+logic fetch_redirect_next, fetch_redirect_next_reg;
+assign fetch_redirect = fetch_redirect_next_reg;
+
 logic [4:0] predecode_rs1_reg_select, predecode_rs2_reg_select;
 opcode_e    predecode_opcode;
 
@@ -107,6 +117,7 @@ always_comb begin
     // Trap entry, exception return, and normal PC increment use FETCH_SRC_MAIN_PC
     fetch_source_next  = FETCH_SRC_MAIN_PC;
     main_pc_next       = fetch_addr_full + 32'd4;
+    fetch_redirect_next = 1'b1; // Prefetch hint -- false by default
 
     if (trap_entry) begin
         main_pc_next       = fetch_regs.shadow_mtvec;
@@ -125,14 +136,13 @@ always_comb begin
 
     end else if (branch_redirect_predicted) begin
         fetch_source_next  = FETCH_SRC_BRANCH_PRED;
+
+    end else begin // Default: use FETCH_SRC_MAIN_PC; no redirect
+        fetch_redirect_next = 1'b0;
     end
 
     // 3. Generate PC for branch misses
     branch_miss_pc = decode_regs.current_pc + 32'd4;
-
-    // 4. Prefetch hint address
-    // TODO: can we include branch targets in this?
-    next_fetch_addr = main_pc_next[31:2];
 
     // Predecode control signals
     predecode_opcode         = opcode_e'(instruction_fetch[6:2]);
@@ -142,6 +152,7 @@ end
 
 always_ff @(posedge clk) begin
     if (!rst_n) begin
+        fetch_redirect_next_reg <= 1'b0;
         fetch_regs.valid        <= '0;
         fetch_regs.main_pc      <= RESET_PC;
         fetch_regs.fetch_source <= FETCH_SRC_MAIN_PC;
@@ -157,7 +168,9 @@ always_ff @(posedge clk) begin
         fetch_regs.shadow_mtvec   <= shadow_mtvec_next;
         fetch_regs.shadow_mepc    <= shadow_mepc_next;
 
-        if (!memory_stall && (!decode_stall || flush_id_stage)) begin
+        fetch_redirect_next_reg <= fetch_redirect_next;
+
+        if (!(memory_stall || mult_stall) && (!decode_stall || flush_id_stage)) begin
             fetch_regs.valid        <= fetch_valid && !flush_if_stage;
             fetch_regs.fetch_pc     <= fetch_addr_full;
             fetch_regs.instruction  <= instruction_fetch;
@@ -172,7 +185,7 @@ always_ff @(posedge clk) begin
             // fetch_regs.op_uses_rs2         <= predecode_op_uses_rs2(predecode_opcode);
         end
 
-        if (!memory_stall && (flush_if_stage || (!decode_stall && fetch_valid))) begin
+        if (!(memory_stall || mult_stall) && (flush_if_stage || (!decode_stall && fetch_valid))) begin
             fetch_regs.main_pc      <= main_pc_next;
             fetch_regs.fetch_source <= fetch_source_next;
         end else begin
@@ -216,6 +229,7 @@ logic              csr_wb_stall; // Stall on repeated access to same CSR
 logic              csr_read_addr_invalid;
 logic              csr_stall; // Stall on reading CSR reg file
 logic              load_use_stall;
+logic              mult_use_stall_1, mult_use_stall_2, mult_wb_stall;
 
 rv32_special_regs #(.SAME_CYCLE_CSR_READ(SAME_CYCLE_CSR_READ)) csr_file(
     .clk(clk),
@@ -270,10 +284,15 @@ always_comb begin
     rs1_reg_select  = fetch_regs.instruction[19:15];
     rs2_reg_select  = fetch_regs.instruction[24:20];
 
+    mult_wb_stall = 1'b0;
+
     if (rs1_reg_select == '0) begin
         rs1_reg_mux = '0;
     end else if (register_writeback_hazard(memory_regs.wb_ctrl, rs1_reg_select)) begin
         rs1_reg_mux = memory_regs.writeback_data;
+        if (memory_regs.wb_ctrl.wb_mux_ctrl == WB_MUX_MULT) begin
+            mult_wb_stall = 1'b1;
+        end
     end else begin
         rs1_reg_mux = x_register_file[rs1_reg_select];
     end
@@ -282,6 +301,9 @@ always_comb begin
         rs2_reg_mux = '0;
     end else if (register_writeback_hazard(memory_regs.wb_ctrl, rs2_reg_select)) begin
         rs2_reg_mux = memory_regs.writeback_data;
+        if (memory_regs.wb_ctrl.wb_mux_ctrl == WB_MUX_MULT) begin
+            mult_wb_stall = 1'b1;
+        end
     end else begin
         rs2_reg_mux = x_register_file[rs2_reg_select];
     end
@@ -302,7 +324,7 @@ always_comb begin
         ALU_LEFT_SRC_IMM:   id_left_op = immediate_bits;
         ALU_LEFT_SRC_PC:    id_left_op = fetch_regs.fetch_pc;
         ALU_LEFT_SRC_RS1:   id_left_op = rs1_reg_mux;
-        ALU_LEFT_SRC_RSVD0: id_left_op = rs1_reg_mux;
+        ALU_LEFT_SRC_RSVD0: id_left_op = 'x;
     endcase
 
     unique case (decoded_alu_ctrl.alu_right_src)
@@ -331,6 +353,14 @@ always_comb begin
     load_use_stall = decode_regs.mem_ctrl.read_enable && (
                      (id_uses_rs1 && register_writeback_hazard(decode_regs.wb_ctrl, rs1_reg_select)) || 
                      (id_uses_rs2 && register_writeback_hazard(decode_regs.wb_ctrl, rs2_reg_select)));
+
+    mult_use_stall_1 = decode_regs.wb_ctrl.writeback_en && (decode_regs.wb_ctrl.wb_mux_ctrl == WB_MUX_MULT) && (
+        (id_uses_rs1 && register_writeback_hazard(decode_regs.wb_ctrl, rs1_reg_select)) || 
+        (id_uses_rs2 && register_writeback_hazard(decode_regs.wb_ctrl, rs2_reg_select)));
+
+    mult_use_stall_2 = execute_regs.wb_ctrl.writeback_en && (execute_regs.wb_ctrl.wb_mux_ctrl == WB_MUX_MULT) && (
+        (id_uses_rs1 && register_writeback_hazard(execute_regs.wb_ctrl, rs1_reg_select)) || 
+        (id_uses_rs2 && register_writeback_hazard(execute_regs.wb_ctrl, rs2_reg_select)));
 
     // id_uses_rs2 = fetch_regs.op_uses_rs2 || mem_ctrl.write_enable;
     // load_use_stall = decode_regs.mem_ctrl.read_enable && (
@@ -375,7 +405,7 @@ always_comb begin
     end
 
     csr_stall = wb_ctrl.csr_read && !csr_response_ready;
-    decode_stall = load_use_stall || csr_wb_stall || csr_read_stall || csr_stall;
+    decode_stall = load_use_stall || csr_wb_stall || csr_read_stall || csr_stall || mult_use_stall_1 || mult_use_stall_2 || mult_wb_stall;
 end
 
 // Static branch predictor:
@@ -384,10 +414,11 @@ end
 logic predict_taken;
 always_comb begin
     logic [31:0] address_sum;
-    predict_taken             = is_branch_instr && fetch_regs.instruction[31];
-    branch_redirect_predicted = fetch_regs.valid && predict_taken && !(decode_stall || flush_id_stage);
     address_sum               = fetch_regs.fetch_pc + immediate_bits;
     branch_pc_predicted       = {address_sum[31:1], 1'b0};
+
+    predict_taken             = is_branch_instr && fetch_regs.instruction[31];
+    branch_redirect_predicted = fetch_regs.valid && predict_taken && !(decode_stall || flush_id_stage);
 end
 
 logic id_valid, id_issued;
@@ -399,7 +430,7 @@ if (USE_BRAM_DECODER) begin : gen_bram_decoder
     DecodeRomWord rom_ctrl;
     rv32_decoder_bram control_rom (
         .clk(clk),
-        .enable(!memory_stall || !rst_n),
+        .enable(!rst_n || !(memory_stall || mult_stall)),
         .issue(rst_n && id_issued),
         .predict_taken(predict_taken),
         .instruction(fetch_regs.instruction),
@@ -411,7 +442,6 @@ if (USE_BRAM_DECODER) begin : gen_bram_decoder
     always_comb begin
         decode_regs = decode_pipe;
         decode_regs.alu_ctrl.alu_mux_ctrl = rom_ctrl.alu_mux_ctrl;
-        decode_regs.alu_ctrl.ex_mux_ctrl  = rom_ctrl.ex_mux_ctrl;
         decode_regs.alu_ctrl.logic_ctrl   = rom_ctrl.logic_ctrl;
         decode_regs.alu_ctrl.mul_ctrl     = rom_ctrl.mul_ctrl;
         decode_regs.branch_cmp_type       = rom_ctrl.branch_cmp_type;
@@ -430,7 +460,7 @@ always_ff @(posedge clk) begin
         decode_pipe.branch_cmp_type <= BRANCH_CMP_FALSE;
         decode_pipe.wb_ctrl.writeback_en <= '0;
         decode_pipe.wb_ctrl.csr_writeback_en <= '0;
-    end else if (memory_stall) begin
+    end else if (memory_stall || mult_stall) begin
         decode_pipe <= decode_pipe;
     end else begin
         // Data path
@@ -458,94 +488,74 @@ end
 ///////////////////////////////////////////////////////////////////////////////
 // Stage 3: Execute
 ///////////////////////////////////////////////////////////////////////////////
-logic [63:0] multiplier_full_result;
-logic [31:0] mul_result;
 logic [31:0] alu_left, alu_right, rs2_store_value, pc_adder_left;
-logic [31:0] logic_result, shifter_result, adder_sum, alu_result, ex_result;
+logic [31:0] logic_result, shifter_result, adder_sum, alu_result;
 logic negative_flag;
 logic cmp_less_than, cmp_less_than_signed;
+
+logic [31:0] mult_result;
+logic mult_in_valid, mult_out_valid;
 
 // Operand muxing
 always_comb begin
     unique case (decode_regs.alu_ctrl.alu_left_mux)
-        ALU_LEFT_MUX_FWD_EX: begin
-            alu_left = execute_regs.exec_result;
-        end
-        ALU_LEFT_MUX_FWD_MEM: begin
-            alu_left = memory_regs.writeback_data;
-        end
-        default: begin
-            alu_left = decode_regs.left_op;
-        end
+        ALU_LEFT_MUX_FWD_EX:    alu_left = execute_regs.exec_result;
+        ALU_LEFT_MUX_FWD_MEM:   alu_left = memory_regs.writeback_data;
+        ALU_LEFT_MUX_DIRECT:    alu_left = decode_regs.left_op;
+        ALU_LEFT_MUX_RSVD0:     alu_left = 'x;
     endcase
 
     unique case (decode_regs.alu_ctrl.alu_right_mux)
-        ALU_RIGHT_MUX_FWD_EX: begin
-            alu_right = execute_regs.exec_result;
-        end
-        ALU_RIGHT_MUX_FWD_MEM: begin
-            alu_right = memory_regs.writeback_data;
-        end
-        default: begin
-            alu_right = decode_regs.right_op;
-        end
+        ALU_RIGHT_MUX_FWD_EX:    alu_right = execute_regs.exec_result;
+        ALU_RIGHT_MUX_FWD_MEM:   alu_right = memory_regs.writeback_data;
+        ALU_RIGHT_MUX_DIRECT:    alu_right = decode_regs.right_op;
+        ALU_RIGHT_MUX_RSVD0:     alu_right = 'x;
     endcase
 
     // JALR uses rs1 + immediate; all other branching uses PC + immediate
     unique case (decode_regs.alu_ctrl.pc_adder_src)
-        PC_ADDER_SRC_CURR_PC: begin
-            pc_adder_left = decode_regs.current_pc;
-        end
-        PC_ADDER_SRC_DIRECT: begin
-            pc_adder_left = decode_regs.left_op;
-        end
-        PC_ADDER_SRC_FWD_EX: begin
-            pc_adder_left = execute_regs.exec_result;
-        end
-        PC_ADDER_SRC_FWD_MEM: begin
-            pc_adder_left = memory_regs.writeback_data;
-        end
+        PC_ADDER_SRC_CURR_PC:    pc_adder_left = decode_regs.current_pc;
+        PC_ADDER_SRC_DIRECT:     pc_adder_left = decode_regs.left_op;
+        PC_ADDER_SRC_FWD_EX:     pc_adder_left = execute_regs.exec_result;
+        PC_ADDER_SRC_FWD_MEM:    pc_adder_left = memory_regs.writeback_data;
     endcase
 
     unique case (decode_regs.alu_ctrl.ex_store_mux_ctrl)
-        EX_STORE_MUX_RSVD0, EX_STORE_MUX_DIRECT: begin
-            rs2_store_value = decode_regs.rs2_csr_reg;
-        end
-        EX_STORE_MUX_FWD_EX: begin
-            rs2_store_value = execute_regs.exec_result;
-        end
-        EX_STORE_MUX_FWD_MEM: begin
-            rs2_store_value = memory_regs.writeback_data;
-        end
+        EX_STORE_MUX_DIRECT:     rs2_store_value = decode_regs.rs2_csr_reg;
+        EX_STORE_MUX_FWD_EX:     rs2_store_value = execute_regs.exec_result;
+        EX_STORE_MUX_FWD_MEM:    rs2_store_value = memory_regs.writeback_data;
+        EX_STORE_MUX_RSVD0:      rs2_store_value = 'x;
     endcase
 end
 
-// Multiplier
-always_comb begin
-    logic [32:0] multiplier_left, multiplier_right;
-    logic left_sign, right_sign;
+// Multiplier (3-cycle pipeline; results available at WB stage)
+multiplier_pipeline mult_pipe (
+    .clk(clk),
+    .rst_n(rst_n),
+    .enable(!memory_stall),
+    .in_valid(mult_in_valid),
+    .out_valid(mult_out_valid),
+    .sel_upper_result(decode_regs.alu_ctrl.mul_ctrl.sel_upper_result),
+    .left_signed(decode_regs.alu_ctrl.mul_ctrl.rs1_signed),
+    .right_signed(decode_regs.alu_ctrl.mul_ctrl.rs2_signed),
+    .left(alu_left),
+    .right(alu_right),
+    .result(mult_result)
+);
 
-    left_sign  = decode_regs.alu_ctrl.mul_ctrl.rs1_signed ? 1'b0 : alu_left[31];
-    right_sign = decode_regs.alu_ctrl.mul_ctrl.rs2_signed ? 1'b0 : alu_right[31];
-
-    multiplier_left  = {left_sign ? alu_left[31] : 1'b0, alu_left};
-    multiplier_right = {right_sign ? alu_right[31] : 1'b0, alu_right};
-
-    multiplier_full_result = '0; //$signed(multiplier_left) * $signed(multiplier_right);
-end
+// Let older products advance while EX holds its instruction for writeback.
+assign mult_in_valid = decode_regs.valid && !mult_stall && (decode_regs.wb_ctrl.wb_mux_ctrl == WB_MUX_MULT);
 
 // Shifter and Logic units
 always_comb begin
     logic is_arithmetic;
     is_arithmetic = decode_regs.alu_ctrl.shift_sign_ctrl == SHIFTER_CTRL_SRA;
 
-    case (alu_logic_e'(decode_regs.alu_ctrl.logic_ctrl))
-        LOGIC_AND:   logic_result = alu_left & alu_right;
+    unique case (alu_logic_e'(decode_regs.alu_ctrl.logic_ctrl))
         LOGIC_CLEAR: logic_result = ~alu_left & alu_right;
-        LOGIC_XOR:   logic_result = alu_left ^ alu_right;
-        LOGIC_LUI:   logic_result = alu_left | alu_right; // (imm | imm) == imm
-        LOGIC_OR:    logic_result = alu_left | alu_right;
-        default:     logic_result = alu_left | alu_right;
+        LOGIC_AND:   logic_result =  alu_left & alu_right;
+        LOGIC_XOR:   logic_result =  alu_left ^ alu_right;
+        LOGIC_OR:    logic_result =  alu_left | alu_right;
     endcase
 
     if (decode_regs.funct_3[2] == SHIFT_LEFT) begin
@@ -573,7 +583,6 @@ end
 
 // Comparator and PC Adder / Branch Decision (read by earlier stages)
 // Use the comparator for both branches and SLT instructions
-// TODO: can we improve timing by using a separate comparator for SLT, SLTU, etc?
 always_comb begin
     logic [31:0] base_address, address_sum;
     logic equal_flag;
@@ -605,24 +614,20 @@ always_comb begin
     branch_redirect_mispredicted = compare_result && decode_regs.branch_redirect_predicted;
 end
 
-// ALU Result Muxes. The multiplier is separated from the ALU because it is
-// on the critical path.
+// ALU Result Muxes.
 always_comb begin
     logic is_unsigned;
     is_unsigned = decode_regs.funct_3[0]; // SLTU or SLTIU
 
     unique case (alu_mux_e'(decode_regs.alu_ctrl.alu_mux_ctrl))
-        ALU_MUX_COMPARE:  alu_result = {31'b0, is_unsigned ? cmp_less_than : cmp_less_than_signed};
-        ALU_MUX_ADDER:    alu_result = adder_sum;
-        ALU_MUX_SHIFT:    alu_result = shifter_result;
-        ALU_MUX_LOGIC:    alu_result = logic_result;
-    endcase
-
-    unique case (ex_mux_e'(decode_regs.alu_ctrl.ex_mux_ctrl))
-        EX_MUX_MUL_HI:   ex_result = multiplier_full_result[63:32];
-        EX_MUX_MUL_LO:   ex_result = multiplier_full_result[31:0];
-        EX_MUX_ALU:      ex_result = alu_result;
-        EX_MUX_PC4:      ex_result = decode_regs.current_pc + 32'd4;
+        ALU_MUX_COMPARE:   alu_result = {31'b0, is_unsigned ? cmp_less_than : cmp_less_than_signed};
+        ALU_MUX_ADDER:     alu_result = adder_sum;
+        ALU_MUX_SHIFT:     alu_result = shifter_result;
+        ALU_MUX_LOGIC:     alu_result = logic_result;
+        ALU_MUX_PC4:       alu_result = decode_regs.current_pc + 32'd4;
+        ALU_MUX_RSVD5:     alu_result = 'x;
+        ALU_MUX_RSVD6:     alu_result = 'x;
+        ALU_MUX_RSVD7:     alu_result = 'x;
     endcase
 end
 
@@ -638,14 +643,15 @@ always_ff @(posedge clk) begin
 
     if (!rst_n) begin
         execute_regs.valid                    <= '0;
+        execute_regs.mem_ctrl                 <= '0;
         execute_regs.wb_ctrl.writeback_en     <= '0;
         execute_regs.wb_ctrl.csr_writeback_en <= '0;
-    end else if (memory_stall) begin
+    end else if (memory_stall || mult_stall) begin
         execute_regs <= execute_regs;
     end else begin
         execute_regs.valid          <= is_valid;
-        // Result from ALU, MUL, or PC+4
-        execute_regs.exec_result    <= ex_result;
+        // Result from ALU or PC+4
+        execute_regs.exec_result    <= alu_result;
         // Forward unmodified rs2 for store instructions
         execute_regs.rs2_csr_reg    <= rs2_store_value;
         execute_regs.current_pc     <= decode_regs.current_pc;
@@ -728,7 +734,7 @@ always_comb begin
         4'b0011 : shifted_rd_data = execute_regs.load_unsigned ? {16'd0, rd_data[15:0]}  : {{16{rd_data[15]}}, rd_data[15:0]};
         4'b1100 : shifted_rd_data = execute_regs.load_unsigned ? {16'd0, rd_data[31:16]} : {{16{rd_data[31]}}, rd_data[31:16]};
         4'b1111 : shifted_rd_data = rd_data;
-        default : shifted_rd_data = rd_data;
+        default : shifted_rd_data = 'x;
     endcase
 end
 
@@ -763,9 +769,9 @@ always_ff @(posedge clk) begin
         load_fault_prev  <= '0;
         store_fault_prev <= '0;
         mem_fault_prev   <= '0;
-    end else if (memory_stall) begin
+    end else if (memory_stall || mult_stall) begin
         memory_regs <= memory_regs;
-    end else if (!memory_stall) begin
+    end else begin
         memory_regs.valid          <= is_valid;
         memory_regs.writeback_data <= mem_result_mux;
         memory_regs.wb_ctrl        <= is_valid ? execute_regs.wb_ctrl : invalidate_writeback_ctrl(execute_regs.wb_ctrl);
@@ -782,9 +788,20 @@ end
 
 // X-Register File
 always_ff @(posedge clk) begin
-    if (!memory_stall && memory_regs.wb_ctrl.writeback_en) begin
-        x_register_file[memory_regs.wb_ctrl.rd_reg_select] <= memory_regs.writeback_data;
+    logic [31:0] wb_data;
+
+    unique case (writeback_mux_e'(memory_regs.wb_ctrl.wb_mux_ctrl))
+        WB_MUX_DEFAULT: wb_data = memory_regs.writeback_data;
+        WB_MUX_MULT:    wb_data = mult_result;
+    endcase
+
+    if (!(memory_stall || mult_stall) && memory_regs.wb_ctrl.writeback_en) begin
+        x_register_file[memory_regs.wb_ctrl.rd_reg_select] <= wb_data;
     end
 end
+
+assign mult_stall = (memory_regs.wb_ctrl.wb_mux_ctrl == WB_MUX_MULT)
+                 && memory_regs.wb_ctrl.writeback_en 
+                 && !mult_out_valid;
 
 endmodule

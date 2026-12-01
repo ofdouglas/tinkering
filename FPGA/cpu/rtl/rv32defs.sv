@@ -62,12 +62,11 @@ typedef enum logic [2:0] { // funct_3[2:0]
 } alu_immediate_e;
 localparam logic [2:0] ALU_SRLI = ALU_SRAI; // SRAI shares funct3; imm[11:5] differentiates it.
 
-typedef enum logic [2:0] { // funct_3[1:0]
-    LOGIC_XOR   = 3'b000,
-    LOGIC_LUI   = 3'b001,
-    LOGIC_OR    = 3'b010,
-    LOGIC_AND   = 3'b011,
-    LOGIC_CLEAR = 3'b111   // ~left & right
+typedef enum logic [1:0] { // funct_3[1:0]
+    LOGIC_XOR   = 2'd0,
+    LOGIC_CLEAR = 2'd1,
+    LOGIC_OR    = 2'd2,
+    LOGIC_AND   = 2'd3
 } alu_logic_e;
 
 typedef enum logic [2:0] { // funct_3[2:0]
@@ -76,6 +75,11 @@ typedef enum logic [2:0] { // funct_3[2:0]
     MUL_HIGH_SIGNED_UNSIGNED = 3'b010,
     MUL_HIGH_UNSIGNED        = 3'b011
 } mul_type_e;
+
+typedef enum logic {
+    MUL_RESULT_LOW = 1'b0,
+    MUL_RESULT_HIGH = 1'b1
+} mul_result_e;
 
 typedef enum logic [0:0] { // funct_3[2]
     SHIFT_LEFT   = 1'b0,
@@ -157,19 +161,15 @@ typedef enum logic [0:0] { // funct_7[5]
    SHIFTER_CTRL_SRA  = 1'b1
 } shift_sign_e;
 
-typedef enum logic [1:0] {
-    EX_MUX_MUL_HI  = 2'd0,
-    EX_MUX_MUL_LO  = 2'd1,
-    EX_MUX_ALU     = 2'd2,
-    EX_MUX_PC4     = 2'd3
-} ex_mux_e;
-localparam ex_mux_e EX_MUX_DEFAULT = EX_MUX_ALU;
-
-typedef enum logic [1:0] {
-    ALU_MUX_COMPARE = 2'd0,
-    ALU_MUX_ADDER   = 2'd1,
-    ALU_MUX_SHIFT   = 2'd2,
-    ALU_MUX_LOGIC   = 2'd3
+typedef enum logic [2:0] {
+    ALU_MUX_COMPARE  = 3'd0,
+    ALU_MUX_ADDER    = 3'd1,
+    ALU_MUX_SHIFT    = 3'd2, 
+    ALU_MUX_LOGIC    = 3'd3,
+    ALU_MUX_PC4      = 3'd4,
+    ALU_MUX_RSVD5    = 3'd5,
+    ALU_MUX_RSVD6    = 3'd6,
+    ALU_MUX_RSVD7    = 3'd7
 } alu_mux_e;
 localparam alu_mux_e ALU_MUX_DEFAULT = ALU_MUX_LOGIC;
 
@@ -188,7 +188,7 @@ typedef enum logic { // funct_3[2]
 localparam logic [6:0] MUL_TYPE_FUNCT7 = 7'b0000001;
 
 typedef struct packed {
-    logic           upper_result;
+    logic           sel_upper_result;
     logic           rs1_signed;
     logic           rs2_signed;
 } mult_ctrl_t;
@@ -208,6 +208,11 @@ function automatic branch_cmp_type_e finalize_branch_cmp(branch_cmp_type_e cmp_t
     end
     return cmp_type;
 endfunction
+
+typedef enum logic {
+    WB_MUX_DEFAULT = 1'd0,
+    WB_MUX_MULT    = 1'd1
+} writeback_mux_e;
 
 ///////////////////////////////////////////////////////////////////////////////
 // mcause codes (RISC-V privileged ISA, bits 4:0; bit 31 = interrupt)
@@ -380,7 +385,7 @@ typedef struct packed {
     alu_right_mux_e alu_right_mux;
     pc_adder_src_e  pc_adder_src;
     alu_mux_e       alu_mux_ctrl;
-    ex_mux_e        ex_mux_ctrl;
+    logic           mux_sel_pc4;
     ex_store_mux_e  ex_store_mux_ctrl;
 
     // Special functions
@@ -405,7 +410,6 @@ typedef struct packed {
 
 typedef struct packed {
     alu_mux_e         alu_mux_ctrl;
-    ex_mux_e          ex_mux_ctrl;
     alu_logic_e       logic_ctrl;
     mult_ctrl_t       mul_ctrl;
     branch_cmp_type_e branch_cmp_type;
@@ -416,6 +420,7 @@ typedef struct packed {
 // in case of a bubble / flush / exception, or if rd == 0.
 typedef struct packed {
     logic        writeback_en;
+    writeback_mux_e wb_mux_ctrl;
     logic [4:0]  rd_reg_select;
     logic        csr_read;
     logic        csr_writeback_en;

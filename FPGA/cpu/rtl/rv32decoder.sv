@@ -30,7 +30,6 @@ function automatic InstructionControls decode_controls(input logic [31:0] instru
     ctrl.alu_ctrl               = '0;
     // EX stage outputs
     ctrl.alu_ctrl.alu_mux_ctrl  = ALU_MUX_DEFAULT;
-    ctrl.alu_ctrl.ex_mux_ctrl   = EX_MUX_DEFAULT;
     ctrl.alu_ctrl.pc_adder_src  = PC_ADDER_SRC_DEFAULT;
     // EX stage inputs
     ctrl.alu_ctrl.alu_left_mux  = ALU_LEFT_MUX_DIRECT;
@@ -43,8 +42,9 @@ function automatic InstructionControls decode_controls(input logic [31:0] instru
     ctrl.alu_ctrl.adder_ctrl    = ADDER_CTRL_ADD;
     ctrl.alu_ctrl.pc_adder_src  = PC_ADDER_SRC_CURR_PC;
     // Control defaults
+    ctrl.wb_ctrl.wb_mux_ctrl = WB_MUX_DEFAULT;
     ctrl.is_branch_instr       = '0;
-    is_jump_instr         = '0;
+    is_jump_instr              = '0;
     ctrl.mem_ctrl              = '0;
     ctrl.wb_ctrl               = '0;
     ctrl.wb_ctrl.csr_address   = instruction[31:20];
@@ -62,27 +62,26 @@ function automatic InstructionControls decode_controls(input logic [31:0] instru
             ctrl.alu_ctrl.alu_left_src  = ALU_LEFT_SRC_IMM;
             ctrl.alu_ctrl.alu_right_src = ALU_RIGHT_SRC_IMM;
             ctrl.alu_ctrl.alu_mux_ctrl  = ALU_MUX_LOGIC;
-            ctrl.alu_ctrl.logic_ctrl    = LOGIC_LUI;
-            ctrl.alu_ctrl.ex_mux_ctrl   = EX_MUX_ALU;
+            ctrl.alu_ctrl.logic_ctrl    = LOGIC_OR;
             ctrl.wb_ctrl.writeback_en   = 1'b1;
         end
         OPCODE_AUIPC: begin
             ctrl.alu_ctrl.alu_left_src  = ALU_LEFT_SRC_PC;
             ctrl.alu_ctrl.alu_right_src = ALU_RIGHT_SRC_IMM;
             ctrl.alu_ctrl.alu_mux_ctrl  = ALU_MUX_ADDER;
-            ctrl.alu_ctrl.ex_mux_ctrl  = EX_MUX_ALU;
             ctrl.wb_ctrl.writeback_en = 1'b1;
         end
         OPCODE_JAL: begin
-            ctrl.alu_ctrl.alu_mux_ctrl  = ALU_MUX_DEFAULT;
-            ctrl.alu_ctrl.ex_mux_ctrl   = EX_MUX_PC4;
+            ctrl.alu_ctrl.alu_mux_ctrl  = ALU_MUX_PC4;
+            ctrl.alu_ctrl.mux_sel_pc4   = 1'b1;
             is_jump_instr = 1'b1;
             ctrl.wb_ctrl.writeback_en = 1'b1;
         end
         OPCODE_JALR: begin
             // JALR uses the PC Adder; re-use left op to save pipeline space
             ctrl.alu_ctrl.alu_left_src   = ALU_LEFT_SRC_RS1;
-            ctrl.alu_ctrl.ex_mux_ctrl    = EX_MUX_PC4;
+            ctrl.alu_ctrl.alu_mux_ctrl  = ALU_MUX_PC4;
+            ctrl.alu_ctrl.mux_sel_pc4    = 1'b1;
             ctrl.alu_ctrl.pc_adder_src   = PC_ADDER_SRC_DIRECT;
             is_jump_instr = 1'b1;
             ctrl.wb_ctrl.writeback_en = 1'b1;
@@ -96,7 +95,6 @@ function automatic InstructionControls decode_controls(input logic [31:0] instru
             ctrl.alu_ctrl.alu_left_src  = ALU_LEFT_SRC_RS1;
             ctrl.alu_ctrl.alu_right_src = ALU_RIGHT_SRC_IMM;
             ctrl.alu_ctrl.alu_mux_ctrl = ALU_MUX_ADDER;
-            ctrl.alu_ctrl.ex_mux_ctrl = EX_MUX_ALU;
             ctrl.wb_ctrl.writeback_en = 1'b1;
             ctrl.mem_ctrl.read_enable = 1'b1;
             ctrl.mem_ctrl.rd_or_wr_enabled = 1'b1;
@@ -105,12 +103,10 @@ function automatic InstructionControls decode_controls(input logic [31:0] instru
             ctrl.alu_ctrl.alu_left_src  = ALU_LEFT_SRC_RS1;
             ctrl.alu_ctrl.alu_right_src = ALU_RIGHT_SRC_IMM;
             ctrl.alu_ctrl.alu_mux_ctrl = ALU_MUX_ADDER;
-            ctrl.alu_ctrl.ex_mux_ctrl = EX_MUX_ALU;
             ctrl.mem_ctrl.write_enable = 1'b1;
             ctrl.mem_ctrl.rd_or_wr_enabled = 1'b1;
         end
         OPCODE_IMM_ALU: begin
-            ctrl.alu_ctrl.ex_mux_ctrl   = EX_MUX_ALU;
             ctrl.alu_ctrl.alu_left_src  = ALU_LEFT_SRC_RS1;
             ctrl.alu_ctrl.alu_right_src = ALU_RIGHT_SRC_IMM;
             ctrl.wb_ctrl.writeback_en  = 1'b1;
@@ -136,34 +132,32 @@ function automatic InstructionControls decode_controls(input logic [31:0] instru
             endcase
         end
         OPCODE_REG_ALU: begin
-            ctrl.alu_ctrl.ex_mux_ctrl   = EX_MUX_ALU;
             ctrl.alu_ctrl.alu_left_src  = ALU_LEFT_SRC_RS1;
             ctrl.alu_ctrl.alu_right_src = ALU_RIGHT_SRC_RS2;
             ctrl.alu_ctrl.adder_ctrl = funct_7[5] ? ADDER_CTRL_SUB : ADDER_CTRL_ADD;
             ctrl.wb_ctrl.writeback_en = 1'b1;
             if (funct_7 == MUL_TYPE_FUNCT7) begin
-                ctrl.alu_ctrl.ex_mux_ctrl = EX_MUX_MUL_HI;
+                ctrl.wb_ctrl.wb_mux_ctrl = WB_MUX_MULT;
                 case (mul_type_e'(funct_3))
                     MUL_LOW: begin
-                        ctrl.alu_ctrl.ex_mux_ctrl = EX_MUX_MUL_LO;
-                        ctrl.alu_ctrl.mul_ctrl.upper_result = '0;
-                        ctrl.alu_ctrl.mul_ctrl.rs1_signed   = '0;
-                        ctrl.alu_ctrl.mul_ctrl.rs2_signed   = '0;
+                        ctrl.alu_ctrl.mul_ctrl.sel_upper_result = '0;
+                        ctrl.alu_ctrl.mul_ctrl.rs1_signed       = '0;
+                        ctrl.alu_ctrl.mul_ctrl.rs2_signed       = '0;
                     end
                     MUL_HIGH_SIGNED: begin
-                        ctrl.alu_ctrl.mul_ctrl.upper_result = '1;
-                        ctrl.alu_ctrl.mul_ctrl.rs1_signed   = '1;
-                        ctrl.alu_ctrl.mul_ctrl.rs2_signed   = '1;
+                        ctrl.alu_ctrl.mul_ctrl.sel_upper_result = '1;
+                        ctrl.alu_ctrl.mul_ctrl.rs1_signed       = '1;
+                        ctrl.alu_ctrl.mul_ctrl.rs2_signed       = '1;
                     end
                     MUL_HIGH_SIGNED_UNSIGNED: begin
-                        ctrl.alu_ctrl.mul_ctrl.upper_result = '1;
-                        ctrl.alu_ctrl.mul_ctrl.rs1_signed   = '1;
-                        ctrl.alu_ctrl.mul_ctrl.rs2_signed   = '0;
+                        ctrl.alu_ctrl.mul_ctrl.sel_upper_result = '1;
+                        ctrl.alu_ctrl.mul_ctrl.rs1_signed       = '1;
+                        ctrl.alu_ctrl.mul_ctrl.rs2_signed       = '0;
                     end
                     MUL_HIGH_UNSIGNED: begin
-                        ctrl.alu_ctrl.mul_ctrl.upper_result = '1;
-                        ctrl.alu_ctrl.mul_ctrl.rs1_signed   = '0;
-                        ctrl.alu_ctrl.mul_ctrl.rs2_signed   = '0;
+                        ctrl.alu_ctrl.mul_ctrl.sel_upper_result = '1;
+                        ctrl.alu_ctrl.mul_ctrl.rs1_signed       = '0;
+                        ctrl.alu_ctrl.mul_ctrl.rs2_signed       = '0;
                     end
                     default: begin
                         ctrl.illegal_instruction = 1'b1;
@@ -188,7 +182,6 @@ function automatic InstructionControls decode_controls(input logic [31:0] instru
                         ctrl.alu_ctrl.alu_mux_ctrl = ALU_MUX_LOGIC;
                         ctrl.alu_ctrl.logic_ctrl   = LOGIC_AND;
                     end
-                    default:  ctrl.alu_ctrl.alu_mux_ctrl = ALU_MUX_DEFAULT;
                 endcase
             end
         end
@@ -221,7 +214,6 @@ function automatic InstructionControls decode_controls(input logic [31:0] instru
                     ctrl.alu_ctrl.alu_right_src   = ALU_RIGHT_SRC_ZERO;
                     ctrl.alu_ctrl.alu_mux_ctrl    = ALU_MUX_LOGIC;
                     ctrl.alu_ctrl.logic_ctrl      = LOGIC_OR;
-                    ctrl.alu_ctrl.ex_mux_ctrl     = EX_MUX_ALU;
                     ctrl.wb_ctrl.writeback_en     = 1'b1;
                     ctrl.wb_ctrl.csr_writeback_en = 1'b1;
                     ctrl.wb_ctrl.csr_read         = 1'b1;
@@ -231,7 +223,6 @@ function automatic InstructionControls decode_controls(input logic [31:0] instru
                     ctrl.alu_ctrl.alu_right_src   = ALU_RIGHT_SRC_CSR;
                     ctrl.alu_ctrl.alu_mux_ctrl    = ALU_MUX_LOGIC;
                     ctrl.alu_ctrl.logic_ctrl      = LOGIC_CLEAR;
-                    ctrl.alu_ctrl.ex_mux_ctrl     = EX_MUX_ALU;
                     ctrl.wb_ctrl.writeback_en     = 1'b1;
                     ctrl.wb_ctrl.csr_read         = 1'b1;
                     ctrl.wb_ctrl.csr_writeback_en = (rs1_reg_select == '0) ? 1'b0 : 1'b1;
@@ -241,7 +232,6 @@ function automatic InstructionControls decode_controls(input logic [31:0] instru
                     ctrl.alu_ctrl.alu_right_src   = ALU_RIGHT_SRC_CSR;
                     ctrl.alu_ctrl.alu_mux_ctrl    = ALU_MUX_LOGIC;
                     ctrl.alu_ctrl.logic_ctrl      = LOGIC_OR;
-                    ctrl.alu_ctrl.ex_mux_ctrl     = EX_MUX_ALU;
                     ctrl.wb_ctrl.writeback_en     = 1'b1;
                     ctrl.wb_ctrl.csr_read         = 1'b1;
                     ctrl.wb_ctrl.csr_writeback_en = (rs1_reg_select == '0) ? 1'b0 : 1'b1;
@@ -251,7 +241,6 @@ function automatic InstructionControls decode_controls(input logic [31:0] instru
                     ctrl.alu_ctrl.alu_right_src   = ALU_RIGHT_SRC_ZERO;
                     ctrl.alu_ctrl.alu_mux_ctrl    = ALU_MUX_LOGIC;
                     ctrl.alu_ctrl.logic_ctrl      = LOGIC_OR;
-                    ctrl.alu_ctrl.ex_mux_ctrl     = EX_MUX_ALU;
                     ctrl.wb_ctrl.writeback_en     = 1'b1;
                     ctrl.wb_ctrl.csr_read         = 1'b1;
                     ctrl.wb_ctrl.csr_writeback_en = (rs1_reg_select == '0) ? 1'b0 : 1'b1;
@@ -261,7 +250,6 @@ function automatic InstructionControls decode_controls(input logic [31:0] instru
                     ctrl.alu_ctrl.alu_right_src   = ALU_RIGHT_SRC_CSR;
                     ctrl.alu_ctrl.alu_mux_ctrl    = ALU_MUX_LOGIC;
                     ctrl.alu_ctrl.logic_ctrl      = LOGIC_OR;
-                    ctrl.alu_ctrl.ex_mux_ctrl     = EX_MUX_ALU;
                     ctrl.wb_ctrl.writeback_en     = 1'b1;
                     ctrl.wb_ctrl.csr_read         = 1'b1;
                     ctrl.wb_ctrl.csr_writeback_en = (rs1_reg_select == '0) ? 1'b0 : 1'b1;
@@ -271,7 +259,6 @@ function automatic InstructionControls decode_controls(input logic [31:0] instru
                     ctrl.alu_ctrl.alu_right_src   = ALU_RIGHT_SRC_CSR;
                     ctrl.alu_ctrl.alu_mux_ctrl    = ALU_MUX_LOGIC;
                     ctrl.alu_ctrl.logic_ctrl      = LOGIC_CLEAR;
-                    ctrl.alu_ctrl.ex_mux_ctrl     = EX_MUX_ALU;
                     ctrl.wb_ctrl.writeback_en     = 1'b1;
                     ctrl.wb_ctrl.csr_read         = 1'b1;
                     ctrl.wb_ctrl.csr_writeback_en = (rs1_reg_select == '0) ? 1'b0 : 1'b1;
@@ -283,7 +270,6 @@ function automatic InstructionControls decode_controls(input logic [31:0] instru
         end
         default: begin
             ctrl.illegal_instruction = 1'b1;
-            ctrl.wb_ctrl.writeback_en = 1'b0;
         end
     endcase
 
@@ -340,7 +326,7 @@ always_comb begin
     instr = instruction;
 
     case (opcode_e'(major_opcode))
-        default:         immediate_bits = {instr[31:12], 12'h000};
+        default:         immediate_bits = 'x;
         OPCODE_LUI:      immediate_bits = {instr[31:12], 12'h000};
         OPCODE_AUIPC:    immediate_bits = {instr[31:12], 12'h000};
         OPCODE_JAL:      immediate_bits = {{11{instr[31]}}, instr[31], instr[19:12], instr[20], instr[30:21], 1'b0};
@@ -350,7 +336,6 @@ always_comb begin
         OPCODE_STORE:    immediate_bits = {{20{instr[31]}}, instr[31:25], instr[11:7]};
         OPCODE_IMM_ALU:  immediate_bits = {{20{instr[31]}}, instr[31:20]};
         OPCODE_SYSTEM:   immediate_bits = {27'd0, rs1_reg_select[4:0]};
-        // TODO: cleanup for immediate shifts: func7 bit shows up in immediate_bits, but is ignored in ALU
     endcase
 end
 
@@ -407,7 +392,6 @@ module rv32_decoder_bram import RiscV_32_Definitions::*; (
         instr[31:25] = index.multiply ? MUL_TYPE_FUNCT7 : 7'd0;
         decoded = rv32_decode_pkg::decode_controls(instr);
         word.alu_mux_ctrl = decoded.alu_ctrl.alu_mux_ctrl;
-        word.ex_mux_ctrl = decoded.alu_ctrl.ex_mux_ctrl;
         word.logic_ctrl = decoded.alu_ctrl.logic_ctrl;
         word.mul_ctrl = decoded.alu_ctrl.mul_ctrl;
         word.branch_cmp_type = decoded.branch_cmp_type;

@@ -35,7 +35,8 @@ module slow_memory_adapter #(
     logic [31:0]              latched_rdata;
 
     wire is_write = |cpu_wr_strobe;
-    wire accept_req = cpu_valid && !busy;
+    // The CPU still holds the completed request during the response cycle.
+    wire accept_req = cpu_valid && !busy && !cpu_rd_valid && !cpu_wr_ack;
 
     assign bus.valid = accept_req;
     assign bus.addr = cpu_addr;

@@ -1,13 +1,13 @@
 ENTRY(_start)
 MEMORY {
-    /* SRAM_DATA  (rwx) : ORIGIN = 0x10000000, LENGTH = 32K
-    SRAM_TEXT  (rx)  : ORIGIN = 0x10008000, LENGTH = 32K */
-    SRAM_DATA  (rwx) : ORIGIN = 0x10000000, LENGTH = 8K
-    SRAM_TEXT  (rx)  : ORIGIN = 0x10002000, LENGTH = 24K
+    /* TCM_SRAM_DATA  (rwx) : ORIGIN = 0x10000000, LENGTH = 8K */
+    TCM_SRAM_TEXT  (rx)  : ORIGIN = 0x10000000, LENGTH = 32K
+    MAIN_SRAM_DATA  (rwx) : ORIGIN = 0x20000000, LENGTH = 128K
+    MAIN_SRAM_TEXT  (rx)  : ORIGIN = 0x20020000, LENGTH = 128K
 }
 
-STACK_SIZE = 512 * 4;
-HEAP_SIZE  = 512 * 1;
+STACK_SIZE = 512 * 6;
+HEAP_SIZE  = 1024 * 32;
 
 SECTIONS {
     /DISCARD/ :
@@ -36,7 +36,7 @@ SECTIONS {
         KEEP (*(SORT(.init_array.*)))
         KEEP (*(.init_array .init_array.*))
         _init_array_end = .;
-    } > SRAM_TEXT
+    } > TCM_SRAM_TEXT
 
 
     /**************************************************************************
@@ -54,7 +54,7 @@ SECTIONS {
         . = ALIGN(4);
         _bss_end = .;
 
-    } > SRAM_DATA
+    } > MAIN_SRAM_DATA
 
     .data :
     {
@@ -63,7 +63,7 @@ SECTIONS {
         *(.data .data.* .sdata .sdata.*)
         . = ALIGN(4);
         _data_end = .;
-    } > SRAM_DATA AT> SRAM_TEXT
+    } > MAIN_SRAM_DATA AT> MAIN_SRAM_TEXT
 
     _copy_data = LOADADDR(.data);
 
@@ -73,13 +73,29 @@ SECTIONS {
         _heap_start = .;
         . = . + HEAP_SIZE;
         _heap_end = .;
-    } > SRAM_DATA
+    } > MAIN_SRAM_DATA
 
-    .stack :
+    /* .tcm_sram_data :
     {
-        _stack_top = ORIGIN(SRAM_DATA) + LENGTH(SRAM_DATA);
+        _tcm_sram_data_start = .;
+        *(.tcm_sram_data*)
+        . = ALIGN(4);
+        _tcm_sram_data_end = .;
+    } > TCM_SRAM_DATA */
+
+    /* .stack :
+    {
+        _stack_top = ORIGIN(TCM_SRAM_DATA) + LENGTH(TCM_SRAM_DATA);
         _stack_bottom = _stack_top - STACK_SIZE;
         . = _stack_bottom;
         . = . + STACK_SIZE;
-    } > SRAM_DATA
+    } > TCM_SRAM_DATA */
+
+    .stack :
+    {
+        _stack_top = ORIGIN(MAIN_SRAM_DATA) + LENGTH(MAIN_SRAM_DATA);
+        _stack_bottom = _stack_top - STACK_SIZE;
+        . = _stack_bottom;
+        . = . + STACK_SIZE;
+    } > MAIN_SRAM_DATA
 }
