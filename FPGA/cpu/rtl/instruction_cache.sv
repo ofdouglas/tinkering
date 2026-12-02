@@ -1,7 +1,7 @@
 module instruction_cache #(
     parameter int WORD_SIZE_BYTES = 4,
     parameter int CACHE_LINE_SIZE_WORDS = 8,
-    parameter int CACHE_NUM_LINES = 64,
+    parameter int CACHE_NUM_SETS = 64,
     parameter int CACHE_NUM_WAYS = 2
 ) (
     input  logic                clk,
@@ -25,14 +25,13 @@ module instruction_cache #(
 );
 
 ///////////////////////////////////////////////////////////////////////////////
-// Definitions
+// Prefetch Queue Definitions
 ///////////////////////////////////////////////////////////////////////////////
 
 localparam int QUEUE_DEPTH = 8;
 localparam int MAX_NUM_PENDING_READS = 6;
 
 typedef struct packed {
-    logic [2:0]  fetch_epoch;
     logic [31:2] word_address;
 } address_request_t;
 
@@ -43,10 +42,86 @@ typedef enum logic {
 
 
 ///////////////////////////////////////////////////////////////////////////////
+// Cache Definitions
+///////////////////////////////////////////////////////////////////////////////
+localparam int CACHE_NUM_WORDS  = CACHE_NUM_SETS * CACHE_LINE_SIZE_WORDS;
+localparam int WORD_INDEX_BITS  = $clog2(CACHE_NUM_WORDS);
+localparam int SET_INDEX_BITS   = $clog2(CACHE_NUM_SETS);
+localparam int WAY_INDEX_BITS   = $clog2(CACHE_NUM_WAYS);
+localparam int LINE_INDEX_BITS  = $clog2(CACHE_LINE_SIZE_WORDS);
+localparam int BYTE_INDEX_BITS  = $clog2(WORD_SIZE_BYTES);
+localparam int ADDRESS_TAG_BITS = 32 - (SET_INDEX_BITS + LINE_INDEX_BITS + BYTE_INDEX_BITS);
+localparam int FILL_COUNT_BITS  = LINE_INDEX_BITS;
+
+typedef logic [WORD_INDEX_BITS  - 1 : 0]  word_index_t;
+typedef logic [ADDRESS_TAG_BITS - 1 : 0]  addr_tag_t;
+typedef logic [SET_INDEX_BITS   - 1 : 0]  set_index_t;
+typedef logic [LINE_INDEX_BITS  - 1 : 0]  line_index_t;
+typedef logic [FILL_COUNT_BITS  - 1 : 0]  fill_counter_t;
+typedef logic [BYTE_INDEX_BITS  - 1 : 0]  byte_index_t;
+typedef logic [WAY_INDEX_BITS   - 1 : 0]  way_idx_t;
+typedef logic [31:0] cache_data_t;
+
+typedef struct packed {
+    addr_tag_t    tag_bits;
+    set_index_t   set_index;
+    line_index_t  line_index;
+    byte_index_t  byte_index;
+} cache_address_t;
+
+typedef struct packed {
+    set_index_t   set_index;
+    line_index_t  line_index;
+} cache_word_address_t;
+
+typedef struct {
+    addr_tag_t  addr_tags [CACHE_NUM_WAYS];
+    logic       valid     [CACHE_NUM_WAYS];
+} set_tags_t;
+
+typedef struct {
+    way_idx_t   lru_index;
+} lru_info_t;
+
+function automatic cache_word_address_t extract_word_address(cache_address_t full_address);
+    cache_word_address_t word_addr;
+    word_addr = {full_address.set_index, full_address.line_index};
+    return word_addr;
+endfunction
+
+
+///////////////////////////////////////////////////////////////////////////////
+// Instruction Cache
+///////////////////////////////////////////////////////////////////////////////
+
+(* ram_style = "block" *)
+cache_data_t cache_memory[CACHE_NUM_WORDS][CACHE_NUM_WAYS];
+
+(* ram_style = "distributed" *)
+set_tags_t  cache_tags[CACHE_NUM_SETS];
+
+(* ram_style = "distributed" *)
+lru_info_t  cache_lru_info[CACHE_NUM_SETS];
+
+// Cache state
+logic cache_enabled_reg;
+logic linefill_active_reg;
+
+// Cache read registers
+cache_data_t cache_read_reg;
+logic        cache_hit_reg;
+way_idx_t    way_idx_reg;
+
+// Cache fill registers
+way_idx_t      linefill_way_idx_reg;
+fill_counter_t linefill_count_reg;
+
+
+///////////////////////////////////////////////////////////////////////////////
 // Bus Interface Registers
 ///////////////////////////////////////////////////////////////////////////////
 
-logic [31:2] bus_addr_reg;
+logic [31:2] bus_addr_reg; // This is also the cache linefill target address reg.
 logic [31:0] bus_data_reg;
 logic bus_data_valid_reg;
 
@@ -56,12 +131,12 @@ logic bus_data_valid_reg;
 ///////////////////////////////////////////////////////////////////////////////
 
 // Queue of address_request_t that are in the bus read pipeline.
-logic [32:0] address_queue_data_in, address_queue_data_out;
+logic [31:2] address_queue_data_in, address_queue_data_out;
 logic address_queue_enqueue, address_queue_dequeue;
 logic address_queue_in_ready, address_queue_out_valid;
 
 queue #(
-    .WIDTH(33),     // TODO: automatically sized to address_request_t
+    .WIDTH(30),     // TODO: automatically sized to address_request_t
     .DEPTH(QUEUE_DEPTH)
 ) pending_address_queue (
     .clk(clk),
@@ -74,9 +149,6 @@ queue #(
     .out_strobe(address_queue_dequeue)
 );
 
-// Current fetch address epoch. When the CPU address jumps unexpectedly, this is
-// incremented, to invalidate any in-flight instruction fetches.
-logic [2:0]  fetch_epoch_reg;
 
 // Number of pending bus reads
 logic [2:0]  num_reads_pending_reg;
@@ -101,29 +173,91 @@ queue #(
 
 
 ///////////////////////////////////////////////////////////////////////////////
-// Logic
+// Cache Read Logic
 ///////////////////////////////////////////////////////////////////////////////
+
+cache_address_t cache_addr;
+set_tags_t      active_set;
+way_idx_t       way_hit_idx;
+logic           is_cacheable, cache_hit, cache_miss;
+lru_info_t      lru_info;
+
+always_comb begin
+    cache_addr  = cpu_fetch_addr;
+    active_set  = cache_tags[cache_addr.set_index];
+    lru_info    = cache_lru_info[cache_addr.set_index];
+
+    cache_hit    = '0;
+    way_hit_idx  = '0;
+    is_cacheable = '1; // TODO: configurable regions
+
+    for (int i = 0; i < CACHE_NUM_WAYS; i++) begin
+        if (active_set.valid[i] && (active_set.addr_tags[i] == cache_addr.tag_bits)) begin
+            way_hit_idx = WAY_INDEX_BITS'(i);
+            cache_hit   = 1'b1;
+        end
+    end
+
+    lru_info.lru_index = ~way_hit_idx;
+
+    cache_miss = is_cacheable && cache_enabled_reg && !cache_hit;
+end
+
+always_ff @(posedge clk) begin
+    if (!rst_n) begin
+        cache_hit_reg     <= '0;
+        cache_enabled_reg <= '0;
+    end else begin
+        cache_read_reg <= cache_memory[cache_addr.set_index];
+        cache_hit_reg  <= cache_hit;
+        way_idx_reg    <= way_hit_idx;
+
+        cache_lru_info[cache_addr.set_index] <= lru_info; // TODO: should this wait until next cycle?
+    end
+end
+
+
+///////////////////////////////////////////////////////////////////////////////
+// Prefetch and Cache Fill Logic
+///////////////////////////////////////////////////////////////////////////////
+
+address_request_t req_queue_head;
+assign req_queue_head = address_request_t'(address_queue_data_out); // TODO: how to avoid the cast?
 
 logic [31:2] next_prefetch_addr, next_fetch_addr_mux;
 fetch_addr_mux_e next_fetch_sel;
 
-logic [2:0]  next_fetch_epoch;
+logic cpu_queue_addr_match, cache_queue_addr_match, dequeue_enable;
 
-logic recv_address_match, dequeue_enable;
+way_idx_t victim_way_idx;
+
+// Cache Linefill Logic
+always_comb begin
+    cache_address_t cache_fill_addr;
+
+    cache_fill_addr = bus_data_reg; // TODO: verify
+    victim_way_idx  = lru_info.lru_index;
+
+    for (int i = 0; i < CACHE_NUM_WAYS; i++) begin
+        if (!active_set.valid[i]) begin
+            victim_way_idx = way_idx_t'(i);
+            break;
+        end
+    end
+
+    cache_queue_addr_match = address_queue_out_valid && (cache_fill_addr == req_queue_head.word_address);
+end
+
 
 // Instruction Receive Logic
 always_comb begin
-    address_request_t req_queue_head;
-    req_queue_head = address_request_t'(address_queue_data_out); // TODO: how to avoid the cast?
-
     instruction_queue_data_in = bus_data_reg;
     instruction_queue_enqueue = bus_data_valid_reg && instruction_queue_in_ready;
 
-    recv_address_match = address_queue_out_valid 
-                       && (cpu_fetch_addr == req_queue_head.word_address)
-                       && (fetch_epoch_reg == req_queue_head.fetch_epoch);
+    cpu_queue_addr_match = address_queue_out_valid 
+                         && (cpu_fetch_addr == req_queue_head.word_address);
 
-    cpu_fetch_valid = recv_address_match && instruction_queue_out_valid;
+    cpu_fetch_valid = cpu_queue_addr_match && instruction_queue_out_valid;
     cpu_instruction = instruction_queue_data_out;
 
     dequeue_enable            = instruction_queue_out_valid && address_queue_out_valid && !cpu_stall;
@@ -135,15 +269,15 @@ end
 always_comb begin
     next_prefetch_addr  = bus_addr_reg + 30'd1; // 1 because it is word-addressed
 
-    next_fetch_epoch    = cpu_fetch_redirect ? (fetch_epoch_reg + 3'd1) : fetch_epoch_reg;
-    next_fetch_sel      = cpu_fetch_redirect ? FETCH_ADDR_MUX_CPU_REQ : FETCH_ADDR_MUX_PREFETCH;
+    next_fetch_sel      = (cpu_fetch_redirect || (cache_miss && !linefill_active_reg))
+                        ? FETCH_ADDR_MUX_CPU_REQ 
+                        : FETCH_ADDR_MUX_PREFETCH;
+
     next_fetch_addr_mux = (next_fetch_sel == FETCH_ADDR_MUX_CPU_REQ)
                           ? cpu_fetch_addr
                           : next_prefetch_addr;
 
-    address_queue_data_in = address_request_t'{
-                                fetch_epoch: next_fetch_epoch, 
-                                word_address: next_fetch_addr_mux};
+    address_queue_data_in = next_fetch_addr_mux;
 
     address_queue_enqueue = (num_reads_pending_reg != MAX_NUM_PENDING_READS) && address_queue_in_ready;
 
@@ -155,13 +289,10 @@ assign cpu_fetch_error = ext_fetch_error;
 
 always_ff @(posedge clk) begin
     if (!rst_n) begin
-        fetch_epoch_reg          <= '0;
         num_reads_pending_reg    <= '0;
         bus_data_valid_reg       <= 1'b0;
         ext_fetch_request        <= 1'b0;
     end else begin
-        fetch_epoch_reg          <= next_fetch_epoch;
-
         bus_data_reg             <= ext_instruction;
         bus_data_valid_reg       <= ext_fetch_valid;
 
@@ -177,5 +308,38 @@ always_ff @(posedge clk) begin
         end
     end
 end
+
+always_ff @(posedge clk) begin
+    cache_address_t      cache_full_addr;
+    cache_word_address_t cache_word_addr;
+    way_idx_t            way_index;
+    cache_full_addr = {bus_addr_reg, 2'b00};
+    cache_word_addr = extract_word_address(cache_full_addr);
+    way_index       = linefill_way_idx_reg;
+
+    if (!rst_n) begin
+        linefill_active_reg <= '0;
+        cache_enabled_reg   <= '0;
+    end else begin
+        if (cache_miss && !linefill_active_reg) begin
+            linefill_active_reg   <= 1'b1;
+            linefill_count_reg    <= '0;
+            bus_addr_reg          <= cpu_fetch_addr; // TODO: merge with Prefetch logic
+
+        end else if (linefill_active_reg && cache_queue_addr_match) begin
+            cache_memory[cache_word_addr][way_index]  <= instruction_queue_data_out;
+            cache_lru_info[cache_full_addr.set_index] <= lru_info_t'{~victim_way_idx};
+
+            // Increment the word address, modulo the cache line size
+            bus_addr_reg       <= (bus_addr_reg + 30'd1) & LINE_INDEX_BITS'('1);
+            linefill_count_reg <= linefill_count_reg + FILL_COUNT_BITS'('d1);
+
+            if (linefill_count_reg == '1) begin
+                linefill_active_reg <= '0;
+            end
+        end
+    end
+end
+
 
 endmodule
