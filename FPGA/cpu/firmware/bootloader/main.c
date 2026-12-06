@@ -4,6 +4,7 @@
 
 #include "drivers/time.h"
 #include "drivers/uart.h"
+#include "drivers/system_config.h"
 #include "linker/mem_map.h"
 #include "system/intrinsics.h"
 
@@ -26,13 +27,20 @@ typedef enum state_e {
 
 typedef enum result_e { RESULT_PENDING, RESULT_FAILURE, RESULT_SUCCESS } Result;
 
+extern uint8_t _tcm_sram_text_start;
+extern uint8_t _tcm_sram_text_end;
+
+const uint8_t* const image_buffer_start = &_tcm_sram_text_start;
+const uint8_t* const image_buffer_end = &_tcm_sram_text_end;
+const size_t image_buffer_length = image_buffer_end - image_buffer_start;
+
 #ifdef HOST_BUILD
-static uint8_t host_image_buffer[SRAM_TEXT_SIZE];
+static uint8_t host_image_buffer[image_buffer_length];
 #define IMAGE_BUFFER host_image_buffer
 #else
-#define IMAGE_BUFFER ((volatile uint8_t*)SRAM_TEXT_BASE)
+#define IMAGE_BUFFER ((volatile uint8_t*)image_buffer_start)
 #endif
-static const size_t kMaxImgBytes = SRAM_TEXT_SIZE;
+static const size_t kMaxImgBytes = image_buffer_length;
 static const uint64_t kAdvertiseIntervalNs = 1000ULL * NS_PER_MILLISEC;
 static const char kAdvertiseMsg[] = "BL_READY\n";
 static const char kBootImgMsg[] = "BOOT_IMG";
@@ -287,6 +295,9 @@ int main(void) {
     setvbuf(stderr, NULL, _IONBF, 0);
 #endif
 
+    system_config_icache_invalidate();
+    system_config_icache_enable(true);
+
     send_rtl_build_id();
 
     while (true) {
@@ -349,6 +360,8 @@ int main(void) {
                 break;
 
             case STATE_BOOT_APP:
+                system_config_icache_invalidate();
+                system_config_icache_enable(true);
                 boot_app();
                 break;
 

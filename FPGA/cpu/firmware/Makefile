@@ -41,7 +41,7 @@ SIM_APP_ELF = $(BUILD_DIR)/led_toggle.elf
 SIM_APP_BIN = $(BUILD_DIR)/led_toggle.bin
 SIM_APP_INSTALL = $(MEM_DIR)/led_toggle.bin
 
-SHARED_SRCS_C = drivers/gpio.c drivers/mcp2515.c drivers/spi.c drivers/time.c drivers/uart.c system/debug.c util/ringbuf.c
+SHARED_SRCS_C = drivers/gpio.c drivers/mcp2515.c drivers/spi.c drivers/time.c drivers/uart.c system/debug.c util/ringbuf.c drivers/system_config.c
 SHARED_SRCS_S = system/exception.S system/start.S
 SHARED_OBJS = $(patsubst %.c,$(BUILD_DIR)/%.o,$(SHARED_SRCS_C)) \
               $(patsubst %.S,$(BUILD_DIR)/%.o,$(SHARED_SRCS_S))
@@ -79,6 +79,7 @@ SYSTEM_TB_SRCS = \
 	$(CPU_DIR)/rtl/system_peripherals.sv \
 	$(CPU_DIR)/rtl/spi_periph.sv \
 	$(CPU_DIR)/rtl/system.sv \
+	$(CPU_DIR)/rtl/system_config.sv \
 	$(CPU_DIR)/rtl/uart_periph.sv \
 	$(CPU_DIR)/rtl/watchdog.sv \
 	$(CPU_DIR)/sim/test_data_pkg.sv \

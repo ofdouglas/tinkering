@@ -9,6 +9,7 @@ module instruction_cache #(
 
     // CPU interface
     input  logic                invalidate_request,
+    input  logic                cache_enable,
     input  logic [31 : 2]       cpu_fetch_addr,
     input  logic                cpu_fetch_redirect,
     input  logic                cpu_stall,
@@ -28,8 +29,8 @@ module instruction_cache #(
 // Prefetch Queue Definitions
 ///////////////////////////////////////////////////////////////////////////////
 
-localparam int QUEUE_DEPTH = 8;
-localparam int MAX_NUM_PENDING_READS = 6;
+localparam int QUEUE_DEPTH = 16;
+localparam int MAX_NUM_PENDING_READS = 12;
 
 typedef logic [31:2] address_t;
 
@@ -64,6 +65,7 @@ typedef logic [LINE_INDEX_BITS  - 1 : 0]  line_index_t;
 typedef logic [FILL_COUNT_BITS  - 1 : 0]  fill_counter_t;
 typedef logic [BYTE_INDEX_BITS  - 1 : 0]  byte_index_t;
 typedef logic [WAY_INDEX_BITS   - 1 : 0]  way_idx_t;
+typedef logic [CACHE_LINE_SIZE_WORDS - 1 : 0] word_valid_flags_t;
 typedef logic [31:0] cache_data_t;
 
 typedef struct packed {
@@ -92,7 +94,7 @@ function automatic addr_tag_t extract_tag_bits(cache_address_t full_address);
 endfunction
 
 function automatic address_t increment_modulo_line_size(address_t addr);
-    return (addr + 30'd1) & LINE_INDEX_BITS'('1);
+    return (addr + 30'd1) & CACHE_LINE_SIZE_WORDS'('1);
 endfunction
 
 
@@ -104,7 +106,7 @@ endfunction
 cache_data_t cache_memory[CACHE_NUM_WORDS][CACHE_NUM_WAYS];
 
 (* ram_style = "distributed" *)
-set_tags_t  cache_tags[CACHE_NUM_SETS][CACHE_NUM_WAYS];
+set_tags_t  cache_tags[CACHE_NUM_SETS][CACHE_NUM_WAYS] = '{default: '{default: '0}};
 
 (* ram_style = "distributed" *)
 way_idx_t   cache_lru_info[CACHE_NUM_SETS];
@@ -116,7 +118,7 @@ logic invalidate_active_reg;
 
 // Cache read registers
 cache_data_t cache_read_reg;
-logic        cache_hit_reg;
+logic        cache_hit_reg, cache_word_valid_reg, cache_miss_reg;
 logic        is_cacheable_reg;
 way_idx_t    way_idx_reg;
 set_index_t  set_idx_reg;
@@ -125,6 +127,7 @@ set_index_t  set_idx_reg;
 way_idx_t      victim_way_idx_reg;
 fill_counter_t linefill_count_reg;
 logic [31:2]   linefill_pending_addr_reg;
+word_valid_flags_t linefill_valid_words_reg;
 
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -161,7 +164,8 @@ queue #(
 
 
 // Number of pending bus reads
-logic [2:0]  num_reads_pending_reg;
+logic [3:0]  num_reads_pending_reg;
+logic prefetch_valid_reg;
 
 // Queue of instructions read from the bus.
 logic [31:0] instruction_queue_data_in, instruction_queue_data_out;
@@ -191,31 +195,41 @@ assign ext_fetch_addr = {bus_addr_reg, 2'b00};
 // Cache Read and Eviction Logic
 ///////////////////////////////////////////////////////////////////////////////
 
-logic           is_cacheable, cache_hit, cache_miss;
-cache_address_t cache_read_addr;
-set_tags_t      active_set [CACHE_NUM_WAYS];
+logic           is_cacheable, cache_hit, cache_word_valid, cache_miss;
+cache_address_t cache_read_addr, linefill_pending_addr;
+set_tags_t      active_set;
 way_idx_t       way_hit_idx;
 way_idx_t       lru_way_idx;
 way_idx_t       victim_way_idx;
 
 always_comb begin
+    linefill_pending_addr = {linefill_pending_addr_reg, 2'b00};
     cache_read_addr   = {cpu_fetch_addr, 2'b00};
-    active_set   = cache_tags[cache_read_addr.set_index];
-    lru_way_idx  = cache_lru_info[cache_read_addr.set_index];
-
     cache_hit      = '0;
     way_hit_idx    = '0;
+    cache_word_valid = '0;
     is_cacheable   = '1; // TODO: configurable regions
     victim_way_idx = lru_way_idx;
 
     for (int i = 0; i < CACHE_NUM_WAYS; i++) begin
-        if (!active_set[i].valid) begin
-            victim_way_idx = way_idx_t'(i);
+        active_set   = cache_tags[cache_read_addr.set_index][i];
+        lru_way_idx  = cache_lru_info[cache_read_addr.set_index];
 
-        end else if (active_set[i].addr_tag == cache_read_addr.tag_bits) begin
+        if (active_set.valid && (active_set.addr_tag == cache_read_addr.tag_bits)) begin
             way_hit_idx = WAY_INDEX_BITS'(i);
             lru_way_idx = ~way_hit_idx;
             cache_hit   = 1'b1;
+
+            if (linefill_active_reg && (way_idx_t'(i) == victim_way_idx_reg)
+                && (cache_read_addr.set_index == linefill_pending_addr.set_index)) begin
+                cache_word_valid = |(linefill_valid_words_reg 
+                                & CACHE_LINE_SIZE_WORDS'(1 << cache_read_addr.line_index));
+            end else begin
+                cache_word_valid = 1'b1;
+            end
+
+        end else begin
+            victim_way_idx = way_idx_t'(i);
         end
     end
 
@@ -233,6 +247,8 @@ address_request_t address_queue_head;
 logic             cpu_queue_addr_match;
 logic             dequeue_enable;
 logic             fill_addr_match;
+logic             fetch_needed;
+logic             prefetch_valid;
 
 // Linefill
 cache_word_address_t linefill_addr;
@@ -251,14 +267,20 @@ assign cpu_queue_addr_match = address_queue_out_valid && (cpu_fetch_addr == addr
 always_comb begin
     fetch_addr_mux_e next_fetch_sel;
 
-    // TODO: (later optimization) Allow fetch directly from the queue during cache linefills
-    if (cache_enabled_reg && is_cacheable_reg) begin
-        cpu_fetch_valid = cache_hit_reg;
-        cpu_instruction = cache_read_reg;
+    prefetch_valid = cpu_queue_addr_match && instruction_queue_out_valid;
 
-    end else begin
-        cpu_fetch_valid = cpu_queue_addr_match && instruction_queue_out_valid;
+    // Higher priority, to allow fetch directly from the queue during cache linefills
+    if (prefetch_valid_reg) begin
+        cpu_fetch_valid = 1'b1;
         cpu_instruction = instruction_queue_data_out;
+
+    end else if (cache_enabled_reg && is_cacheable_reg) begin
+        cpu_fetch_valid = cache_hit_reg && cache_word_valid_reg;
+        cpu_instruction = cache_read_reg;
+    
+    end else begin
+        cpu_fetch_valid = '0;
+        cpu_instruction = '0;
     end
 
     if (linefill_active_reg) begin
@@ -281,7 +303,9 @@ always_comb begin
     dequeue_enable = instruction_queue_out_valid && address_queue_out_valid 
                      && (linefill_active_reg || !cpu_stall);
 
-    address_queue_enqueue = (num_reads_pending_reg != MAX_NUM_PENDING_READS) && address_queue_in_ready;
+    fetch_needed = (cache_enabled_reg && is_cacheable) ? (cache_miss || linefill_active_reg) : 1'b1;
+    address_queue_enqueue = (num_reads_pending_reg != MAX_NUM_PENDING_READS)
+                            && address_queue_in_ready && fetch_needed;
 
     linefill_addr    = extract_word_address({bus_addr_reg, 2'b00});
     fill_addr_match  = address_queue_out_valid && (address_queue_data_out == linefill_pending_addr_reg);
@@ -292,6 +316,14 @@ always_ff @(posedge clk) begin
     cache_word_address_t word_addr;
     set_index_t set_idx;
     way_idx_t way_idx;
+
+    cache_word_address_t word_addr_first;
+    set_index_t set_idx_first;
+    way_idx_t way_idx_first;
+
+    word_addr_first = extract_word_address({cpu_fetch_addr, 2'b00});
+    set_idx_first  = linefill_addr.set_index;
+    way_idx_first  = victim_way_idx;
 
     word_addr = extract_word_address({linefill_pending_addr_reg, 2'b00});
     set_idx  = linefill_addr.set_index;
@@ -306,13 +338,19 @@ always_ff @(posedge clk) begin
         cache_enabled_reg       <= '0;
         is_cacheable_reg        <= '0;
         cache_hit_reg           <= '0;
+        cache_miss_reg          <= '0;
+        cache_word_valid_reg    <= '0;
         linefill_active_reg     <= '0;
         invalidate_active_reg   <= '0;
+        prefetch_valid_reg      <= '0;
 
     end else begin
+        cache_enabled_reg <= cache_enable;
+
         // 1. Handle Bus Transactions 
         bus_data_reg            <= ext_instruction;
         bus_data_valid_reg      <= ext_fetch_valid;
+        prefetch_valid_reg      <= prefetch_valid;
 
         if (address_queue_enqueue) begin
             bus_addr_reg         <= next_fetch_addr_mux;
@@ -344,6 +382,8 @@ always_ff @(posedge clk) begin
             cache_read_reg   <= cache_memory[extract_word_address(cache_read_addr)][way_hit_idx];
             is_cacheable_reg <= is_cacheable;
             cache_hit_reg    <= cache_hit;
+            cache_miss_reg   <= cache_miss;
+            cache_word_valid_reg <= cache_word_valid;
             way_idx_reg      <= way_hit_idx;
             set_idx_reg      <= cache_read_addr.set_index;
 
@@ -355,14 +395,13 @@ always_ff @(posedge clk) begin
             if (cache_miss && !linefill_active_reg) begin
                 linefill_active_reg     <= 1'b1;
                 linefill_count_reg      <= '0;
+                linefill_valid_words_reg <= '0;
                 victim_way_idx_reg      <= victim_way_idx;
                 linefill_pending_addr_reg <= cpu_fetch_addr;
 
-                // Invalidate the victim, and mark it most recently used
-                // TODO: track filled words, to allow them to be read (line is partially valid)
-                cache_tags[set_idx][way_idx].valid <= '0;
-                cache_tags[set_idx][way_idx].addr_tag <= extract_tag_bits({cpu_fetch_addr, 2'b00});
-                cache_lru_info[way_idx] <= ~victim_way_idx_reg;
+                cache_tags[set_idx_first][way_idx_first].valid <= '1;
+                cache_tags[set_idx_first][way_idx_first].addr_tag <= extract_tag_bits({cpu_fetch_addr, 2'b00});
+                cache_lru_info[way_idx_first] <= ~victim_way_idx;
 
             end else if (linefill_active_reg && fill_addr_match) begin
                 cache_memory[word_addr][way_idx]  <= instruction_queue_data_out;
@@ -370,8 +409,11 @@ always_ff @(posedge clk) begin
                 linefill_pending_addr_reg <= increment_modulo_line_size(linefill_pending_addr_reg);
                 linefill_count_reg        <= linefill_count_reg + FILL_COUNT_BITS'('d1);
 
+                linefill_valid_words_reg <= linefill_valid_words_reg 
+                                          | CACHE_LINE_SIZE_WORDS'(1 << word_addr.line_index);
+
                 if (linefill_count_reg == '1) begin
-                    cache_tags[set_idx][way_idx].valid <= '1;
+                    // cache_tags[set_idx][way_idx].valid <= '1;
                     linefill_active_reg <= '0;
                 end
             end

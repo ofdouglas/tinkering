@@ -152,7 +152,7 @@ end
 
 always_ff @(posedge clk) begin
     if (!rst_n) begin
-        fetch_redirect_next_reg <= 1'b0;
+        fetch_redirect_next_reg <= 1'b1;
         fetch_regs.valid        <= '0;
         fetch_regs.main_pc      <= RESET_PC;
         fetch_regs.fetch_source <= FETCH_SRC_MAIN_PC;

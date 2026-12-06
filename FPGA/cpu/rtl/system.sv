@@ -148,7 +148,10 @@ system_peripherals #(.ADDR_MSB(PERIPH_ADDR_MSB+3)) peripherals (
     .spi_miso(spi_miso),
     .mti_irq(mti_irq),
     .mtime(mtime),
-    .reset_request(watchdog_reset_request)
+    .reset_request(watchdog_reset_request),
+    .i_cache_enable(i_cache_enable),
+    .i_cache_invalidate_req(i_cache_invalidate_req),
+    .i_cache_invalidate_done(i_cache_invalidate_done)
 );
 
 assign led = {debug_leds, gpio_led_enables[3:0]};
@@ -259,7 +262,9 @@ logic        cache_fetch_request;
 logic        cpu_stall, cpu_fetch_redirect;
 logic        cache_fetch_error, cpu_fetch_error;
 
-
+logic i_cache_enable;
+logic i_cache_invalidate_req;
+logic i_cache_invalidate_done;
 
 // Fetch Region Selection
 logic fetch_region_rom, fetch_region_tcm_sram;

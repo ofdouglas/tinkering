@@ -24,7 +24,12 @@ module system_peripherals #(
     output logic [63:0] mtime,
 
     // Watchdog (System Reset)
-    output logic        reset_request
+    output logic        reset_request,
+
+    // System Configuration
+    output logic        i_cache_enable,
+    output logic        i_cache_invalidate_req,
+    input  logic        i_cache_invalidate_done
 );
 
 localparam logic [2:0] PERIPH_GPIO = 3'd0;
@@ -32,6 +37,7 @@ localparam logic [2:0] PERIPH_UART = 3'd1;
 localparam logic [2:0] PERIPH_RV32_MACHINE_TIMERS = 3'd2;
 localparam logic [2:0] PERIPH_WATCHDOG = 3'd3;
 localparam logic [2:0] PERIPH_SPI = 3'd4;
+localparam logic [2:0] PERIPH_SYSTEM_CONFIG = 3'd5;
 
 // RISC-V Machine Timer
 bus_slave_interface #(.ADDR_MSB(PERIPH_ADDR_MSB)) rv32_machine_timer_bus();
@@ -74,6 +80,15 @@ spi_periph spi0 (
     .miso(spi_miso)
 );
 
+// System Configuration
+bus_slave_interface #(.ADDR_MSB(PERIPH_ADDR_MSB)) system_config_bus();
+system_config system_config0 (
+    .bus(system_config_bus.slave),
+    .i_cache_enable(i_cache_enable),
+    .i_cache_invalidate_req(i_cache_invalidate_req),
+    .i_cache_invalidate_done(i_cache_invalidate_done)
+);
+
 assign rv32_machine_timer_bus.clk = bus.clk;
 assign rv32_machine_timer_bus.rst_n = bus.rst_n;
 assign gpio_bus.clk = bus.clk;
@@ -84,6 +99,8 @@ assign watchdog_bus.clk = bus.clk;
 assign watchdog_bus.rst_n = bus.rst_n;
 assign spi_bus.clk = bus.clk;
 assign spi_bus.rst_n = bus.rst_n;
+assign system_config_bus.clk = bus.clk;
+assign system_config_bus.rst_n = bus.rst_n;
 
 logic [2:0] peripheral_select;
 logic [PERIPH_ADDR_MSB:2] periph_reg_offset;
@@ -116,6 +133,11 @@ assign spi_bus.addr      = periph_reg_offset;
 assign spi_bus.valid     = (peripheral_select == PERIPH_SPI) ? bus.valid     : 1'b0;
 assign spi_bus.wr_strobe = (peripheral_select == PERIPH_SPI) ? bus.wr_strobe : 4'b0000;
 assign spi_bus.wr_data   = (peripheral_select == PERIPH_SPI) ? bus.wr_data   : '0;
+
+assign system_config_bus.addr      = periph_reg_offset;
+assign system_config_bus.valid     = (peripheral_select == PERIPH_SYSTEM_CONFIG) ? bus.valid     : 1'b0;
+assign system_config_bus.wr_strobe = (peripheral_select == PERIPH_SYSTEM_CONFIG) ? bus.wr_strobe : 4'b0000;
+assign system_config_bus.wr_data   = (peripheral_select == PERIPH_SYSTEM_CONFIG) ? bus.wr_data   : '0;
 
 
 // Peripheral bus mux
@@ -155,6 +177,12 @@ always_comb begin
             bus.rd_data  = spi_bus.rd_data;
             bus.rd_valid = spi_bus.rd_valid;
             bus.error    = spi_bus.error;
+        end
+        PERIPH_SYSTEM_CONFIG: begin
+            bus.wr_ack   = system_config_bus.wr_ack;
+            bus.rd_data  = system_config_bus.rd_data;
+            bus.rd_valid = system_config_bus.rd_valid;
+            bus.error    = system_config_bus.error;
         end
         default: begin
             bus.error    = bus.valid;
