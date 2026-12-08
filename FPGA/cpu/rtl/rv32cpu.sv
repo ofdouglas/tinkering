@@ -97,7 +97,7 @@ logic [31:0]    main_pc_next, branch_miss_pc, fetch_addr_full;
 fetch_source_e  fetch_source_next;
 
 logic fetch_redirect_next, fetch_redirect_next_reg;
-assign fetch_redirect = fetch_redirect_next_reg;
+assign fetch_redirect = fetch_redirect_next_reg && !cpu_stall;
 
 logic [4:0] predecode_rs1_reg_select, predecode_rs2_reg_select;
 opcode_e    predecode_opcode;
@@ -111,7 +111,11 @@ always_comb begin
         FETCH_SRC_BRANCH_PRED:  fetch_addr_full = fetch_regs.branch_pred_pc;
         FETCH_SRC_IRQ_OR_MISS:  fetch_addr_full = fetch_regs.irq_or_miss_pc;
     endcase
+
     fetch_addr = fetch_addr_full[31:2];
+
+    if (fetch_valid && !cpu_stall && !flush_if_stage)
+        fetch_addr = fetch_addr_full[31:2] + 30'd1;
 
     // 2. Determine the next fetch source, and the next Main PC register value
     // Trap entry, exception return, and normal PC increment use FETCH_SRC_MAIN_PC
@@ -168,7 +172,8 @@ always_ff @(posedge clk) begin
         fetch_regs.shadow_mtvec   <= shadow_mtvec_next;
         fetch_regs.shadow_mepc    <= shadow_mepc_next;
 
-        fetch_redirect_next_reg <= fetch_redirect_next;
+        // Announce the redirect only when the fetch PC can take its target.
+        fetch_redirect_next_reg <= fetch_redirect_next && !(memory_stall || mult_stall);
 
         if (!(memory_stall || mult_stall) && (!decode_stall || flush_id_stage)) begin
             fetch_regs.valid        <= fetch_valid && !flush_if_stage;

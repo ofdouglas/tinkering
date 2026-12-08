@@ -41,7 +41,8 @@ queue #(
     .in_ready   (uart_rx_fifo_not_full),
     .out_data   (uart_rx_fifo_output_comb),
     .out_valid  (uart_rx_fifo_not_empty),
-    .out_strobe (uart_rx_fifo_read_strobe)
+    .out_strobe (uart_rx_fifo_read_strobe),
+    .out_num_items ()
 );
 
 uart uart_component(

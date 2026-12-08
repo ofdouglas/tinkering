@@ -295,8 +295,8 @@ int main(void) {
     setvbuf(stderr, NULL, _IONBF, 0);
 #endif
 
-    system_config_icache_invalidate();
-    system_config_icache_enable(true);
+    // system_config_icache_invalidate();
+    // system_config_icache_enable(true);
 
     send_rtl_build_id();
 

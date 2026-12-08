@@ -250,7 +250,8 @@ queue #(
     .in_ready(region_queue_in_ready),
     .out_data(region_queue_data_out),
     .out_valid(region_queue_out_valid),
-    .out_strobe(region_queue_pop)
+    .out_strobe(region_queue_pop),
+    .out_num_items()
 );
 
 // CPU : I-Cache Interface (combinatorial)
@@ -400,6 +401,7 @@ instruction_cache i_cache (
     .clk(clk),
     .rst_n(system_rst_n),
     .invalidate_request(cache_invalidate_request),
+    .cache_enable(i_cache_enable),
     .cpu_fetch_addr(cpu_fetch_addr),
     .cpu_fetch_redirect(cpu_fetch_redirect),
     .cpu_stall(cpu_stall),

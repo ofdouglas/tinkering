@@ -23,15 +23,14 @@ logic [31:0] ext_instruction;
 
 assign ext_fetch_addr_narrow = ext_fetch_addr[31:2];
 
-int unsigned cur_addr_index;
+int unsigned cur_addr_index, fetch_index;
 
 int unsigned instruction_results [$];
 
 instruction_cache #(
     .WORD_SIZE_BYTES(4),
     .CACHE_LINE_SIZE_WORDS(8),
-    .CACHE_NUM_SETS(64),
-    .CACHE_NUM_WAYS(2)
+    .CACHE_NUM_SETS(64)
 ) dut (
     .clk(clk),
     .rst_n(rst_n),
@@ -77,16 +76,16 @@ int unsigned fetch_address_table [NUM_FETCH_ADDRESSES] = '{
     38, 38, 38, 38, 38, 38, 38, 38
 };
 
-function automatic logic does_cpu_address_jump(int unsigned table_index);
+function automatic logic did_cpu_address_jump(int unsigned table_index);
     int delta;
     
-    if ((table_index < 0) || (table_index > NUM_FETCH_ADDRESSES)) begin
-        return '0;
+    if ((table_index < 1) || (table_index > NUM_FETCH_ADDRESSES)) begin
+        return '1;
     end
 
-    delta = fetch_address_table[table_index + 1] - fetch_address_table[table_index];
+    delta = fetch_address_table[table_index] - fetch_address_table[table_index - 1];
     
-    return (delta != 0) && (delta != 1);
+    return (delta != 1);
 endfunction
 
 initial begin
@@ -102,14 +101,12 @@ initial begin
 //    #10 invalidate_request = 0;
 //    repeat (70) @(posedge clk);
     
-    cache_enable = 1;
+    // cache_enable = 1;
     cpu_run_enabled = 1;
 
     #10 rst_n = 1;
 
     wait (cpu_run_finished);
-
-    instruction_results.pop_front();
 
     index = 0;
     foreach (instruction_results[i]) begin
@@ -128,15 +125,16 @@ end
 
 always #5 clk = ~clk;
 
+assign fetch_index = cpu_fetch_valid ? cur_addr_index + 1 : cur_addr_index;
+assign cpu_fetch_addr = 30'(fetch_address_table[fetch_index]);
+assign cpu_fetch_redirect = did_cpu_address_jump(fetch_index);
 
 always_ff @(posedge clk) begin
     int unsigned delta;
     
     if (!rst_n) begin
         cur_addr_index     <= 0;
-        cpu_fetch_addr     <= '0;
         cpu_stall          <= '0;
-        cpu_fetch_redirect <= '1;
         cpu_run_finished   <= '0;
 
     end else if (cpu_run_enabled && (cur_addr_index < NUM_FETCH_ADDRESSES)) begin
@@ -146,8 +144,6 @@ always_ff @(posedge clk) begin
             cpu_stall <= 1'b1;
             
         end else if (cpu_fetch_valid) begin
-            cpu_fetch_addr     <= 30'(fetch_address_table[cur_addr_index + 1]);
-            cpu_fetch_redirect <= does_cpu_address_jump(cur_addr_index);
             cur_addr_index     <= cur_addr_index + 1;
 
             instruction_results.push_back(int'(cpu_instruction));

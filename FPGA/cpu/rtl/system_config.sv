@@ -34,6 +34,8 @@ always_ff @(posedge bus.clk) begin
         icache_inv_done_reg[1] <= 1'b0;
         icache_inv_req_reg <= 1'b0;
         icache_enable_reg <= 1'b0;
+        i_cache_enable <= 1'b0;
+        i_cache_invalidate_req <= 1'b0;
     end else begin
         bus.rd_data    <= '0;
         bus.rd_valid   <= 1'b0;
