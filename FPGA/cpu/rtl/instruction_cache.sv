@@ -8,6 +8,7 @@ module instruction_cache #(
 
     // CPU interface
     input  logic                invalidate_request,
+    output logic                invalidate_done,
     input  logic                cache_enable,
     input  logic [31 : 2]       cpu_fetch_addr,
     input  logic                cpu_fetch_redirect,
@@ -32,6 +33,7 @@ localparam int CACHE_NUM_WAYS = 2;
 ///////////////////////////////////////////////////////////////////////////////
 localparam int BUS_REQ_QUEUE_DEPTH = 8;
 localparam int READY_INSTR_QUEUE_DEPTH = 8;
+localparam int MAX_NUM_ACTIVE_REQS = 8;
 localparam int MAX_NUM_PENDING_INSTRUCTIONS = 8;
 localparam int PREFETCH_EPOCH_MAX = 7;
 localparam int PREFETCH_EPOCH_BITS = $clog2(PREFETCH_EPOCH_MAX);
@@ -311,7 +313,7 @@ end
 ///////////////////////////////////////////////////////////////////////////////
 logic cache_available, queue_available;
 
-assign cache_available = is_cacheable_reg && cache_hit_reg;
+assign cache_available = is_cacheable_reg && cache_hit_reg && !cpu_fetch_redirect;
 assign queue_available = !is_cacheable_reg && queue_read_valid_reg && !new_redirect;
 
 assign cpu_fetch_valid = cache_available || queue_available;
@@ -373,8 +375,8 @@ logic fetch_available, prefetch_available;
 logic cache_fill_start, redirect_start, prefetch_continue, cache_fill_continue;
 
 always_comb begin
-    fetch_available    = (num_reqs_active_reg  + instruction_queue_num_items) < fill_counter_t'(MAX_NUM_PENDING_INSTRUCTIONS);
-    prefetch_available = fetch_available && instruction_queue_in_ready;
+    fetch_available    = num_reqs_active_reg < fill_counter_t'(MAX_NUM_ACTIVE_REQS);
+    prefetch_available = (num_reqs_active_reg  + instruction_queue_num_items) < fill_counter_t'(MAX_NUM_PENDING_INSTRUCTIONS);
 
     cache_fill_start    = fetch_available && (fetch_state_reg == FETCH_STATE_NORMAL) && cache_miss_reg;
     redirect_start      = prefetch_available && (fetch_state_reg == FETCH_STATE_NORMAL)
@@ -426,6 +428,7 @@ always_ff @(posedge clk) begin
         num_reqs_active_reg <= '0;
         invalidate_request_reg <= '0;
         invalidate_set_idx_reg <= '0;
+        invalidate_done <= '0;
 
     end else begin
         bus_data_valid_reg <= ext_fetch_valid;
@@ -435,6 +438,7 @@ always_ff @(posedge clk) begin
 
         invalidate_request_reg <= invalidate_request;
         cpu_fetch_addr_reg <= cpu_fetch_addr;
+        invalidate_done <= '0;
 
         if (address_queue_enqueue != address_queue_dequeue) begin
             num_reqs_active_reg <= num_reqs_active_reg + 
@@ -494,24 +498,18 @@ always_ff @(posedge clk) begin
                 fetch_state_reg <= FETCH_STATE_NORMAL;
             end
             FETCH_STATE_INVALIDATE_0: begin
-                cache_addr = cache_address_t'(to_full_address(cpu_fetch_addr_reg));
-                set_index <= cache_addr.set_index;
-
-                cache_tags[set_index][way_idx_t'(0)] <= '{addr_tag: '0, valid: '0};
+                cache_tags[invalidate_set_idx_reg][way_idx_t'(0)] <= '{addr_tag: '0, valid: '0};
                 fetch_state_reg <= FETCH_STATE_INVALIDATE_1;
             end
             FETCH_STATE_INVALIDATE_1: begin
-                cache_addr = cache_address_t'(to_full_address(cpu_fetch_addr_reg));
-                set_index <= cache_addr.set_index;
-
-                cache_tags[set_index][way_idx_t'(1)] <= '{addr_tag: '0, valid: '0};
+                cache_tags[invalidate_set_idx_reg][way_idx_t'(1)] <= '{addr_tag: '0, valid: '0};
                 fetch_state_reg <= FETCH_STATE_INVALIDATE_0;
 
-                next_fill_addr_reg     <= increment(next_fill_addr_reg);
                 invalidate_set_idx_reg <= invalidate_set_idx_reg + set_index_t'(1);
 
                 if (invalidate_set_idx_reg == set_index_t'('1)) begin
                     fetch_state_reg <= FETCH_STATE_NORMAL;
+                    invalidate_done <= 1'b1;
                 end
             end
             FETCH_STATE_RSVD6, FETCH_STATE_RSVD7: begin

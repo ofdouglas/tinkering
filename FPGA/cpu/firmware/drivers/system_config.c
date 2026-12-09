@@ -1,7 +1,11 @@
 #include "drivers/system_config.h"
 
 void system_config_icache_enable(bool enabled) {
-    *ICACHE_CFG_REG |= enabled ? ICACHE_CFG_CACHE_ENABLE : 0U;
+    if (enabled) {
+        *ICACHE_CFG_REG |= ICACHE_CFG_CACHE_ENABLE;
+    } else {
+        *ICACHE_CFG_REG &= ~ICACHE_CFG_CACHE_ENABLE;
+    }
 }
 
 void system_config_icache_invalidate() {
@@ -9,7 +13,7 @@ void system_config_icache_invalidate() {
 
     *ICACHE_CFG_REG |= ICACHE_CFG_CACHE_INVALIDATE_REQ;
 
-    while ((*ICACHE_CFG_REG & ICACHE_CFG_CACHE_INVALIDATE_REQ) == 0U) {
+    while ((*ICACHE_CFG_REG & ICACHE_CFG_CACHE_INVALIDATE_DONE) == 0U) {
         ;  // wait for invalidation to finish
     }
 }

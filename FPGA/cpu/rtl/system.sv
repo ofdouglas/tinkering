@@ -32,11 +32,6 @@ logic debug_reset_request; // from debug UART
 logic reset_request; // combined reset request
 assign reset_request = watchdog_reset_request || debug_reset_request;
 
-// TODO: proper implementation
-logic cache_invalidate_request;
-assign cache_invalidate_request = 1'b0;
-
-
 // TODO: get rid of debug LEDs once we have better signaling for HW faults
 logic [7:0] gpio_led_enables;
 logic [3:0] debug_leds;
@@ -400,7 +395,8 @@ rv32cpu #(
 instruction_cache i_cache (
     .clk(clk),
     .rst_n(system_rst_n),
-    .invalidate_request(cache_invalidate_request),
+    .invalidate_request(i_cache_invalidate_req),
+    .invalidate_done(i_cache_invalidate_done),
     .cache_enable(i_cache_enable),
     .cpu_fetch_addr(cpu_fetch_addr),
     .cpu_fetch_redirect(cpu_fetch_redirect),
