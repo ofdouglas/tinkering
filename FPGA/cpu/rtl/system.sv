@@ -22,6 +22,8 @@ module system #(
     output logic spi_cs_n
 );
 
+timeunit 1ps / 1ps;
+
 logic rst_n;
 logic clk;
 logic clk_locked;
@@ -51,11 +53,13 @@ reset_control reset_controller(
 );
 
 `ifdef VERILATOR
-logic verilator_clk_div = 1'b0;
-always_ff @(posedge clk_in) begin
-    verilator_clk_div <= ~verilator_clk_div;
+// Model the clock wizard's 140 MHz output once the board clock starts.
+localparam realtime CLK_HALF_PERIOD = 0.5s / 140_000_000;
+initial begin
+    clk = 1'b0;
+    @(posedge clk_in);
+    forever #(CLK_HALF_PERIOD) clk = ~clk;
 end
-assign clk = verilator_clk_div;
 assign clk_locked = 1'b1;
 `else
 clk_wiz_0 clk_wiz(

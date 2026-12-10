@@ -136,7 +136,7 @@ endfunction
 
 function automatic cpu_address_t increment_modulo_line_size(cpu_address_t addr);
     cpu_address_t lower_bits, upper_bits, mask_bits;
-    mask_bits  = {'0, CACHE_LINE_SIZE_WORDS'('1)};
+    mask_bits  = {'0, 3'b111};
     lower_bits = addr & mask_bits;
     upper_bits = addr & ~mask_bits;
     lower_bits = (lower_bits + cpu_address_t'(1)) & mask_bits;

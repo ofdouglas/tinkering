@@ -97,7 +97,7 @@ logic [31:0]    main_pc_next, branch_miss_pc, fetch_addr_full;
 fetch_source_e  fetch_source_next;
 
 logic fetch_redirect_next, fetch_redirect_next_reg;
-assign fetch_redirect = fetch_redirect_next_reg && !cpu_stall;
+assign fetch_redirect = fetch_redirect_next_reg;
 
 logic [4:0] predecode_rs1_reg_select, predecode_rs2_reg_select;
 opcode_e    predecode_opcode;

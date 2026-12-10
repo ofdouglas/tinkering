@@ -360,6 +360,7 @@ int main(void) {
                 break;
 
             case STATE_BOOT_APP:
+                system_config_icache_enable(false);
                 system_config_icache_invalidate();
                 system_config_icache_enable(true);
                 boot_app();

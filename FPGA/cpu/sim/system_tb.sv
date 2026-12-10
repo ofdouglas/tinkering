@@ -1,12 +1,16 @@
-`timescale 1ns / 1ps
+`timescale 1ps / 1ps
 import cpu_config_pkg::*;
 import test_data_pkg::*;
 
 module system_tb;
 
-    localparam time CLK_PERIOD = 10ns;  // 100 MHz, matches Nexys Video sysclk
-    localparam time UART_BIT_PERIOD = (CLK_PERIOD * 2) * 27 * 16; // x2 for 100->50 MHz conversion
-    localparam time TEST_TIMEOUT = 50ms;
+    localparam int CLOCK_FREQUENCY_HZ = 100_000_000;
+    localparam int UART_BAUD_RATE_HZ = 115200;
+
+    localparam realtime CLK_PERIOD = 1s / CLOCK_FREQUENCY_HZ;
+    localparam realtime UART_BIT_PERIOD = 1s / UART_BAUD_RATE_HZ;
+    localparam realtime TEST_TIMEOUT = 50ms;
+
     localparam int SYSTEM_SRAM_WORDS = 2 ** (TCM_SRAM_ADDR_MSB - 1);
     localparam int SRAM_TEXT_WORD_INDEX = (32'h0000_8000) / 4;
     localparam int MAX_APP_BYTES = 32 * 1024;

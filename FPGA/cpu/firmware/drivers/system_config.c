@@ -6,6 +6,7 @@ void system_config_icache_enable(bool enabled) {
     } else {
         *ICACHE_CFG_REG &= ~ICACHE_CFG_CACHE_ENABLE;
     }
+    (void)*ICACHE_CFG_REG;  // Read to ensure the write is complete
 }
 
 void system_config_icache_invalidate() {
