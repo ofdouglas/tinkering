@@ -1,0 +1,2 @@
+# Fuse images are board configuration, not firmware artifacts.
+!fuses/*.hex
