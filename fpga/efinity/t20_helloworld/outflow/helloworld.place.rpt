@@ -1,0 +1,42 @@
+
+Efinix FPGA Placement and Routing.
+Version: 2026.2.305 
+Date: Fri Dec 11 10:53:34 2026
+
+Copyright (C) 2013 - 2026 Efinix, Inc. All rights reserved.
+ 
+Family: Trion 
+Device: T20F256
+Top-level Entity Name: helloworld
+
+Seed: 1
+Optimization Level: Default
+Placer Effort Level: 2
+
+Elapsed time for packing: 0 hours 0 minutes 0 seconds
+
+
+---------- Resource Summary (begin) ----------
+Inputs: 3 / 438 (0.68%)
+Outputs: 6 / 1001 (0.60%)
+Clocks: 1 / 16 (6.25%)
+Logic Elements: 117 / 19728 (0.59%)
+	LE: LUTs/Adders: 116 / 19728 (0.59%)
+	LE: Registers: 29 / 13920 (0.21%)
+Memory Blocks: 1 / 204 (0.49%)
+Multipliers: 0 / 36 (0.00%)
+---------- Resource Summary (end) ----------
+
+
+---------- Memory Block Information (begin) ----------
+
++------+------+------------+-------------+--------------+------------+
+| NAME | MODE | READ_WIDTH | WRITE_WIDTH |  WRITE_MODE  | OUTPUT_REG |
++------+------+------------+-------------+--------------+------------+
+| mem  | SDP  |     8      |      8      | READ_UNKNOWN |   false    |
++------+------+------------+-------------+--------------+------------+
+
+----------- Memory Block Information (end) ----------
+
+Elapsed time for placement: 0 hours 0 minutes 0 seconds
+

@@ -1,0 +1,11 @@
+# compile verilog/system verilog design source files
+sv xil_defaultlib  --include "../../../../../../../../../../opt/amd-fpga/2026.1/data/rsb/busdef" --include "../../../../../cpu/test-fw/src/common" --include "../../../../../cpu/firmware/util" --include "../../../../../cpu/firmware/build/system_tb" --include "../../../../../cpu/test-fw/build/sim" --include "../../../../../cpu/firmware/drivers" --include "../../../../../cpu/build/watchdog_tb" --include "../../../../../cpu/firmware/linker" --include "../../../../../cpu/firmware/system" --include "../../../../../cpu/firmware/bootloader/host" --include "../../../../../cpu/firmware/benchmarks/coremark" --include "../../../../../cpu/firmware/tests/support" --include "../../../../experimental.ip_user_files/ipstatic" \
+"../../../../../cpu/rtl/instruction_cache.sv" \
+"../../../../../rtl/queue.sv" \
+"../../../../../cpu/sim/test_instruction_cache.sv" \
+
+# compile glbl module
+verilog xil_defaultlib "glbl.v"
+
+# Do not sort compile order
+nosort

@@ -1,0 +1,18 @@
+
+# Efinity Interface Configuration
+# Version: 2026.2.305
+# Date: 2026-12-11 10:53
+
+# Copyright (C) 2013 - 2026 Efinix Inc. All rights reserved.
+
+# [required | optional] (input|output|clkout), x, y, z, __bypass__|[~|!]<clock>, [[~|!]<pin_name>] | __vcc__ | __gnd__
+input, 160, 118, 1, __bypass__, clk
+output, 160, 184, 2, __bypass__, led[0]
+output, 160, 182, 0, __bypass__, led[1]
+output, 160, 142, 0, __bypass__, led[2]
+output, 160, 139, 2, __bypass__, led[3]
+output, 160, 19, 2, __bypass__, led[4]
+output, 160, 17, 0, __bypass__, led[5]
+optional input, 160, 9, 3, __bypass__, pll_refclk
+input, 0, 22, 1, __bypass__, reverse
+input, 0, 24, 3, __bypass__, rstn

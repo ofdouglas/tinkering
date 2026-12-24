@@ -1,0 +1,22 @@
+vlib modelsim_lib/work
+vlib modelsim_lib/msim
+
+vlib modelsim_lib/msim/xpm
+vlib modelsim_lib/msim/xil_defaultlib
+
+vmap xpm modelsim_lib/msim/xpm
+vmap xil_defaultlib modelsim_lib/msim/xil_defaultlib
+
+vlog -work xpm -64 -incr -mfcu  -sv "+incdir+../../../ipstatic" "+incdir+../../../../../../../../../../opt/amd-fpga/2026.1/data/rsb/busdef" \
+"/opt/amd-fpga/2026.1/data/ip/xpm/xpm_cdc/hdl/xpm_cdc.sv" \
+
+vcom -work xpm -64 -93  \
+"/opt/amd-fpga/2026.1/data/ip/xpm/xpm_VCOMP.vhd" \
+
+vlog -work xil_defaultlib -64 -incr -mfcu  "+incdir+../../../ipstatic" "+incdir+../../../../../../../../../../opt/amd-fpga/2026.1/data/rsb/busdef" \
+"../../../../experimental.gen/sources_1/ip/clk_wiz_1/clk_wiz_1_clk_wiz.v" \
+"../../../../experimental.gen/sources_1/ip/clk_wiz_1/clk_wiz_1.v" \
+
+vlog -work xil_defaultlib \
+"glbl.v"
+

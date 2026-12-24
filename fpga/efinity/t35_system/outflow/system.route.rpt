@@ -1,0 +1,19 @@
+
+Efinix FPGA Placement and Routing.
+Version: 2026.2.305 
+Date: Fri Dec 11 14:14:20 2026
+
+Copyright (C) 2013 - 2026 Efinix, Inc. All rights reserved.
+ 
+Family: Trion 
+Device: T35F256
+Top-level Entity Name: system
+
+Seed: 1
+Optimization Level: Default
+Placer Effort Level: 2
+
+Elapsed time for routing: 0 hours 0 minutes 14 seconds
+
+Elapsed time for Latest PnR Run: 0 hours 0 minutes 28 seconds
+

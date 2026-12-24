@@ -1,0 +1,12 @@
+
+{ 
+    crc :  13571634166416226700  , 
+    ccp_crc :  0  , 
+    cmdline : " --incr --debug typical --relax --mt 8 -L xil_defaultlib -L uvm -L unisims_ver -L unimacro_ver -L secureip -L xpm --snapshot cpu_tb_behav xil_defaultlib.cpu_tb xil_defaultlib.glbl" , 
+    buildDate : "Jun 16 2026" , 
+    buildTime : "11:12:08" , 
+    linkCmd : "/opt/amd-fpga/2026.1/Vivado/lib/lnx64.o/../../tps/lnx64/gcc-9.3.0/bin/g++ -Wa,-W  -O -fPIC  -m64  -Wl,--no-as-needed  -Wl,--unresolved-symbols=ignore-all  -o \"xsim.dir/cpu_tb_behav/xsimk\"   \"xsim.dir/cpu_tb_behav/obj/xsim_0.lnx64.o\" \"xsim.dir/cpu_tb_behav/obj/xsim_1.lnx64.o\" -L\"/opt/amd-fpga/2026.1/Vivado/lib/lnx64.o\" -lxv_simulator_kernel  -Wl,--enable-new-dtags -Wl,-rpath=\"/opt/amd-fpga/2026.1/Vivado/lib/lnx64.o\"   -L/opt/amd-fpga/2026.1/Vivado/lib/lnx64.o/../../tps/lnx64/gcc-9.3.0/bin/../lib64 -Wl,--disable-new-dtags -Wl,-rpath=/opt/amd-fpga/2026.1/Vivado/lib/lnx64.o/../../tps/lnx64/gcc-9.3.0/bin/../lib64 -lxv_simbridge_kernel" , 
+    aggregate_nets : 
+    [ 
+    ] 
+} 

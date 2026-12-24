@@ -1,0 +1,180 @@
+module helloworld (
+	output [5:0] led,
+	input clk,
+	input reverse,
+	input rstn
+);
+wire n11;
+wire n13;
+wire n15;
+wire n17;
+wire n19;
+wire n5;
+wire n7;
+wire n9;
+
+
+
+
+\helloworld~core  \helloworld~core~inst (
+	.clk ( clk ),
+	.led ( {n19,n17,n15,n13,n11,n9} ),
+	.reverse ( n7 ),
+	.rstn ( n5 )
+);
+
+
+EFX_GPIO_V2 #(
+.MODE ("OUTPUT"),
+.IO_STANDARD ("3.3_V_LVTTL_LVCMOS"),
+.IN_REG ("BYPASS"),
+.PULL_OPTION ("NONE"),
+.IS_INCLK_INVERTED (0),
+.CONNECTION_TYPE ("NORMAL"),
+.SCHMITT_TRIGGER (0),
+.OUT_REG ("BYPASS"),
+.OE_REG ("BYPASS"),
+.IS_OUTCLK_INVERTED (0),
+.DRIVE_STRENGTH (1),
+.SLEW_RATE (0)
+) \led[0]~EFX_GPIO_V2 (
+	.IO ( led[0] ),
+	.O ( {Open_0,n9} )
+);
+
+
+EFX_GPIO_V2 #(
+.MODE ("OUTPUT"),
+.IO_STANDARD ("3.3_V_LVTTL_LVCMOS"),
+.IN_REG ("BYPASS"),
+.PULL_OPTION ("NONE"),
+.IS_INCLK_INVERTED (0),
+.CONNECTION_TYPE ("NORMAL"),
+.SCHMITT_TRIGGER (0),
+.OUT_REG ("BYPASS"),
+.OE_REG ("BYPASS"),
+.IS_OUTCLK_INVERTED (0),
+.DRIVE_STRENGTH (1),
+.SLEW_RATE (0)
+) \led[1]~EFX_GPIO_V2 (
+	.IO ( led[1] ),
+	.O ( {Open_1,n11} )
+);
+
+
+EFX_GPIO_V2 #(
+.MODE ("OUTPUT"),
+.IO_STANDARD ("3.3_V_LVTTL_LVCMOS"),
+.IN_REG ("BYPASS"),
+.PULL_OPTION ("NONE"),
+.IS_INCLK_INVERTED (0),
+.CONNECTION_TYPE ("NORMAL"),
+.SCHMITT_TRIGGER (0),
+.OUT_REG ("BYPASS"),
+.OE_REG ("BYPASS"),
+.IS_OUTCLK_INVERTED (0),
+.DRIVE_STRENGTH (1),
+.SLEW_RATE (0)
+) \led[2]~EFX_GPIO_V2 (
+	.IO ( led[2] ),
+	.O ( {Open_2,n13} )
+);
+
+
+EFX_GPIO_V2 #(
+.MODE ("OUTPUT"),
+.IO_STANDARD ("3.3_V_LVTTL_LVCMOS"),
+.IN_REG ("BYPASS"),
+.PULL_OPTION ("NONE"),
+.IS_INCLK_INVERTED (0),
+.CONNECTION_TYPE ("NORMAL"),
+.SCHMITT_TRIGGER (0),
+.OUT_REG ("BYPASS"),
+.OE_REG ("BYPASS"),
+.IS_OUTCLK_INVERTED (0),
+.DRIVE_STRENGTH (1),
+.SLEW_RATE (0)
+) \led[3]~EFX_GPIO_V2 (
+	.IO ( led[3] ),
+	.O ( {Open_3,n15} )
+);
+
+
+EFX_GPIO_V2 #(
+.MODE ("OUTPUT"),
+.IO_STANDARD ("3.3_V_LVTTL_LVCMOS"),
+.IN_REG ("BYPASS"),
+.PULL_OPTION ("NONE"),
+.IS_INCLK_INVERTED (0),
+.CONNECTION_TYPE ("NORMAL"),
+.SCHMITT_TRIGGER (0),
+.OUT_REG ("BYPASS"),
+.OE_REG ("BYPASS"),
+.IS_OUTCLK_INVERTED (0),
+.DRIVE_STRENGTH (1),
+.SLEW_RATE (0)
+) \led[4]~EFX_GPIO_V2 (
+	.IO ( led[4] ),
+	.O ( {Open_4,n17} )
+);
+
+
+EFX_GPIO_V2 #(
+.MODE ("OUTPUT"),
+.IO_STANDARD ("3.3_V_LVTTL_LVCMOS"),
+.IN_REG ("BYPASS"),
+.PULL_OPTION ("NONE"),
+.IS_INCLK_INVERTED (0),
+.CONNECTION_TYPE ("NORMAL"),
+.SCHMITT_TRIGGER (0),
+.OUT_REG ("BYPASS"),
+.OE_REG ("BYPASS"),
+.IS_OUTCLK_INVERTED (0),
+.DRIVE_STRENGTH (1),
+.SLEW_RATE (0)
+) \led[5]~EFX_GPIO_V2 (
+	.IO ( led[5] ),
+	.O ( {Open_5,n19} )
+);
+
+
+EFX_GPIO_V2 #(
+.MODE ("INPUT"),
+.IO_STANDARD ("3.3_V_LVTTL_LVCMOS"),
+.IN_REG ("BYPASS"),
+.PULL_OPTION ("WEAK_PULLUP"),
+.IS_INCLK_INVERTED (0),
+.CONNECTION_TYPE ("NORMAL"),
+.SCHMITT_TRIGGER (0),
+.OUT_REG ("BYPASS"),
+.OE_REG ("BYPASS"),
+.IS_OUTCLK_INVERTED (0),
+.DRIVE_STRENGTH (1),
+.SLEW_RATE (0)
+) \reverse~EFX_GPIO_V2 (
+	.I ( {Open_6,n7} ),
+	.IO ( reverse )
+);
+
+
+EFX_GPIO_V2 #(
+.MODE ("INPUT"),
+.IO_STANDARD ("3.3_V_LVTTL_LVCMOS"),
+.IN_REG ("BYPASS"),
+.PULL_OPTION ("WEAK_PULLUP"),
+.IS_INCLK_INVERTED (0),
+.CONNECTION_TYPE ("NORMAL"),
+.SCHMITT_TRIGGER (0),
+.OUT_REG ("BYPASS"),
+.OE_REG ("BYPASS"),
+.IS_OUTCLK_INVERTED (0),
+.DRIVE_STRENGTH (1),
+.SLEW_RATE (0)
+) \rstn~EFX_GPIO_V2 (
+	.I ( {Open_7,n5} ),
+	.IO ( rstn )
+);
+
+
+
+endmodule

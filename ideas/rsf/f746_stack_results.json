@@ -1,0 +1,465 @@
+{
+  "compiler": "arm-none-eabi-g++ (15:13.2.rel1-2) 13.2.1 20231009",
+  "unicorn": "2.1.4",
+  "firmware_main_sha256": "4e43dba4f8b3977ea02db91287f367353ece383d03dd91e9f74d7720050bbc12",
+  "ram_dtcm_image_sha256": [
+    "5d0ce1804ae32647bb4f5bed3d369bcb86fa5e2b684d0dd172afc09ba601d6d9",
+    "27fc5911aaaf45fbc00187a02acb1966db16e6f3c3921899a429ff5932c88838"
+  ],
+  "ram_dtcm_stack_top": [
+    "0x20050000",
+    "0x20010000"
+  ],
+  "modeled_clock": "SysTick supplied by harness; no asynchronous SysTick or LPTIM interrupt. EarlyClock timer held at zero.",
+  "ram_dtcm_save_and_restore_counts_match": true,
+  "hardware_cycles_measured": false,
+  "scope": "The two-second window starts after link-up, software handles each completion immediately, and startup and hardware exception stacking are excluded.",
+  "dtcm_instruction_counts": {
+    "idle": 76,
+    "link_ready": 165,
+    "link_busy_8_reads": 301,
+    "tx_led_link": 618,
+    "tx_completion_software": 74,
+    "uptime_log": 3974,
+    "uart_completion_software": 44
+  },
+  "identical_instruction_paths": {
+    "idle": true,
+    "link_ready": true,
+    "link_busy_8_reads": true,
+    "tx_led_link": true,
+    "tx_completion_software": true,
+    "uptime_log": false,
+    "uart_completion_software": true
+  },
+  "automatic_return_address_stacking": {
+    "idle": {
+      "stacked_return_pairs_in_link_register_abi": 0,
+      "stacked_return_pairs_if_all_calls_stack": 5,
+      "extra_32bit_transfers": 10
+    },
+    "link_ready": {
+      "stacked_return_pairs_in_link_register_abi": 3,
+      "stacked_return_pairs_if_all_calls_stack": 10,
+      "extra_32bit_transfers": 14
+    },
+    "link_busy_8_reads": {
+      "stacked_return_pairs_in_link_register_abi": 3,
+      "stacked_return_pairs_if_all_calls_stack": 18,
+      "extra_32bit_transfers": 30
+    }
+  },
+  "two_second_epoch": {
+    "frequency": {
+      "idle": 1960,
+      "link": 36,
+      "tx_led_link": 3,
+      "eth_completion_software": 4,
+      "uptime_tx_led_link": 1,
+      "uart_completion_software": 1
+    },
+    "save_group_size_histogram": {
+      "1": 1,
+      "2": 7,
+      "3": 6,
+      "4": 2,
+      "5": 84,
+      "6": 40,
+      "8": 27,
+      "9": 10
+    },
+    "total": {
+      "instructions": 161607,
+      "calls_bl_blx": 10302,
+      "save_words": 1007,
+      "restore_words": 1007,
+      "save_instructions": 177,
+      "restore_instructions": 177,
+      "saved_lr_words": 175,
+      "all_stack_bytes_written": 77783,
+      "all_stack_bytes_read": 70941
+    },
+    "by_event": {
+      "idle": {
+        "instructions": 148960,
+        "calls_bl_blx": 9800,
+        "save_words": 0,
+        "restore_words": 0,
+        "save_instructions": 0,
+        "restore_instructions": 0,
+        "saved_lr_words": 0,
+        "all_stack_bytes_written": 70560,
+        "all_stack_bytes_read": 62720
+      },
+      "link": {
+        "instructions": 5940,
+        "calls_bl_blx": 360,
+        "save_words": 576,
+        "restore_words": 576,
+        "save_instructions": 108,
+        "restore_instructions": 108,
+        "saved_lr_words": 108,
+        "all_stack_bytes_written": 4176,
+        "all_stack_bytes_read": 4032
+      },
+      "tx_led_link": {
+        "instructions": 1854,
+        "calls_bl_blx": 42,
+        "save_words": 78,
+        "restore_words": 78,
+        "save_instructions": 18,
+        "restore_instructions": 18,
+        "saved_lr_words": 18,
+        "all_stack_bytes_written": 504,
+        "all_stack_bytes_read": 1260
+      },
+      "eth_completion_software": {
+        "instructions": 296,
+        "calls_bl_blx": 0,
+        "save_words": 32,
+        "restore_words": 32,
+        "save_instructions": 4,
+        "restore_instructions": 4,
+        "saved_lr_words": 4,
+        "all_stack_bytes_written": 128,
+        "all_stack_bytes_read": 128
+      },
+      "uptime_tx_led_link": {
+        "instructions": 4513,
+        "calls_bl_blx": 100,
+        "save_words": 320,
+        "restore_words": 320,
+        "save_instructions": 46,
+        "restore_instructions": 46,
+        "saved_lr_words": 45,
+        "all_stack_bytes_written": 2411,
+        "all_stack_bytes_read": 2797
+      },
+      "uart_completion_software": {
+        "instructions": 44,
+        "calls_bl_blx": 0,
+        "save_words": 1,
+        "restore_words": 1,
+        "save_instructions": 1,
+        "restore_instructions": 1,
+        "saved_lr_words": 0,
+        "all_stack_bytes_written": 4,
+        "all_stack_bytes_read": 4
+      }
+    },
+    "saved_words_by_function": {
+      "Ethernet::runLinkManagement()": 240,
+      "bool hal::pollOrLogError<hal::SchedulerClock, Ethernet::phyTransaction(unsigned char, unsigned char, unsigned short, bool)::{lambda()#1}>(char const*, hal::SchedulerClock::Duration, Ethernet::phyTransaction(unsigned char, unsigned char, unsigned short, bool)::{lambda()#1}) [clone .constprop.0]": 200,
+      "bool hal::pollOrLogError<hal::SchedulerClock, Ethernet::phyTransaction(unsigned char, unsigned char, unsigned short, bool)::{lambda()#2}>(char const*, hal::SchedulerClock::Duration, Ethernet::phyTransaction(unsigned char, unsigned char, unsigned short, bool)::{lambda()#2}) [clone .constprop.0]": 200,
+      "Ethernet::allocatePacketBuffer()": 8,
+      "Ethernet::allocateTxDescriptor()": 12,
+      "Ethernet::send(std::unique_ptr<data_structures::StaticBuffer<1518u>, data_structures::ObjectPool<data_structures::StaticBuffer<1518u>, 8u, 32u>::Deleter>&&)": 20,
+      "Ethernet::handleInterruptInstance()": 32,
+      "Uart::write(util::Span<unsigned char const>)": 9,
+      "__ssputs_r": 128,
+      "__udivmoddi4": 8,
+      "_printf_common": 54,
+      "_printf_i": 48,
+      "_svfiprintf_r": 27,
+      "hal::EarlyClock::now()": 4,
+      "logging::writeMessage(char const*, unsigned long, logging::Level, util::StaticString<100u>)": 3,
+      "memchr": 4,
+      "memset": 3,
+      "sniprintf": 6,
+      "DMA2_Stream7_IRQHandler": 1
+    },
+    "peak_live_saved_words_above_loop_entry": 39,
+    "stack_bytes_from_top_at_loop_entry": 320,
+    "deepest_sp_bytes_below_loop_entry": 576
+  },
+  "dtcm_epoch_instructions": 161610,
+  "epoch_model_by_assumed_poll_passes": {
+    "2000": {
+      "other_instruction_slots": 161253,
+      "scalar_stack_issue_slots": 2014,
+      "register_list_issue_slots": 354,
+      "one_cycle_per_word_zero_setup": 163267,
+      "two_cycles_per_word_zero_setup": 165281,
+      "one_cycle_per_word_one_setup_per_list": 163621,
+      "scalar_rs_with_one_rsp_bubble_between_words_of_each_list": 164927
+    },
+    "20000": {
+      "other_instruction_slots": 1529253,
+      "scalar_stack_issue_slots": 2014,
+      "register_list_issue_slots": 354,
+      "one_cycle_per_word_zero_setup": 1531267,
+      "two_cycles_per_word_zero_setup": 1533281,
+      "one_cycle_per_word_one_setup_per_list": 1531621,
+      "scalar_rs_with_one_rsp_bubble_between_words_of_each_list": 1532927
+    }
+  },
+  "two_second_epoch_active_event_model": {
+    "other_instruction_slots": 12293,
+    "scalar_stack_issue_slots": 2014,
+    "register_list_issue_slots": 354,
+    "one_cycle_per_word_zero_setup": 14307,
+    "two_cycles_per_word_zero_setup": 16321,
+    "one_cycle_per_word_one_setup_per_list": 14661,
+    "scalar_rs_with_one_rsp_bubble_between_words_of_each_list": 15967
+  },
+  "model_assumptions": [
+    "One ideal cycle for every executed instruction outside register-save/restore groups, including calls and returns.",
+    "Groups transfer 32-bit words serially. Vary word cost (1 or 2 cycles) and per-list setup (0 or 1).",
+    "Ordinary frame memory, fetch stalls, return redirection, preemption, and Fmax changes receive no differential speedup.",
+    "Scalar issue counts assume one instruction per preserved word; a register-list encoding issues one instruction per group.",
+    "The RSP sensitivity adds one cycle between consecutive scalar pushes or pops from the same original list; scheduling across lists is unchanged.",
+    "Two-second timestamps and immediately serviced DMA completions are supplied inputs. 20000-pass case extrapolates 18000 additional identical idle passes."
+  ],
+  "events": {
+    "idle": {
+      "instructions": 76,
+      "instruction_path_sha256": "5ed1dad489f42c5a4c78288297dbcf974afd5bbe81e575836221bcadd48bdb53",
+      "calls_bl_blx": 5,
+      "save_words": 0,
+      "restore_words": 0,
+      "saved_lr_words": 0,
+      "save_instructions": 0,
+      "restore_instructions": 0,
+      "peak_live_saved_words_above_entry": 0,
+      "deepest_sp_bytes_below_entry": 0,
+      "all_stack_bytes_written": 36,
+      "all_stack_bytes_read": 32,
+      "other_stack_bytes_written": 36,
+      "other_stack_bytes_read": 32,
+      "saved_words_by_function": {},
+      "save_group_size_histogram": {},
+      "mii_register_reads": 0
+    },
+    "link_ready": {
+      "instructions": 165,
+      "instruction_path_sha256": "27b1c65a00a4f7b67a99a2b7ff10788e2c73d7e35063e0d7a6be90ffb3d1f2ed",
+      "calls_bl_blx": 10,
+      "save_words": 16,
+      "restore_words": 16,
+      "saved_lr_words": 3,
+      "save_instructions": 3,
+      "restore_instructions": 3,
+      "peak_live_saved_words_above_entry": 11,
+      "deepest_sp_bytes_below_entry": 504,
+      "all_stack_bytes_written": 116,
+      "all_stack_bytes_read": 112,
+      "other_stack_bytes_written": 52,
+      "other_stack_bytes_read": 48,
+      "saved_words_by_function": {
+        "Ethernet::runLinkManagement()": 6,
+        "bool hal::pollOrLogError<hal::SchedulerClock, Ethernet::phyTransaction(unsigned char, unsigned char, unsigned short, bool)::{lambda()#1}>(char const*, hal::SchedulerClock::Duration, Ethernet::phyTransaction(unsigned char, unsigned char, unsigned short, bool)::{lambda()#1}) [clone .constprop.0]": 5,
+        "bool hal::pollOrLogError<hal::SchedulerClock, Ethernet::phyTransaction(unsigned char, unsigned char, unsigned short, bool)::{lambda()#2}>(char const*, hal::SchedulerClock::Duration, Ethernet::phyTransaction(unsigned char, unsigned char, unsigned short, bool)::{lambda()#2}) [clone .constprop.0]": 5
+      },
+      "save_group_size_histogram": {
+        "5": 2,
+        "6": 1
+      },
+      "mii_register_reads": 2
+    },
+    "link_busy_8_reads": {
+      "instructions": 301,
+      "instruction_path_sha256": "45c653936f74d4aa054c661f08316f561883667d0f5c5b480e89ef400f6b260c",
+      "calls_bl_blx": 18,
+      "save_words": 16,
+      "restore_words": 16,
+      "saved_lr_words": 3,
+      "save_instructions": 3,
+      "restore_instructions": 3,
+      "peak_live_saved_words_above_entry": 11,
+      "deepest_sp_bytes_below_entry": 504,
+      "all_stack_bytes_written": 180,
+      "all_stack_bytes_read": 176,
+      "other_stack_bytes_written": 116,
+      "other_stack_bytes_read": 112,
+      "saved_words_by_function": {
+        "Ethernet::runLinkManagement()": 6,
+        "bool hal::pollOrLogError<hal::SchedulerClock, Ethernet::phyTransaction(unsigned char, unsigned char, unsigned short, bool)::{lambda()#1}>(char const*, hal::SchedulerClock::Duration, Ethernet::phyTransaction(unsigned char, unsigned char, unsigned short, bool)::{lambda()#1}) [clone .constprop.0]": 5,
+        "bool hal::pollOrLogError<hal::SchedulerClock, Ethernet::phyTransaction(unsigned char, unsigned char, unsigned short, bool)::{lambda()#2}>(char const*, hal::SchedulerClock::Duration, Ethernet::phyTransaction(unsigned char, unsigned char, unsigned short, bool)::{lambda()#2}) [clone .constprop.0]": 5
+      },
+      "save_group_size_histogram": {
+        "5": 2,
+        "6": 1
+      },
+      "mii_register_reads": 10
+    },
+    "tx_led_link": {
+      "instructions": 618,
+      "instruction_path_sha256": "58fec0aef45980d109ee03e44b0fcf32e99121e66a4d5d3dc83e8d6a6cc67ab5",
+      "calls_bl_blx": 14,
+      "save_words": 26,
+      "restore_words": 26,
+      "saved_lr_words": 6,
+      "save_instructions": 6,
+      "restore_instructions": 6,
+      "peak_live_saved_words_above_entry": 11,
+      "deepest_sp_bytes_below_entry": 504,
+      "all_stack_bytes_written": 168,
+      "all_stack_bytes_read": 420,
+      "other_stack_bytes_written": 64,
+      "other_stack_bytes_read": 316,
+      "saved_words_by_function": {
+        "Ethernet::allocatePacketBuffer()": 2,
+        "Ethernet::allocateTxDescriptor()": 3,
+        "Ethernet::runLinkManagement()": 6,
+        "Ethernet::send(std::unique_ptr<data_structures::StaticBuffer<1518u>, data_structures::ObjectPool<data_structures::StaticBuffer<1518u>, 8u, 32u>::Deleter>&&)": 5,
+        "bool hal::pollOrLogError<hal::SchedulerClock, Ethernet::phyTransaction(unsigned char, unsigned char, unsigned short, bool)::{lambda()#1}>(char const*, hal::SchedulerClock::Duration, Ethernet::phyTransaction(unsigned char, unsigned char, unsigned short, bool)::{lambda()#1}) [clone .constprop.0]": 5,
+        "bool hal::pollOrLogError<hal::SchedulerClock, Ethernet::phyTransaction(unsigned char, unsigned char, unsigned short, bool)::{lambda()#2}>(char const*, hal::SchedulerClock::Duration, Ethernet::phyTransaction(unsigned char, unsigned char, unsigned short, bool)::{lambda()#2}) [clone .constprop.0]": 5
+      },
+      "save_group_size_histogram": {
+        "2": 1,
+        "3": 1,
+        "5": 3,
+        "6": 1
+      },
+      "mii_register_reads": 2
+    },
+    "tx_completion_software": {
+      "instructions": 74,
+      "instruction_path_sha256": "03995b85aa6c6d0b1a7c8bbcc16ee25c2ae79d78eb91acb78a551c3ecfa289df",
+      "calls_bl_blx": 0,
+      "save_words": 8,
+      "restore_words": 8,
+      "saved_lr_words": 1,
+      "save_instructions": 1,
+      "restore_instructions": 1,
+      "peak_live_saved_words_above_entry": 8,
+      "deepest_sp_bytes_below_entry": 280,
+      "all_stack_bytes_written": 32,
+      "all_stack_bytes_read": 32,
+      "other_stack_bytes_written": 0,
+      "other_stack_bytes_read": 0,
+      "saved_words_by_function": {
+        "Ethernet::handleInterruptInstance()": 8
+      },
+      "save_group_size_histogram": {
+        "8": 1
+      },
+      "mii_register_reads": 0
+    },
+    "uptime_log": {
+      "instructions": 3971,
+      "instruction_path_sha256": "873ab2b4b6bb5f4d75ee63c12c6002d736bdf9b61e4d6fa6af19d9289732456e",
+      "calls_bl_blx": 91,
+      "save_words": 294,
+      "restore_words": 294,
+      "saved_lr_words": 39,
+      "save_instructions": 40,
+      "restore_instructions": 40,
+      "peak_live_saved_words_above_entry": 39,
+      "deepest_sp_bytes_below_entry": 576,
+      "all_stack_bytes_written": 2279,
+      "all_stack_bytes_read": 2409,
+      "other_stack_bytes_written": 1103,
+      "other_stack_bytes_read": 1233,
+      "saved_words_by_function": {
+        "Uart::write(util::Span<unsigned char const>)": 9,
+        "__ssputs_r": 128,
+        "__udivmoddi4": 8,
+        "_printf_common": 54,
+        "_printf_i": 48,
+        "_svfiprintf_r": 27,
+        "hal::EarlyClock::now()": 4,
+        "logging::writeMessage(char const*, unsigned long, logging::Level, util::StaticString<100u>)": 3,
+        "memchr": 4,
+        "memset": 3,
+        "sniprintf": 6
+      },
+      "save_group_size_histogram": {
+        "2": 3,
+        "3": 2,
+        "4": 2,
+        "8": 23,
+        "9": 10
+      },
+      "mii_register_reads": 0
+    },
+    "uart_completion_software": {
+      "instructions": 44,
+      "instruction_path_sha256": "d13bc7c86217ed84e6e1a1c564c696d5cead15c297e838eeac294ec6dfce2bfd",
+      "calls_bl_blx": 0,
+      "save_words": 1,
+      "restore_words": 1,
+      "saved_lr_words": 0,
+      "save_instructions": 1,
+      "restore_instructions": 1,
+      "peak_live_saved_words_above_entry": 1,
+      "deepest_sp_bytes_below_entry": 4,
+      "all_stack_bytes_written": 4,
+      "all_stack_bytes_read": 4,
+      "other_stack_bytes_written": 0,
+      "other_stack_bytes_read": 0,
+      "saved_words_by_function": {
+        "DMA2_Stream7_IRQHandler": 1
+      },
+      "save_group_size_histogram": {
+        "1": 1
+      },
+      "mii_register_reads": 0
+    }
+  },
+  "idealized_single_issue_model": {
+    "idle": {
+      "other_instruction_slots": 76,
+      "scalar_stack_issue_slots": 0,
+      "register_list_issue_slots": 0,
+      "one_cycle_per_word_zero_setup": 76,
+      "two_cycles_per_word_zero_setup": 76,
+      "one_cycle_per_word_one_setup_per_list": 76,
+      "scalar_rs_with_one_rsp_bubble_between_words_of_each_list": 76
+    },
+    "link_ready": {
+      "other_instruction_slots": 159,
+      "scalar_stack_issue_slots": 32,
+      "register_list_issue_slots": 6,
+      "one_cycle_per_word_zero_setup": 191,
+      "two_cycles_per_word_zero_setup": 223,
+      "one_cycle_per_word_one_setup_per_list": 197,
+      "scalar_rs_with_one_rsp_bubble_between_words_of_each_list": 217
+    },
+    "link_busy_8_reads": {
+      "other_instruction_slots": 295,
+      "scalar_stack_issue_slots": 32,
+      "register_list_issue_slots": 6,
+      "one_cycle_per_word_zero_setup": 327,
+      "two_cycles_per_word_zero_setup": 359,
+      "one_cycle_per_word_one_setup_per_list": 333,
+      "scalar_rs_with_one_rsp_bubble_between_words_of_each_list": 353
+    },
+    "tx_led_link": {
+      "other_instruction_slots": 606,
+      "scalar_stack_issue_slots": 52,
+      "register_list_issue_slots": 12,
+      "one_cycle_per_word_zero_setup": 658,
+      "two_cycles_per_word_zero_setup": 710,
+      "one_cycle_per_word_one_setup_per_list": 670,
+      "scalar_rs_with_one_rsp_bubble_between_words_of_each_list": 698
+    },
+    "tx_completion_software": {
+      "other_instruction_slots": 72,
+      "scalar_stack_issue_slots": 16,
+      "register_list_issue_slots": 2,
+      "one_cycle_per_word_zero_setup": 88,
+      "two_cycles_per_word_zero_setup": 104,
+      "one_cycle_per_word_one_setup_per_list": 90,
+      "scalar_rs_with_one_rsp_bubble_between_words_of_each_list": 102
+    },
+    "uptime_log": {
+      "other_instruction_slots": 3891,
+      "scalar_stack_issue_slots": 588,
+      "register_list_issue_slots": 80,
+      "one_cycle_per_word_zero_setup": 4479,
+      "two_cycles_per_word_zero_setup": 5067,
+      "one_cycle_per_word_one_setup_per_list": 4559,
+      "scalar_rs_with_one_rsp_bubble_between_words_of_each_list": 4987
+    },
+    "uart_completion_software": {
+      "other_instruction_slots": 42,
+      "scalar_stack_issue_slots": 2,
+      "register_list_issue_slots": 2,
+      "one_cycle_per_word_zero_setup": 44,
+      "two_cycles_per_word_zero_setup": 46,
+      "one_cycle_per_word_one_setup_per_list": 46,
+      "scalar_rs_with_one_rsp_bubble_between_words_of_each_list": 44
+    }
+  }
+}

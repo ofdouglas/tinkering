@@ -1,0 +1,355 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wave_config>
+   <wave_state>
+   </wave_state>
+   <db_ref_list>
+      <db_ref path="test_instruction_cache_behav.wdb" id="1">
+         <top_modules>
+            <top_module name="glbl" />
+            <top_module name="test_instruction_cache" />
+         </top_modules>
+      </db_ref>
+   </db_ref_list>
+   <zoom_setting>
+      <ZoomStartTime time="0.000 ns"></ZoomStartTime>
+      <ZoomEndTime time="1,835.000 ns"></ZoomEndTime>
+      <Cursor1Time time="1,835.000 ns"></Cursor1Time>
+   </zoom_setting>
+   <column_width_setting>
+      <NameColumnWidth column_width="210"></NameColumnWidth>
+      <ValueColumnWidth column_width="198"></ValueColumnWidth>
+   </column_width_setting>
+   <WVObjectSize size="82" />
+   <wvobject type="logic" fp_name="/test_instruction_cache/dut/clk">
+      <obj_property name="ElementShortName">clk</obj_property>
+      <obj_property name="ObjectShortName">clk</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/test_instruction_cache/dut/rst_n">
+      <obj_property name="ElementShortName">rst_n</obj_property>
+      <obj_property name="ObjectShortName">rst_n</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/test_instruction_cache/dut/invalidate_request">
+      <obj_property name="ElementShortName">invalidate_request</obj_property>
+      <obj_property name="ObjectShortName">invalidate_request</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/test_instruction_cache/dut/cache_enable">
+      <obj_property name="ElementShortName">cache_enable</obj_property>
+      <obj_property name="ObjectShortName">cache_enable</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/test_instruction_cache/dut/cpu_stall">
+      <obj_property name="ElementShortName">cpu_stall</obj_property>
+      <obj_property name="ObjectShortName">cpu_stall</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/test_instruction_cache/dut/cpu_fetch_error">
+      <obj_property name="ElementShortName">cpu_fetch_error</obj_property>
+      <obj_property name="ObjectShortName">cpu_fetch_error</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/test_instruction_cache/dut/cache_memory">
+      <obj_property name="ElementShortName">cache_memory[0:511][0:1][31:0]</obj_property>
+      <obj_property name="ObjectShortName">cache_memory[0:511][0:1][31:0]</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/test_instruction_cache/dut/cache_tags">
+      <obj_property name="ElementShortName">cache_tags[0:63][0:1]</obj_property>
+      <obj_property name="ObjectShortName">cache_tags[0:63][0:1]</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/test_instruction_cache/dut/cache_lru_info">
+      <obj_property name="ElementShortName">cache_lru_info[0:63][0:0]</obj_property>
+      <obj_property name="ObjectShortName">cache_lru_info[0:63][0:0]</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/test_instruction_cache/dut/cache_enabled_reg">
+      <obj_property name="ElementShortName">cache_enabled_reg</obj_property>
+      <obj_property name="ObjectShortName">cache_enabled_reg</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/test_instruction_cache/dut/cache_read_reg">
+      <obj_property name="ElementShortName">cache_read_reg[31:0]</obj_property>
+      <obj_property name="ObjectShortName">cache_read_reg[31:0]</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/test_instruction_cache/dut/cache_hit_reg">
+      <obj_property name="ElementShortName">cache_hit_reg</obj_property>
+      <obj_property name="ObjectShortName">cache_hit_reg</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/test_instruction_cache/dut/cache_miss_reg">
+      <obj_property name="ElementShortName">cache_miss_reg</obj_property>
+      <obj_property name="ObjectShortName">cache_miss_reg</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/test_instruction_cache/dut/is_cacheable_reg">
+      <obj_property name="ElementShortName">is_cacheable_reg</obj_property>
+      <obj_property name="ObjectShortName">is_cacheable_reg</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/test_instruction_cache/dut/set_index_reg">
+      <obj_property name="ElementShortName">set_index_reg[5:0]</obj_property>
+      <obj_property name="ObjectShortName">set_index_reg[5:0]</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/test_instruction_cache/dut/lru_way_index_reg">
+      <obj_property name="ElementShortName">lru_way_index_reg[0:0]</obj_property>
+      <obj_property name="ObjectShortName">lru_way_index_reg[0:0]</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/test_instruction_cache/dut/new_victim_way_idx_reg">
+      <obj_property name="ElementShortName">new_victim_way_idx_reg[0:0]</obj_property>
+      <obj_property name="ObjectShortName">new_victim_way_idx_reg[0:0]</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/test_instruction_cache/dut/cache_read_addr">
+      <obj_property name="ElementShortName">cache_read_addr</obj_property>
+      <obj_property name="ObjectShortName">cache_read_addr</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/test_instruction_cache/dut/is_cacheable">
+      <obj_property name="ElementShortName">is_cacheable</obj_property>
+      <obj_property name="ObjectShortName">is_cacheable</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/test_instruction_cache/dut/cache_hit">
+      <obj_property name="ElementShortName">cache_hit</obj_property>
+      <obj_property name="ObjectShortName">cache_hit</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/test_instruction_cache/dut/cache_miss">
+      <obj_property name="ElementShortName">cache_miss</obj_property>
+      <obj_property name="ObjectShortName">cache_miss</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/test_instruction_cache/dut/way_hit_idx">
+      <obj_property name="ElementShortName">way_hit_idx[0:0]</obj_property>
+      <obj_property name="ObjectShortName">way_hit_idx[0:0]</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/test_instruction_cache/dut/lru_way_idx">
+      <obj_property name="ElementShortName">lru_way_idx[0:0]</obj_property>
+      <obj_property name="ObjectShortName">lru_way_idx[0:0]</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/test_instruction_cache/dut/victim_way_idx">
+      <obj_property name="ElementShortName">victim_way_idx[0:0]</obj_property>
+      <obj_property name="ObjectShortName">victim_way_idx[0:0]</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/test_instruction_cache/dut/read_epoch_match">
+      <obj_property name="ElementShortName">read_epoch_match</obj_property>
+      <obj_property name="ObjectShortName">read_epoch_match</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/test_instruction_cache/dut/read_addr_match">
+      <obj_property name="ElementShortName">read_addr_match</obj_property>
+      <obj_property name="ObjectShortName">read_addr_match</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/test_instruction_cache/dut/queue_buf_ready">
+      <obj_property name="ElementShortName">queue_buf_ready</obj_property>
+      <obj_property name="ObjectShortName">queue_buf_ready</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/test_instruction_cache/dut/queue_buf_consumed">
+      <obj_property name="ElementShortName">queue_buf_consumed</obj_property>
+      <obj_property name="ObjectShortName">queue_buf_consumed</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/test_instruction_cache/dut/queue_dequeue">
+      <obj_property name="ElementShortName">queue_dequeue</obj_property>
+      <obj_property name="ObjectShortName">queue_dequeue</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/test_instruction_cache/dut/queue_drop">
+      <obj_property name="ElementShortName">queue_drop</obj_property>
+      <obj_property name="ObjectShortName">queue_drop</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/test_instruction_cache/dut/cache_available">
+      <obj_property name="ElementShortName">cache_available</obj_property>
+      <obj_property name="ObjectShortName">cache_available</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/test_instruction_cache/dut/queue_available">
+      <obj_property name="ElementShortName">queue_available</obj_property>
+      <obj_property name="ObjectShortName">queue_available</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/test_instruction_cache/dut/bus_addr_reg">
+      <obj_property name="ElementShortName">bus_addr_reg[31:2]</obj_property>
+      <obj_property name="ObjectShortName">bus_addr_reg[31:2]</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/test_instruction_cache/dut/bus_data_reg">
+      <obj_property name="ElementShortName">bus_data_reg[31:0]</obj_property>
+      <obj_property name="ObjectShortName">bus_data_reg[31:0]</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/test_instruction_cache/dut/bus_req_valid_reg">
+      <obj_property name="ElementShortName">bus_req_valid_reg</obj_property>
+      <obj_property name="ObjectShortName">bus_req_valid_reg</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/test_instruction_cache/dut/bus_data_valid_reg">
+      <obj_property name="ElementShortName">bus_data_valid_reg</obj_property>
+      <obj_property name="ObjectShortName">bus_data_valid_reg</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/test_instruction_cache/dut/address_queue_data_in">
+      <obj_property name="ElementShortName">address_queue_data_in</obj_property>
+      <obj_property name="ObjectShortName">address_queue_data_in</obj_property>
+      <obj_property name="isExpanded"></obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/test_instruction_cache/dut/address_queue_data_out">
+      <obj_property name="ElementShortName">address_queue_data_out</obj_property>
+      <obj_property name="ObjectShortName">address_queue_data_out</obj_property>
+      <obj_property name="isExpanded"></obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/test_instruction_cache/dut/address_queue_enqueue">
+      <obj_property name="ElementShortName">address_queue_enqueue</obj_property>
+      <obj_property name="ObjectShortName">address_queue_enqueue</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/test_instruction_cache/dut/address_queue_dequeue">
+      <obj_property name="ElementShortName">address_queue_dequeue</obj_property>
+      <obj_property name="ObjectShortName">address_queue_dequeue</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/test_instruction_cache/dut/address_queue_in_ready">
+      <obj_property name="ElementShortName">address_queue_in_ready</obj_property>
+      <obj_property name="ObjectShortName">address_queue_in_ready</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/test_instruction_cache/dut/address_queue_out_valid">
+      <obj_property name="ElementShortName">address_queue_out_valid</obj_property>
+      <obj_property name="ObjectShortName">address_queue_out_valid</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/test_instruction_cache/dut/fetch_state_reg">
+      <obj_property name="ElementShortName">fetch_state_reg[2:0]</obj_property>
+      <obj_property name="ObjectShortName">fetch_state_reg[2:0]</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/test_instruction_cache/dut/redirect_state_reg">
+      <obj_property name="ElementShortName">redirect_state_reg[1:0]</obj_property>
+      <obj_property name="ObjectShortName">redirect_state_reg[1:0]</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/test_instruction_cache/dut/fill_addr_tag_reg">
+      <obj_property name="ElementShortName">fill_addr_tag_reg[20:0]</obj_property>
+      <obj_property name="ObjectShortName">fill_addr_tag_reg[20:0]</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/test_instruction_cache/dut/latched_victim_way_idx_reg">
+      <obj_property name="ElementShortName">latched_victim_way_idx_reg[0:0]</obj_property>
+      <obj_property name="ObjectShortName">latched_victim_way_idx_reg[0:0]</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/test_instruction_cache/dut/cpu_fetch_addr_reg">
+      <obj_property name="ElementShortName">cpu_fetch_addr_reg[31:2]</obj_property>
+      <obj_property name="ObjectShortName">cpu_fetch_addr_reg[31:2]</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/test_instruction_cache/dut/next_read_addr_reg">
+      <obj_property name="ElementShortName">next_read_addr_reg[31:2]</obj_property>
+      <obj_property name="ObjectShortName">next_read_addr_reg[31:2]</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/test_instruction_cache/dut/next_fill_addr_reg">
+      <obj_property name="ElementShortName">next_fill_addr_reg[31:2]</obj_property>
+      <obj_property name="ObjectShortName">next_fill_addr_reg[31:2]</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/test_instruction_cache/dut/num_reqs_to_send_reg">
+      <obj_property name="ElementShortName">num_reqs_to_send_reg[3:0]</obj_property>
+      <obj_property name="ObjectShortName">num_reqs_to_send_reg[3:0]</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/test_instruction_cache/dut/num_words_filled_reg">
+      <obj_property name="ElementShortName">num_words_filled_reg[3:0]</obj_property>
+      <obj_property name="ObjectShortName">num_words_filled_reg[3:0]</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/test_instruction_cache/dut/num_reqs_active_reg">
+      <obj_property name="ElementShortName">num_reqs_active_reg[3:0]</obj_property>
+      <obj_property name="ObjectShortName">num_reqs_active_reg[3:0]</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/test_instruction_cache/dut/instruction_queue/out_num_items">
+      <obj_property name="ElementShortName">out_num_items[3:0]</obj_property>
+      <obj_property name="ObjectShortName">out_num_items[3:0]</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/test_instruction_cache/dut/fetch_available">
+      <obj_property name="ElementShortName">fetch_available</obj_property>
+      <obj_property name="ObjectShortName">fetch_available</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/test_instruction_cache/dut/prefetch_available">
+      <obj_property name="ElementShortName">prefetch_available</obj_property>
+      <obj_property name="ObjectShortName">prefetch_available</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/test_instruction_cache/dut/cpu_fetch_redirect">
+      <obj_property name="ElementShortName">cpu_fetch_redirect</obj_property>
+      <obj_property name="ObjectShortName">cpu_fetch_redirect</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/test_instruction_cache/dut/cpu_fetch_addr">
+      <obj_property name="ElementShortName">cpu_fetch_addr[31:2]</obj_property>
+      <obj_property name="ObjectShortName">cpu_fetch_addr[31:2]</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/test_instruction_cache/dut/cpu_instruction">
+      <obj_property name="ElementShortName">cpu_instruction[31:0]</obj_property>
+      <obj_property name="ObjectShortName">cpu_instruction[31:0]</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/test_instruction_cache/dut/cpu_fetch_valid">
+      <obj_property name="ElementShortName">cpu_fetch_valid</obj_property>
+      <obj_property name="ObjectShortName">cpu_fetch_valid</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/test_instruction_cache/dut/ext_fetch_request">
+      <obj_property name="ElementShortName">ext_fetch_request</obj_property>
+      <obj_property name="ObjectShortName">ext_fetch_request</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/test_instruction_cache/dut/ext_fetch_valid">
+      <obj_property name="ElementShortName">ext_fetch_valid</obj_property>
+      <obj_property name="ObjectShortName">ext_fetch_valid</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/test_instruction_cache/dut/ext_fetch_error">
+      <obj_property name="ElementShortName">ext_fetch_error</obj_property>
+      <obj_property name="ObjectShortName">ext_fetch_error</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/test_instruction_cache/dut/queue_read_reg">
+      <obj_property name="ElementShortName">queue_read_reg</obj_property>
+      <obj_property name="ObjectShortName">queue_read_reg</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/test_instruction_cache/dut/queue_read_valid_reg">
+      <obj_property name="ElementShortName">queue_read_valid_reg</obj_property>
+      <obj_property name="ObjectShortName">queue_read_valid_reg</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/test_instruction_cache/dut/instruction_queue_data_in">
+      <obj_property name="ElementShortName">instruction_queue_data_in</obj_property>
+      <obj_property name="ObjectShortName">instruction_queue_data_in</obj_property>
+      <obj_property name="isExpanded"></obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/test_instruction_cache/dut/instruction_queue_data_out">
+      <obj_property name="ElementShortName">instruction_queue_data_out</obj_property>
+      <obj_property name="ObjectShortName">instruction_queue_data_out</obj_property>
+      <obj_property name="isExpanded"></obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/test_instruction_cache/dut/instruction_queue_enqueue">
+      <obj_property name="ElementShortName">instruction_queue_enqueue</obj_property>
+      <obj_property name="ObjectShortName">instruction_queue_enqueue</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/test_instruction_cache/dut/instruction_queue_dequeue">
+      <obj_property name="ElementShortName">instruction_queue_dequeue</obj_property>
+      <obj_property name="ObjectShortName">instruction_queue_dequeue</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/test_instruction_cache/dut/instruction_queue_in_ready">
+      <obj_property name="ElementShortName">instruction_queue_in_ready</obj_property>
+      <obj_property name="ObjectShortName">instruction_queue_in_ready</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/test_instruction_cache/dut/instruction_queue_out_valid">
+      <obj_property name="ElementShortName">instruction_queue_out_valid</obj_property>
+      <obj_property name="ObjectShortName">instruction_queue_out_valid</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/test_instruction_cache/dut/invalidate_request_reg">
+      <obj_property name="ElementShortName">invalidate_request_reg</obj_property>
+      <obj_property name="ObjectShortName">invalidate_request_reg</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/test_instruction_cache/dut/ext_instruction">
+      <obj_property name="ElementShortName">ext_instruction[31:0]</obj_property>
+      <obj_property name="ObjectShortName">ext_instruction[31:0]</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/test_instruction_cache/dut/ext_fetch_addr">
+      <obj_property name="ElementShortName">ext_fetch_addr[31:0]</obj_property>
+      <obj_property name="ObjectShortName">ext_fetch_addr[31:0]</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/test_instruction_cache/dut/invalidate_set_idx_reg">
+      <obj_property name="ElementShortName">invalidate_set_idx_reg[5:0]</obj_property>
+      <obj_property name="ObjectShortName">invalidate_set_idx_reg[5:0]</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/test_instruction_cache/dut/fetch_epoch_reg">
+      <obj_property name="ElementShortName">fetch_epoch_reg[2:0]</obj_property>
+      <obj_property name="ObjectShortName">fetch_epoch_reg[2:0]</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/test_instruction_cache/dut/fetch_available">
+      <obj_property name="ElementShortName">fetch_available</obj_property>
+      <obj_property name="ObjectShortName">fetch_available</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/test_instruction_cache/dut/prefetch_available">
+      <obj_property name="ElementShortName">prefetch_available</obj_property>
+      <obj_property name="ObjectShortName">prefetch_available</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/test_instruction_cache/dut/cache_fill_start">
+      <obj_property name="ElementShortName">cache_fill_start</obj_property>
+      <obj_property name="ObjectShortName">cache_fill_start</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/test_instruction_cache/dut/redirect_start">
+      <obj_property name="ElementShortName">redirect_start</obj_property>
+      <obj_property name="ObjectShortName">redirect_start</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/test_instruction_cache/dut/prefetch_continue">
+      <obj_property name="ElementShortName">prefetch_continue</obj_property>
+      <obj_property name="ObjectShortName">prefetch_continue</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/test_instruction_cache/dut/cache_fill_continue">
+      <obj_property name="ElementShortName">cache_fill_continue</obj_property>
+      <obj_property name="ObjectShortName">cache_fill_continue</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/test_instruction_cache/cpu_fetch_redirect">
+      <obj_property name="ElementShortName">cpu_fetch_redirect</obj_property>
+      <obj_property name="ObjectShortName">cpu_fetch_redirect</obj_property>
+   </wvobject>
+</wave_config>

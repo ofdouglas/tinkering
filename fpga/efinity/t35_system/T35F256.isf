@@ -1,0 +1,44 @@
+# Efinity Interface Configuration
+# Device: T35F256
+# Unified-flow ISF: do not recreate RTL GPIO instances.
+# Pinout is arbitrary; this image is a compile test only.
+
+# Device setting
+design.set_device_property("1A_1B","VOLTAGE","3.3","IOBANK")
+design.set_device_property("1C","VOLTAGE","3.3","IOBANK")
+design.set_device_property("1D","VOLTAGE","3.3","IOBANK")
+design.set_device_property("1E","VOLTAGE","3.3","IOBANK")
+design.set_device_property("2A_2B_2C","VOLTAGE","3.3","IOBANK")
+design.set_device_property("4A","VOLTAGE","3.3","IOBANK")
+design.set_device_property("4B","VOLTAGE","3.3","IOBANK")
+design.set_device_property("cfg","CBSEL_PIN","cfg_CBSEL","RU")
+design.set_device_property("cfg","CLK_PIN","","RU")
+design.set_device_property("cfg","CONFIG_PIN","cfg_CONFIG","RU")
+design.set_device_property("cfg","ENA_PIN","cfg_ENA","RU")
+design.set_device_property("cfg","ERROR_PIN","cfg_ERROR","RU")
+design.set_device_property("cfg","INVERT_CLK_EN","0","RU")
+design.set_device_property("cfg","RECONFIG_EN","0","RU")
+
+# Inputs that would float on a real board
+design.set_property("uart_rx_in","PULL_OPTION","WEAK_PULLUP")
+design.set_property("debug_uart_rx","PULL_OPTION","WEAK_PULLUP")
+design.set_property("spi_miso","PULL_OPTION","WEAK_PULLUP")
+
+# Arbitrary T35F256 user GPIO (CLK-capable pin for clk_in)
+design.assign_pkg_pin("clk_in","G14")
+design.assign_pkg_pin("led[0]","D14")
+design.assign_pkg_pin("led[1]","E13")
+design.assign_pkg_pin("led[2]","G13")
+design.assign_pkg_pin("led[3]","F14")
+design.assign_pkg_pin("led[4]","N14")
+design.assign_pkg_pin("led[5]","N16")
+design.assign_pkg_pin("led[6]","M16")
+design.assign_pkg_pin("led[7]","M15")
+design.assign_pkg_pin("uart_tx_out","P9")
+design.assign_pkg_pin("uart_rx_in","M8")
+design.assign_pkg_pin("debug_uart_tx","R9")
+design.assign_pkg_pin("debug_uart_rx","L8")
+design.assign_pkg_pin("spi_clk","L12")
+design.assign_pkg_pin("spi_miso","T13")
+design.assign_pkg_pin("spi_mosi","R14")
+design.assign_pkg_pin("spi_cs_n","N13")

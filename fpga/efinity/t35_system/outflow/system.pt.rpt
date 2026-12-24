@@ -1,0 +1,234 @@
+
+Efinity Interface Designer Report
+Version: 2026.2.305
+Date: 2026-12-11 14:14
+
+Copyright (C) 2013 - 2026 Efinix Inc. All rights reserved.
+
+Device: T35F256
+Project: system
+
+Package: 256-ball FBGA (final)
+Timing Model: C4 (final)
+Configuration Mode: active (x1)
+
+---------- Table of Contents (begin) ----------
+   1. Periphery Usage Summary
+   2. Generated Output Files
+   3. I/O Banks Summary
+   4. Global Connection Summary
+   5. Clock Output Region Usage Summary
+   6. Dual-Function Configuration Pin Usage
+   7. GPIO Usage Summary
+   8. PLL Usage Summary
+   9. LVDS Rx Usage Summary
+   10. LVDS Tx Usage Summary
+   11. Clock Mux Usage Summary
+   12. Configuration Control Usage Summary
+   13. JTAG Usage Summary
+---------- Table of Contents (end) ------------
+
+---------- 1. Periphery Usage Summary (begin) ----------
+clkmux: 2 / 2 (100.0%)
+control: 0 / 1 (0.0%)
+gpio: 17 / 135 (12.59%)
+jtag: 0 / 4 (0.0%)
+lvds_bg: 0 / 2 (0.0%)
+lvds_rx: 0 / 18 (0.0%)
+lvds_tx: 0 / 12 (0.0%)
+pll: 0 / 7 (0.0%)
+---------- Periphery Usage Summary (end) ----------
+
+---------- 2. Generated Output Files (begin) ----------
+Interface Configuration: system.interface.csv
+Peripheral Block Configuration: system.lpf
+Pinout Report: system.pinout.rpt
+Pinout CSV: system.pinout.csv
+Timing Report: system.pt_timing.rpt
+Timing SDC Template: system.pt.sdc
+Verilog Template: system_template.v
+Option Register File: system_or.ini
+---------- Generated Output Files (end) ----------
+
+---------- 3. I/O Banks Summary (begin) ----------
+
++----------+-------------+
+| I/O Bank | I/O Voltage |
++----------+-------------+
+|  1A_1B   |    3.3 V    |
+|    1C    |    3.3 V    |
+|    1D    |    3.3 V    |
+|    1E    |    3.3 V    |
+| 2A_2B_2C |    3.3 V    |
+| 3C_TR_BR |    3.3 V    |
+|    4A    |    3.3 V    |
+|    4B    |    3.3 V    |
+|    BL    |    1.2 V    |
++----------+-------------+
+
+---------- I/O Banks Summary (end) ----------
+
+---------- 4. Global Connection Summary (begin) ----------
+
++----------+--------------+------+
+| Pin Name |   Resource   | Type |
++----------+--------------+------+
+|  clk_in  | GPIOL_66.ALT | GCLK |
++----------+--------------+------+
+
+---------- Global Connection Summary (end) ----------
+
+---------- 5. Clock Output Region Usage Summary (begin) ----------
+
++---------------------+----------------+
+| Clock Output Region | Used/Available |
++---------------------+----------------+
+|          B          |      0/16      |
+|          L0         |      0/4       |
+|          L1         |      0/4       |
+|          L2         |      0/4       |
+|          L3         |      0/4       |
+|          L4         |      0/4       |
+|          L5         |      0/4       |
+|          R0         |      0/4       |
+|          R3         |      0/4       |
+|          R5         |      0/4       |
+|          T          |      0/16      |
++---------------------+----------------+
+
+---------- Clock Output Region Usage Summary (end) ----------
+
+---------- 6. Dual-Function Configuration Pin Usage (begin) ----------
+
+No instance using dual-function configuration pin.
+
+---------- Dual-Function Configuration Pin Usage (end) ----------
+
+---------- 7. GPIO Usage Summary (begin) ----------
+
+Global Unused Setting: input with weak pullup
+
++---------------+----------+--------+----------+---------------------+----------+----------------------+---------------+-------------+
+| Instance Name | Resource |  Mode  | Register | Clock Output Region | I/O Bank |     I/O Standard     |    Pad Name   | Package Pin |
++---------------+----------+--------+----------+---------------------+----------+----------------------+---------------+-------------+
+|     clk_in    | GPIOL_66 | input  |          |                     |    1C    | 3.3 V LVTTL / LVCMOS | GPIOL_66_CLK0 |     G14     |
+| debug_uart_rx | GPIOL_07 | input  |          |                     |  1A_1B   | 3.3 V LVTTL / LVCMOS |    GPIOL_07   |      L8     |
+| debug_uart_tx | GPIOL_06 | output |          |                     |  1A_1B   | 3.3 V LVTTL / LVCMOS |    GPIOL_06   |      R9     |
+|     led[0]    | GPIOL_80 | output |          |                     |    1D    | 3.3 V LVTTL / LVCMOS |    GPIOL_80   |     D14     |
+|     led[1]    | GPIOL_79 | output |          |                     |    1D    | 3.3 V LVTTL / LVCMOS |    GPIOL_79   |     E13     |
+|     led[2]    | GPIOL_68 | output |          |                     |    1C    | 3.3 V LVTTL / LVCMOS | GPIOL_68_CLK2 |     G13     |
+|     led[3]    | GPIOL_69 | output |          |                     |    1C    | 3.3 V LVTTL / LVCMOS | GPIOL_69_CLK3 |     F14     |
+|     led[4]    | GPIOL_26 | output |          |                     |  1A_1B   | 3.3 V LVTTL / LVCMOS |    GPIOL_26   |     N14     |
+|     led[5]    | GPIOL_42 | output |          |                     |  1A_1B   | 3.3 V LVTTL / LVCMOS |    GPIOL_42   |     N16     |
+|     led[6]    | GPIOL_39 | output |          |                     |  1A_1B   | 3.3 V LVTTL / LVCMOS |    GPIOL_39   |     M16     |
+|     led[7]    | GPIOL_40 | output |          |                     |  1A_1B   | 3.3 V LVTTL / LVCMOS |    GPIOL_40   |     M15     |
+|    spi_clk    | GPIOL_21 | output |          |                     |  1A_1B   | 3.3 V LVTTL / LVCMOS |    GPIOL_21   |     L12     |
+|    spi_cs_n   | GPIOL_27 | output |          |                     |  1A_1B   | 3.3 V LVTTL / LVCMOS |    GPIOL_27   |     N13     |
+|    spi_miso   | GPIOL_23 | input  |          |                     |  1A_1B   | 3.3 V LVTTL / LVCMOS |    GPIOL_23   |     T13     |
+|    spi_mosi   | GPIOL_25 | output |          |                     |  1A_1B   | 3.3 V LVTTL / LVCMOS |    GPIOL_25   |     R14     |
+|   uart_rx_in  | GPIOL_03 | input  |          |                     |  1A_1B   | 3.3 V LVTTL / LVCMOS |    GPIOL_03   |      M8     |
+|  uart_tx_out  | GPIOL_02 | output |          |                     |  1A_1B   | 3.3 V LVTTL / LVCMOS |    GPIOL_02   |      P9     |
++---------------+----------+--------+----------+---------------------+----------+----------------------+---------------+-------------+
+
+
+Input GPIO Configuration:
+=========================
+
++---------------+---------------+---------------------+-----------------+--------------+-----------------+------+
+| Instance Name |   Input Pin   | Alternate Input Pin | Input Clock Pin | Pull Up/Down | Schmitt Trigger | DDIO |
++---------------+---------------+---------------------+-----------------+--------------+-----------------+------+
+|     clk_in    |               |        clk_in       |                 |     none     |     Disable     | none |
+| debug_uart_rx | debug_uart_rx |                     |                 | weak pullup  |     Disable     | none |
+|    spi_miso   |    spi_miso   |                     |                 | weak pullup  |     Disable     | none |
+|   uart_rx_in  |   uart_rx_in  |                     |                 | weak pullup  |     Disable     | none |
++---------------+---------------+---------------------+-----------------+--------------+-----------------+------+
+
+Output GPIO Configuration:
+==========================
+
++---------------+---------------+------------------+----------------+-----------+------+
+| Instance Name |   Output Pin  | Output Clock Pin | Drive Strength | Slew Rate | DDIO |
++---------------+---------------+------------------+----------------+-----------+------+
+| debug_uart_tx | debug_uart_tx |                  |       1        |  Disable  | none |
+|     led[0]    |     led[0]    |                  |       1        |  Disable  | none |
+|     led[1]    |     led[1]    |                  |       1        |  Disable  | none |
+|     led[2]    |     led[2]    |                  |       1        |  Disable  | none |
+|     led[3]    |     led[3]    |                  |       1        |  Disable  | none |
+|     led[4]    |     led[4]    |                  |       1        |  Disable  | none |
+|     led[5]    |     led[5]    |                  |       1        |  Disable  | none |
+|     led[6]    |     led[6]    |                  |       1        |  Disable  | none |
+|     led[7]    |     led[7]    |                  |       1        |  Disable  | none |
+|    spi_clk    |    spi_clk    |                  |       1        |  Disable  | none |
+|    spi_cs_n   |    spi_cs_n   |                  |       1        |  Disable  | none |
+|    spi_mosi   |    spi_mosi   |                  |       1        |  Disable  | none |
+|  uart_tx_out  |  uart_tx_out  |                  |       1        |  Disable  | none |
++---------------+---------------+------------------+----------------+-----------+------+
+
+---------- GPIO Usage Summary (end) ----------
+
+---------- 8. PLL Usage Summary (begin) ----------
+
+No PLL was configured
+
+---------- PLL Usage Summary (end) ----------
+
+---------- 9. LVDS Rx Usage Summary (begin) ----------
+
+No LVDS Rx was configured
+
+---------- LVDS Rx Usage Summary (end) ----------
+
+---------- 10. LVDS Tx Usage Summary (begin) ----------
+
+No LVDS Tx was configured
+
+---------- LVDS Tx Usage Summary (end) ----------
+
+---------- 11. Clock Mux Usage Summary (begin) ----------
+
++----------+-----------------+
+| Resource | Output Assigned |
++----------+-----------------+
+| CLKMUX_L |        1        |
++----------+-----------------+
+
+Resource: CLKMUX_L
+
+Clock mux assignment:
+
++-----------------+-----------+----------+---------+---------+---------+---------+---------+---------+---------+---------+
+|  Input Resource | Clock Pin |  Status  | LCLK[0] | LCLK[1] | LCLK[2] | LCLK[3] | LCLK[4] | LCLK[5] | LCLK[6] | LCLK[7] |
++-----------------+-----------+----------+---------+---------+---------+---------+---------+---------+---------+---------+
+|                 |           | Selected |  clk_in |         |         |         |         |         |         |         |
+|   GPIOL_66.IN   |   clk_in  |  Routed  |    ^    |         |         |         |    O    |         |         |         |
+|   GPIOL_67.IN   |           |          |         |    O    |         |         |         |    O    |         |         |
+|   GPIOL_68.IN   |           |          |         |         |    O    |         |         |         |    O    |         |
+|   GPIOL_69.IN   |           |          |         |         |         |    O    |         |         |         |    O    |
+|   GPIOL_70.IN   |           |          |    -    |         |         |         |    O    |         |         |         |
+|   GPIOL_71.IN   |           |          |         |    O    |         |         |         |    O    |         |         |
+|   GPIOL_72.IN   |           |          |         |         |    O    |         |         |         |    O    |         |
+|   GPIOL_73.IN   |           |          |         |         |         |    O    |         |         |         |    O    |
+| PLL_BL0.CLKOUT0 |           |          |    -    |         |         |    O    |         |         |         |    O    |
+| PLL_BL0.CLKOUT1 |           |          |         |    O    |         |         |    O    |         |    O    |         |
+| PLL_BL0.CLKOUT2 |           |          |         |         |    O    |         |         |    O    |         |         |
++-----------------+-----------+----------+---------+---------+---------+---------+---------+---------+---------+---------+
+
+*NOTE
+ : No connection from input to mux output
+O: Available input to mux output connection
+^: Input assigned to mux output
+-: Unavailable (used) input to mux output connection
+
+---------- Clock Mux Usage Summary (end) ----------
+
+---------- 12. Configuration Control Usage Summary (begin) ----------
+
+No Configuration Control was configured
+
+---------- Configuration Control Usage Summary (end) ----------
+
+---------- 13. JTAG Usage Summary (begin) ----------
+
+No JTAG was configured
+
+---------- JTAG Usage Summary (end) ----------

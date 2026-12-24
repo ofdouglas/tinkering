@@ -1,0 +1,113 @@
+Efinity Synthesis report for project helloworld
+Version: 2026.2.305
+Generated at: Dec 11, 2026 10:53:28
+Copyright (C) 2013 - 2026  All rights reserved.
+
+Top-level Entity Name : helloworld
+
+family : Trion
+device : T20F256
+project : helloworld
+root : helloworld
+binary-db : outflow/helloworld.vdb
+insert-ios : 0
+max-carry-cascade : 240
+max_mult : -1
+max_ram : -1
+mode : speed
+output-dir : outflow
+peri-syn-inference : 1
+peri-syn-instantiation : 1
+peri-syn-modify-vdb-module-name : 1
+proj_curr_path : /home/ofdouglas/Design/tinkering/FPGA/efinity/t20_helloworld
+project : helloworld
+project-xml : /home/ofdouglas/Design/tinkering/FPGA/efinity/t20_helloworld/helloworld.xml
+root : helloworld
+work-dir : work_syn
+write-efx-verilog : outflow/helloworld.map.v
+
+File List:
+
+/home/ofdouglas/Design/tinkering/FPGA/efinity/t20_helloworld/helloworld.v
+
+Include Directories:
+
+<None>
+
+### ### Report Section Start ### ###
+
+
+### ### EFX_FF CE enables (begin) ### ### ###
+
+Total number of enable signals: 0
+Total number of FFs with enable signals: 0
+
+### ### EFX_FF CE enables (end) ### ### ###
+
+### ### EFX_FF SR set/reset (begin) ### ### ###
+
+Total number of set/reset signals: 1
+Total number of FFs with set/reset signals: 29
++---------+------------------+
+|SR Signal|Number of FF loads|
++---------+------------------+
+|rstn     |               29 |
++---------+------------------+
+
+### ### EFX_FF SR set/reset (end) ### ### ###
+
+### ### Memory Trimming Report ## ### ### 
+Memory instance 'mem' Port WDATA is tied off because it is disabled.
+
+
+### ### Module Resource Usage Distribution Estimates (begin) ### ###
+
+**Note: some resources maybe grouped under different hierarchy due to optimization and LUT mapping
+
+Module                        FFs      ADDs      LUTs      RAMs DSP/MULTs
+-----------------------       ---      ----      ----      ---- ---------
+helloworld:helloworld      29(29)    58(58)    56(56)      1(1)      0(0)
+
+### ### Module Resource Usage Distribution Estimates (end) ### ###
+
+
+### ### DSP Usage Report (begin) ### ### ### 
+
+ No DSP in design
+
+### ### Clock Load Distribution Report (begin) ### ###
+
++-----+----------+------------+----------------+
+|Clock|Flip-Flops|Memory Ports|Multipliers/DSPs|
++-----+----------+------------+----------------+
+|clk  |       29 |          1 |              0 |
++-----+----------+------------+----------------+
+
+### ### Clock Load Distribution Report (end) ### ###
+
+### ### Memory Mapping Report (begin) ### ### ###
+
+1. mem(/home/ofdouglas/Design/tinkering/FPGA/efinity/t20_helloworld/helloworld.v:45):
+	EFX_RAM_5K: mem
+
+### ### Memory Mapping Report (end) ### ### ###
+
+### ### Resource Summary (begin) ### ### ### 
+
+INPUT  PORTS    : 	3
+OUTPUT PORTS    : 	6
+
+EFX_ADD                 : 	58
+EFX_LUT4                : 	56
+   1-2  Inputs          : 	8
+   3    Inputs          : 	28
+   4    Inputs          : 	20
+EFX_FF                  : 	29
+EFX_RAM_5K              : 	1
+EFX_GBUFCE              : 	1
+EFX_IBUF                : 	2
+EFX_OBUF                : 	6
+### ### Resource Summary (end) ### ### ###
+
+Plain synthesis (without verilog dump and post-map checks) time : 0s
+Elapsed synthesis time : 0s

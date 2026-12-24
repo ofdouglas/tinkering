@@ -1,0 +1,5 @@
+CompileFlags:
+  Add:
+    - -DSTM32G474xx
+    - -I../../../third_party/cmsis-device-g4/Include
+    - -I../../../third_party/CMSIS_6/CMSIS/Core/Include

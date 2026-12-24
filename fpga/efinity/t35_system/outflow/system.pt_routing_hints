@@ -1,0 +1,12 @@
+
+# Efinity Interface Routing Info
+# Version: 2026.2.305
+# Date: 2026-12-11 14:14
+
+# Copyright (C) 2013 - 2026 Efinix Inc. All rights reserved.
+
+path {
+	element {routing_blk: "GPIOL_66" routing_pin: "ALT_OUT" }
+	element {routing_blk: "CLKMUX_L" routing_pin: "IN[0]" }
+	element {routing_blk: "CLKMUX_L" routing_pin: "OUT[0]" }
+}

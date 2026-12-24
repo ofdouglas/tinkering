@@ -1,0 +1,47 @@
+
+Efinity Interface Designer Timing Report
+Version: 2026.2.305
+Date: 2026-12-11 10:53
+
+Copyright (C) 2013 - 2026 Efinix Inc. All rights reserved.
+
+Device: T20F256
+Project: helloworld
+Timing Model: C4 (final)
+
+---------- 1. PLL Timing Report (begin) ----------
+
++--------------+----------+-----------------+--------------------------+---------+-------------------+---------------------------------+---------------------------------+
+| PLL Instance | Resource | Reference Clock | Core Clock Reference Pin | FB Mode | Core Feedback Pin | PLL Compensation Delay Max (ns) | PLL Compensation Delay Min (ns) |
++--------------+----------+-----------------+--------------------------+---------+-------------------+---------------------------------+---------------------------------+
+|  pll_inst1   | PLL_BR0  |     external    |                          |  local  |                   |              0.000              |              0.000              |
++--------------+----------+-----------------+--------------------------+---------+-------------------+---------------------------------+---------------------------------+
+
++-------+-------------+-----------------------+
+| Clock | Period (ns) | Phase Shift (degrees) |
++-------+-------------+-----------------------+
+|  clk  |    10.000   |           0           |
++-------+-------------+-----------------------+
+
+---------- PLL Timing Report (end) ----------
+
+---------- 2. GPIO Timing Report (begin) ----------
+
+Non-registered GPIO Configuration:
+===================================
+
++---------------+------------+-----------+----------+----------+
+| Instance Name |  Pin Name  | Parameter | Max (ns) | Min (ns) |
++---------------+------------+-----------+----------+----------+
+|   pll_refclk  | pll_refclk |  GPIO_IN  |  1.396   |  0.698   |
+|    reverse    |  reverse   |  GPIO_IN  |  1.396   |  0.698   |
+|      rstn     |    rstn    |  GPIO_IN  |  1.396   |  0.698   |
+|     led[0]    |   led[0]   |  GPIO_OUT |  3.829   |  1.915   |
+|     led[1]    |   led[1]   |  GPIO_OUT |  3.829   |  1.915   |
+|     led[2]    |   led[2]   |  GPIO_OUT |  3.829   |  1.915   |
+|     led[3]    |   led[3]   |  GPIO_OUT |  3.829   |  1.915   |
+|     led[4]    |   led[4]   |  GPIO_OUT |  3.829   |  1.915   |
+|     led[5]    |   led[5]   |  GPIO_OUT |  3.829   |  1.915   |
++---------------+------------+-----------+----------+----------+
+
+---------- GPIO Timing Report (end) ----------

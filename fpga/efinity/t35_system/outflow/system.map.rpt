@@ -1,0 +1,1452 @@
+Efinity Synthesis report for project system
+Version: 2026.2.305
+Generated at: Dec 11, 2026 14:13:30
+Copyright (C) 2013 - 2026  All rights reserved.
+
+Top-level Entity Name : system
+
+family : Trion
+device : T35F256
+project : system
+root : system
+I,include : /home/ofdouglas/Design/tinkering/FPGA/efinity/t35_system
+binary-db : outflow/system.vdb
+insert-ios : 0
+max-carry-cascade : 480
+max_mult : -1
+max_ram : -1
+verilog-macros : "SYNTHESIS=1 RTL_BUILD_ID=0 RTL_BUILD_ID=0 SYNTHESIS=1"
+mode : speed
+output-dir : outflow
+peri-syn-inference : 1
+peri-syn-instantiation : 1
+peri-syn-modify-vdb-module-name : 1
+proj_curr_path : /home/ofdouglas/Design/tinkering/FPGA/efinity/t35_system
+project : system
+project-xml : /home/ofdouglas/Design/tinkering/FPGA/efinity/t35_system/system.xml
+root : system
+work-dir : work_syn
+write-efx-verilog : outflow/system.map.v
+
+File List:
+
+/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/cpu_config_pkg.sv,t:SystemVerilog2009
+/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/rv32defs.sv,t:SystemVerilog2009
+/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv,t:SystemVerilog2009
+/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_adapter.sv,t:SystemVerilog2009
+/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/rv32decoder.sv,t:SystemVerilog2009
+/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/multiplier_pipeline.sv,t:SystemVerilog2009
+/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/rv32csr.sv,t:SystemVerilog2009
+/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/rv32csr_same_cycle.sv,t:SystemVerilog2009
+/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/rv32cpu.sv,t:SystemVerilog2009
+/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/reset_control.sv,t:SystemVerilog2009
+/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/block_rom.sv,t:SystemVerilog2009
+/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/block_sram.sv,t:SystemVerilog2009
+/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/ram_unit.sv,t:SystemVerilog2009
+/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/ram_bank.sv,t:SystemVerilog2009
+/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/banked_sram.sv,t:SystemVerilog2009
+/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/gpio.sv,t:SystemVerilog2009
+/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/uart_periph.sv,t:SystemVerilog2009
+/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/spi_periph.sv,t:SystemVerilog2009
+/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/rv32_machine_timers.sv,t:SystemVerilog2009
+/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/watchdog.sv,t:SystemVerilog2009
+/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/debug_uart_controller.sv,t:SystemVerilog2009
+/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/system_config.sv,t:SystemVerilog2009
+/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/system_peripherals.sv,t:SystemVerilog2009
+/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/instruction_cache.sv,t:SystemVerilog2009
+/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/system.sv,t:SystemVerilog2009
+/home/ofdouglas/Design/tinkering/FPGA/rtl/queue.sv,t:SystemVerilog2009
+/home/ofdouglas/Design/tinkering/FPGA/rtl/uart.sv,t:SystemVerilog2009
+/home/ofdouglas/Design/tinkering/FPGA/rtl/spi_master.sv,t:SystemVerilog2009
+/home/ofdouglas/Design/tinkering/FPGA/efinity/t35_system/clk_wiz_0.v,t:verilog_2k
+
+Include Directories:
+
+/home/ofdouglas/Design/tinkering/FPGA/efinity/t35_system
+
+### ### Report Section Start ### ###
+
+"MEM|SYN-0677" : ... Memory 'sram_word_array' is not initialized, assuming empty initial contents. (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/ram_unit.sv:12)
+"MEM|SYN-0677" : ... Memory 'array' is not initialized, assuming empty initial contents. (/home/ofdouglas/Design/tinkering/FPGA/rtl/queue.sv:30)
+"MEM|SYN-0677" : ... Memory 'array' is not initialized, assuming empty initial contents. (/home/ofdouglas/Design/tinkering/FPGA/rtl/queue.sv:30)
+"MEM|SYN-0677" : ... Memory 'x_register_file' is not initialized, assuming empty initial contents. (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/rv32cpu.sv:46)
+"MEM|SYN-0677" : ... Memory 'array' is not initialized, assuming empty initial contents. (/home/ofdouglas/Design/tinkering/FPGA/rtl/queue.sv:30)
+"MEM|SYN-0677" : ... Memory 'array' is not initialized, assuming empty initial contents. (/home/ofdouglas/Design/tinkering/FPGA/rtl/queue.sv:30)
+"MEM|SYN-0677" : ... Memory 'cache_lru_info' is not initialized, assuming empty initial contents. (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/instruction_cache.sv:184)
+"MEM|SYN-0677" : ... Memory 'data_way[0].tags' is not initialized, assuming empty initial contents. (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/instruction_cache.sv:600)
+"MEM|SYN-0677" : ... Memory 'data_way[0].words' is not initialized, assuming empty initial contents. (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/instruction_cache.sv:607)
+"MEM|SYN-0677" : ... Memory 'data_way[1].tags' is not initialized, assuming empty initial contents. (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/instruction_cache.sv:600)
+"MEM|SYN-0677" : ... Memory 'data_way[1].words' is not initialized, assuming empty initial contents. (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/instruction_cache.sv:607)
+"MEM|SYN-0657" : Mapping into logic memory block 'array' (32 bits) (/home/ofdouglas/Design/tinkering/FPGA/rtl/queue.sv:30) because size is too small (<=64)
+"MEM|SYN-0657" : Mapping into logic memory block 'cache_lru_info' (64 bits) (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/instruction_cache.sv:184) because size is too small (<=64)
+"MEM|SYN-0657" : Mapping into logic memory block 'i_cache/data_way[0].tags' (1408 bits) (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/instruction_cache.sv:600) because read port is not synchronous.
+"MEM|SYN-0657" : Mapping into logic memory block 'i_cache/data_way[1].tags' (1408 bits) (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/instruction_cache.sv:600) because read port is not synchronous.
+
+### ### EFX_FF CE enables (begin) ### ### ###
+
+Total number of enable signals: 319
+Total number of FFs with enable signals: 4803
++----------------------------------------------+------------------+
+|CE Signal                                     |Number of FF loads|
++----------------------------------------------+------------------+
+|rst_n                                         |              416 |
+|cpu/n7086                                     |              369 |
+|cpu/csr_file/n3558                            |              101 |
+|cpu/n6745                                     |               64 |
+|i_cache/lookup_ready                          |               62 |
+|periph_bus_adapter/request_valid[0]           |               46 |
+|peripherals/uart0/uart_component/rx_clk_en    |               44 |
+|i_cache/queue_dequeue                         |               33 |
+|peripherals/rv32_machine_timer/n1067          |               32 |
+|periph_bus_adapter/n247                       |               32 |
+|cpu/csr_file/n3882                            |               32 |
+|ceg_net324                                    |               32 |
+|ceg_net312                                    |               32 |
+|cpu/csr_file/n4096                            |               30 |
+|ceg_net142                                    |               30 |
+|i_cache/n4608                                 |               28 |
+|ceg_net585                                    |               27 |
+|ceg_net525                                    |               27 |
+|peripherals/rv32_machine_timer/n1099          |               24 |
+|i377/n90                                      |               22 |
+|i377/n89                                      |               22 |
+|i377/n88                                      |               22 |
+|i377/n87                                      |               22 |
+|i377/n86                                      |               22 |
+|i377/n85                                      |               22 |
+|i377/n84                                      |               22 |
+|i377/n83                                      |               22 |
+|i377/n82                                      |               22 |
+|i377/n81                                      |               22 |
+|i377/n80                                      |               22 |
+|i377/n79                                      |               22 |
+|i377/n78                                      |               22 |
+|i377/n77                                      |               22 |
+|i377/n76                                      |               22 |
+|i377/n75                                      |               22 |
+|i377/n74                                      |               22 |
+|i377/n73                                      |               22 |
+|i377/n72                                      |               22 |
+|i377/n71                                      |               22 |
+|i377/n70                                      |               22 |
+|i377/n69                                      |               22 |
+|i377/n68                                      |               22 |
+|i377/n67                                      |               22 |
+|i377/n66                                      |               22 |
+|i377/n65                                      |               22 |
+|i377/n64                                      |               22 |
+|i377/n63                                      |               22 |
+|i377/n62                                      |               22 |
+|i377/n61                                      |               22 |
+|i377/n60                                      |               22 |
+|i377/n59                                      |               22 |
+|i377/n58                                      |               22 |
+|i377/n57                                      |               22 |
+|i377/n56                                      |               22 |
+|i377/n55                                      |               22 |
+|i377/n54                                      |               22 |
+|i377/n53                                      |               22 |
+|i377/n52                                      |               22 |
+|i377/n51                                      |               22 |
+|i377/n50                                      |               22 |
+|i377/n49                                      |               22 |
+|i377/n48                                      |               22 |
+|i377/n47                                      |               22 |
+|i377/n46                                      |               22 |
+|i377/n45                                      |               22 |
+|i377/n44                                      |               22 |
+|i377/n43                                      |               22 |
+|i377/n42                                      |               22 |
+|i377/n41                                      |               22 |
+|i377/n40                                      |               22 |
+|i377/n39                                      |               22 |
+|i377/n38                                      |               22 |
+|i377/n37                                      |               22 |
+|i377/n36                                      |               22 |
+|i377/n35                                      |               22 |
+|i377/n34                                      |               22 |
+|i377/n33                                      |               22 |
+|i377/n32                                      |               22 |
+|i377/n31                                      |               22 |
+|i377/n30                                      |               22 |
+|i377/n29                                      |               22 |
+|i377/n28                                      |               22 |
+|i377/n27                                      |               22 |
+|i376/n90                                      |               22 |
+|i376/n89                                      |               22 |
+|i376/n88                                      |               22 |
+|i376/n87                                      |               22 |
+|i376/n86                                      |               22 |
+|i376/n85                                      |               22 |
+|i376/n84                                      |               22 |
+|i376/n83                                      |               22 |
+|i376/n82                                      |               22 |
+|i376/n81                                      |               22 |
+|i376/n80                                      |               22 |
+|i376/n79                                      |               22 |
+|i376/n78                                      |               22 |
+|i376/n77                                      |               22 |
+|i376/n76                                      |               22 |
+|i376/n75                                      |               22 |
+|i376/n74                                      |               22 |
+|i376/n73                                      |               22 |
+|i376/n72                                      |               22 |
+|i376/n71                                      |               22 |
+|i376/n70                                      |               22 |
+|i376/n69                                      |               22 |
+|i376/n68                                      |               22 |
+|i376/n67                                      |               22 |
+|i376/n66                                      |               22 |
+|i376/n65                                      |               22 |
+|i376/n64                                      |               22 |
+|i376/n63                                      |               22 |
+|i376/n62                                      |               22 |
+|i376/n61                                      |               22 |
+|i376/n60                                      |               22 |
+|i376/n59                                      |               22 |
+|i376/n58                                      |               22 |
+|i376/n57                                      |               22 |
+|i376/n56                                      |               22 |
+|i376/n55                                      |               22 |
+|i376/n54                                      |               22 |
+|i376/n53                                      |               22 |
+|i376/n52                                      |               22 |
+|i376/n51                                      |               22 |
+|i376/n50                                      |               22 |
+|i376/n49                                      |               22 |
+|i376/n48                                      |               22 |
+|i376/n47                                      |               22 |
+|i376/n46                                      |               22 |
+|i376/n45                                      |               22 |
+|i376/n44                                      |               22 |
+|i376/n43                                      |               22 |
+|i376/n42                                      |               22 |
+|i376/n41                                      |               22 |
+|i376/n40                                      |               22 |
+|i376/n39                                      |               22 |
+|i376/n38                                      |               22 |
+|i376/n37                                      |               22 |
+|i376/n36                                      |               22 |
+|i376/n35                                      |               22 |
+|i376/n34                                      |               22 |
+|i376/n33                                      |               22 |
+|i376/n32                                      |               22 |
+|i376/n31                                      |               22 |
+|i376/n30                                      |               22 |
+|i376/n29                                      |               22 |
+|i376/n28                                      |               22 |
+|i376/n27                                      |               22 |
+|ceg_net647                                    |               17 |
+|peripherals/watchdog0/n1204                   |               16 |
+|peripherals/watchdog0/n1154                   |               16 |
+|peripherals/watchdog0/counting_enabled        |               16 |
+|ceg_net332                                    |               16 |
+|cpu/n1879                                     |               14 |
+|ceg_net609                                    |               14 |
+|ceg_net559                                    |               14 |
+|peripherals/uart0/uart_component/n487         |                9 |
+|debug_uart_controller_inst/uart_inst/n487     |                9 |
+|peripherals/uart0/n321                        |                8 |
+|peripherals/uart0/n294                        |                8 |
+|peripherals/system_gpio/n449                  |                8 |
+|peripherals/system_gpio/n346                  |                8 |
+|peripherals/spi0/spi_master_inst/n329         |                8 |
+|peripherals/spi0/spi_master_inst/n324         |                8 |
+|peripherals/spi0/n739                         |                8 |
+|peripherals/spi0/n1212                        |                8 |
+|debug_uart_controller_inst/debug_uart_rx_valid|                8 |
+|ceg_net607                                    |                8 |
+|ceg_net561                                    |                8 |
+|ceg_net340                                    |                7 |
+|i_cache/n2500                                 |                6 |
+|cpu/memory_stall                              |                6 |
+|ceg_net599                                    |                6 |
+|ceg_net367                                    |                6 |
+|i_cache/instruction_queue/i149/n9             |                5 |
+|i_cache/instruction_queue/i149/n8             |                5 |
+|i_cache/instruction_queue/i149/n7             |                5 |
+|i_cache/instruction_queue/i149/n6             |                5 |
+|i_cache/instruction_queue/i149/n5             |                5 |
+|i_cache/instruction_queue/i149/n4             |                5 |
+|i_cache/instruction_queue/i149/n11            |                5 |
+|i_cache/instruction_queue/i149/n10            |                5 |
+|ceg_net639                                    |                5 |
+|rq_region_queue/i129/n9                       |                4 |
+|rq_region_queue/i129/n16                      |                4 |
+|rq_region_queue/i129/n15                      |                4 |
+|rq_region_queue/i129/n14                      |                4 |
+|rq_region_queue/i129/n13                      |                4 |
+|rq_region_queue/i129/n12                      |                4 |
+|rq_region_queue/i129/n11                      |                4 |
+|rq_region_queue/i129/n10                      |                4 |
+|reset_controller/reset_cnt[3]                 |                4 |
+|peripherals/uart0/rx_fifo/push                |                4 |
+|peripherals/uart0/rx_fifo/pop                 |                4 |
+|i_cache/n1044                                 |                4 |
+|cpu/csr_file/n4088                            |                4 |
+|ceg_net612                                    |                4 |
+|ceg_net578                                    |                4 |
+|ceg_net564                                    |                4 |
+|ceg_net359                                    |                4 |
+|ceg_net338                                    |                4 |
+|rq_region_queue/push                          |                3 |
+|n660                                          |                3 |
+|i_cache/n339                                  |                3 |
+|i_cache/n3163                                 |                3 |
+|i_cache/instruction_queue_enqueue             |                3 |
+|i_cache/instruction_queue_dequeue             |                3 |
+|i_cache/address_queue_enqueue                 |                3 |
+|i_cache/address_queue_dequeue                 |                3 |
+|ceg_net662                                    |                3 |
+|ceg_net650                                    |                3 |
+|ceg_net582                                    |                3 |
+|peripherals/watchdog0/n1146                   |                2 |
+|peripherals/uart0/n279                        |                2 |
+|peripherals/spi0/spi_master_inst/n33          |                2 |
+|peripherals/spi0/n1204                        |                2 |
+|cpu/csr_file/n4156                            |                2 |
+|ceg_net646                                    |                2 |
+|ceg_net577                                    |                2 |
+|ceg_net259                                    |                2 |
+|peripherals/watchdog0/n1078                   |                1 |
+|peripherals/uart0/n97                         |                1 |
+|peripherals/uart0/n296                        |                1 |
+|peripherals/uart0/n271                        |                1 |
+|peripherals/system_config0/n9                 |                1 |
+|peripherals/system_config0/n183               |                1 |
+|peripherals/spi0/spi_master_inst/n50          |                1 |
+|peripherals/spi0/spi_master_inst/n322         |                1 |
+|peripherals/spi0/n740                         |                1 |
+|periph_trap                                   |                1 |
+|memory_access_error                           |                1 |
+|main_ram/lsu_req                              |                1 |
+|instr_ram/issue_lsu                           |                1 |
+|i_cache/n3143                                 |                1 |
+|i_cache/i2112/n9                              |                1 |
+|i_cache/i2112/n8                              |                1 |
+|i_cache/i2112/n7                              |                1 |
+|i_cache/i2112/n69                             |                1 |
+|i_cache/i2112/n68                             |                1 |
+|i_cache/i2112/n67                             |                1 |
+|i_cache/i2112/n66                             |                1 |
+|i_cache/i2112/n65                             |                1 |
+|i_cache/i2112/n64                             |                1 |
+|i_cache/i2112/n63                             |                1 |
+|i_cache/i2112/n62                             |                1 |
+|i_cache/i2112/n61                             |                1 |
+|i_cache/i2112/n60                             |                1 |
+|i_cache/i2112/n6                              |                1 |
+|i_cache/i2112/n59                             |                1 |
+|i_cache/i2112/n58                             |                1 |
+|i_cache/i2112/n57                             |                1 |
+|i_cache/i2112/n56                             |                1 |
+|i_cache/i2112/n55                             |                1 |
+|i_cache/i2112/n54                             |                1 |
+|i_cache/i2112/n53                             |                1 |
+|i_cache/i2112/n52                             |                1 |
+|i_cache/i2112/n51                             |                1 |
+|i_cache/i2112/n50                             |                1 |
+|i_cache/i2112/n49                             |                1 |
+|i_cache/i2112/n48                             |                1 |
+|i_cache/i2112/n47                             |                1 |
+|i_cache/i2112/n46                             |                1 |
+|i_cache/i2112/n45                             |                1 |
+|i_cache/i2112/n44                             |                1 |
+|i_cache/i2112/n43                             |                1 |
+|i_cache/i2112/n42                             |                1 |
+|i_cache/i2112/n41                             |                1 |
+|i_cache/i2112/n40                             |                1 |
+|i_cache/i2112/n39                             |                1 |
+|i_cache/i2112/n38                             |                1 |
+|i_cache/i2112/n37                             |                1 |
+|i_cache/i2112/n36                             |                1 |
+|i_cache/i2112/n35                             |                1 |
+|i_cache/i2112/n34                             |                1 |
+|i_cache/i2112/n33                             |                1 |
+|i_cache/i2112/n32                             |                1 |
+|i_cache/i2112/n31                             |                1 |
+|i_cache/i2112/n30                             |                1 |
+|i_cache/i2112/n29                             |                1 |
+|i_cache/i2112/n28                             |                1 |
+|i_cache/i2112/n27                             |                1 |
+|i_cache/i2112/n26                             |                1 |
+|i_cache/i2112/n25                             |                1 |
+|i_cache/i2112/n24                             |                1 |
+|i_cache/i2112/n23                             |                1 |
+|i_cache/i2112/n22                             |                1 |
+|i_cache/i2112/n21                             |                1 |
+|i_cache/i2112/n20                             |                1 |
+|i_cache/i2112/n19                             |                1 |
+|i_cache/i2112/n18                             |                1 |
+|i_cache/i2112/n17                             |                1 |
+|i_cache/i2112/n16                             |                1 |
+|i_cache/i2112/n15                             |                1 |
+|i_cache/i2112/n14                             |                1 |
+|i_cache/i2112/n13                             |                1 |
+|i_cache/i2112/n12                             |                1 |
+|i_cache/i2112/n11                             |                1 |
+|i_cache/i2112/n10                             |                1 |
+|debug_uart_controller_inst/equal_5/n15        |                1 |
+|cpu/n293                                      |                1 |
+|cpu/csr_file/n870                             |                1 |
+|cpu/csr_file/n4157                            |                1 |
+|cpu/csr_file/n4080                            |                1 |
+|cpu/csr_file/n1079                            |                1 |
+|ceg_net615                                    |                1 |
+|ceg_net614                                    |                1 |
+|ceg_net610                                    |                1 |
+|ceg_net567                                    |                1 |
+|ceg_net566                                    |                1 |
+|ceg_net562                                    |                1 |
+|ceg_net557                                    |                1 |
+|ceg_net554                                    |                1 |
+|ceg_net553                                    |                1 |
+|ceg_net346                                    |                1 |
+|ceg_net339                                    |                1 |
+|ceg_net337                                    |                1 |
+|ceg_net329                                    |                1 |
+|ceg_net320                                    |                1 |
+|ceg_net283                                    |                1 |
+|ceg_net173                                    |                1 |
++----------------------------------------------+------------------+
+
+### ### EFX_FF CE enables (end) ### ### ###
+
+### ### EFX_FF SR set/reset (begin) ### ### ###
+
+Total number of set/reset signals: 46
+Total number of FFs with set/reset signals: 1007
++-------------------------------------+------------------+
+|SR Signal                            |Number of FF loads|
++-------------------------------------+------------------+
+|rst_n                                |              748 |
+|peripherals/watchdog0/n7             |              101 |
+|peripherals/rv32_machine_timer/n1004 |               33 |
+|cpu_rom/n508                         |               32 |
+|peripherals/spi0/n19                 |               23 |
+|peripherals/spi0/spi_master_inst/n332|               10 |
+|reset_request                        |                5 |
+|peripherals/spi0/n1283               |                5 |
+|peripherals/uart0/n298               |                3 |
+|peripherals/system_config0/n204      |                3 |
+|periph_bus_adapter/n458              |                3 |
+|peripherals/uart0/n304               |                2 |
+|peripherals/spi0/n757                |                2 |
+|peripherals/spi0/n1282               |                2 |
+|i_cache/n3162                        |                2 |
+|cpu/n6746                            |                2 |
+|cpu/csr_file/n2775                   |                2 |
+|peripherals/watchdog0/n834           |                1 |
+|peripherals/watchdog0/n809           |                1 |
+|peripherals/watchdog0/n807           |                1 |
+|peripherals/uart0/n320               |                1 |
+|peripherals/uart0/n309               |                1 |
+|peripherals/uart0/n299               |                1 |
+|peripherals/system_gpio/n305         |                1 |
+|peripherals/system_config0/n211      |                1 |
+|peripherals/system_config0/n210      |                1 |
+|peripherals/system_config0/n208      |                1 |
+|peripherals/system_config0/n206      |                1 |
+|peripherals/spi0/spi_master_inst/n339|                1 |
+|peripherals/spi0/spi_master_inst/n334|                1 |
+|peripherals/spi0/spi_master_inst/n333|                1 |
+|peripherals/spi0/n763                |                1 |
+|peripherals/spi0/n758                |                1 |
+|peripherals/spi0/n1406               |                1 |
+|peripherals/spi0/n1200               |                1 |
+|peripherals/rv32_machine_timer/n1008 |                1 |
+|periph_bus_adapter/n452              |                1 |
+|main_ram/n428                        |                1 |
+|instr_ram/n418                       |                1 |
+|instr_ram/n415                       |                1 |
+|i_cache/n4748                        |                1 |
+|i_cache/n4444                        |                1 |
+|i_cache/n3631                        |                1 |
+|debug_uart_controller_inst/n64       |                1 |
+|cpu/n5515                            |                1 |
+|cpu/csr_file/n2773                   |                1 |
++-------------------------------------+------------------+
+
+### ### EFX_FF SR set/reset (end) ### ### ###
+
+### ### Memory Trimming Report ## ### ### 
+Memory instance 'cpu_rom/rom_word_array__D$12' Port WDATA is tied off because it is disabled.
+
+Memory instance 'cpu_rom/rom_word_array__D$2' Port WDATA is tied off because it is disabled.
+
+Memory instance 'cpu_rom/rom_word_array__D$b12' Port WDATA is tied off because it is disabled.
+
+Memory instance 'cpu_rom/rom_word_array__D$c12' Port WDATA is tied off because it is disabled.
+
+Memory instance 'cpu_rom/rom_word_array__D$d12' Port WDATA is tied off because it is disabled.
+
+Memory instance 'cpu_rom/rom_word_array__D$e12' Port WDATA is tied off because it is disabled.
+
+Memory instance 'cpu_rom/rom_word_array__D$f12' Port WDATA is tied off because it is disabled.
+
+Memory instance 'cpu_rom/rom_word_array__D$g12' Port WDATA is tied off because it is disabled.
+
+Memory instance 'cpu_rom/rom_word_array__D$h12' Port WDATA is tied off because it is disabled.
+
+Memory instance 'cpu_rom/rom_word_array__D$i12' Port WDATA is tied off because it is disabled.
+
+Memory instance 'cpu_rom/rom_word_array__D$j12' Port WDATA is tied off because it is disabled.
+
+Memory instance 'cpu_rom/rom_word_array__D$k12' Port WDATA is tied off because it is disabled.
+
+Memory instance 'cpu_rom/rom_word_array__D$l12' Port WDATA is tied off because it is disabled.
+
+Memory instance 'cpu_rom/rom_word_array__D$m12' Port WDATA is tied off because it is disabled.
+
+Memory instance 'cpu_rom/rom_word_array__D$n12' Port WDATA is tied off because it is disabled.
+
+Memory instance 'cpu_rom/rom_word_array__D$o1' Port WDATA is tied off because it is disabled.
+
+
+### ### Sequential Elements/Signals Trimming Report ### ### ### 
+'cpu/csr_file/machine_special_regs.mtvec.mode[1]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/rv32csr.sv:249) (optimized to 0)
+'cpu/irq_vector_pc[0]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/rv32cpu.sv:74) (optimized to 0)
+'cpu/csr_file/mei_armed' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/rv32csr.sv:60) (optimized to 0)
+'cpu/irq_vector_pc[1]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/rv32cpu.sv:74) (optimized to 0)
+'cpu/mult_pipe/stage1_regs.b_lo_reg[16]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/multiplier_pipeline.sv:45) (optimized to 0)
+'cpu/mult_pipe/stage1_regs.a_lo_reg[16]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/multiplier_pipeline.sv:45) (optimized to 0)
+'cpu/fetch_regs.shadow_mtvec[0]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/rv32cpu.sv:48) (optimized to 0)
+'cpu/fetch_regs.shadow_mtvec[1]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/rv32cpu.sv:48) (optimized to 0)
+'cpu/fetch_regs.branch_pred_pc[0]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/rv32cpu.sv:48) (optimized to 0)
+'cpu/fetch_regs.branch_res_pc[0]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/rv32cpu.sv:48) (optimized to 0)
+'peripherals/spi0/rx_buffer[8]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/spi_periph.sv:29) (optimized to 0)
+'peripherals/spi0/rx_buffer[9]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/spi_periph.sv:29) (optimized to 0)
+'peripherals/spi0/rx_buffer[10]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/spi_periph.sv:29) (optimized to 0)
+'peripherals/spi0/rx_buffer[11]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/spi_periph.sv:29) (optimized to 0)
+'peripherals/spi0/rx_buffer[12]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/spi_periph.sv:29) (optimized to 0)
+'peripherals/spi0/rx_buffer[13]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/spi_periph.sv:29) (optimized to 0)
+'peripherals/spi0/rx_buffer[14]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/spi_periph.sv:29) (optimized to 0)
+'peripherals/spi0/rx_buffer[15]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/spi_periph.sv:29) (optimized to 0)
+'peripherals/spi0/rx_buffer[16]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/spi_periph.sv:29) (optimized to 0)
+'peripherals/spi0/rx_buffer[17]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/spi_periph.sv:29) (optimized to 0)
+'peripherals/spi0/rx_buffer[18]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/spi_periph.sv:29) (optimized to 0)
+'peripherals/spi0/rx_buffer[19]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/spi_periph.sv:29) (optimized to 0)
+'peripherals/spi0/rx_buffer[20]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/spi_periph.sv:29) (optimized to 0)
+'peripherals/spi0/rx_buffer[21]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/spi_periph.sv:29) (optimized to 0)
+'peripherals/spi0/rx_buffer[22]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/spi_periph.sv:29) (optimized to 0)
+'peripherals/spi0/rx_buffer[23]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/spi_periph.sv:29) (optimized to 0)
+'peripherals/spi0/rx_buffer[24]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/spi_periph.sv:29) (optimized to 0)
+'peripherals/spi0/rx_buffer[25]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/spi_periph.sv:29) (optimized to 0)
+'peripherals/spi0/rx_buffer[26]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/spi_periph.sv:29) (optimized to 0)
+'peripherals/spi0/rx_buffer[27]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/spi_periph.sv:29) (optimized to 0)
+'peripherals/spi0/rx_buffer[28]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/spi_periph.sv:29) (optimized to 0)
+'peripherals/spi0/rx_buffer[29]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/spi_periph.sv:29) (optimized to 0)
+'peripherals/spi0/rx_buffer[30]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/spi_periph.sv:29) (optimized to 0)
+'peripherals/spi0/rx_buffer[31]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/spi_periph.sv:29) (optimized to 0)
+'peripherals/gpio_bus.rd_data[8]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:17) (optimized to 0)
+'peripherals/gpio_bus.rd_data[9]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:17) (optimized to 0)
+'peripherals/gpio_bus.rd_data[10]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:17) (optimized to 0)
+'peripherals/gpio_bus.rd_data[11]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:17) (optimized to 0)
+'peripherals/gpio_bus.rd_data[12]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:17) (optimized to 0)
+'peripherals/gpio_bus.rd_data[13]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:17) (optimized to 0)
+'peripherals/gpio_bus.rd_data[14]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:17) (optimized to 0)
+'peripherals/gpio_bus.rd_data[15]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:17) (optimized to 0)
+'peripherals/gpio_bus.rd_data[16]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:17) (optimized to 0)
+'peripherals/gpio_bus.rd_data[17]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:17) (optimized to 0)
+'peripherals/gpio_bus.rd_data[18]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:17) (optimized to 0)
+'peripherals/gpio_bus.rd_data[19]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:17) (optimized to 0)
+'peripherals/gpio_bus.rd_data[20]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:17) (optimized to 0)
+'peripherals/gpio_bus.rd_data[21]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:17) (optimized to 0)
+'peripherals/gpio_bus.rd_data[22]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:17) (optimized to 0)
+'peripherals/gpio_bus.rd_data[23]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:17) (optimized to 0)
+'peripherals/gpio_bus.rd_data[24]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:17) (optimized to 0)
+'peripherals/gpio_bus.rd_data[25]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:17) (optimized to 0)
+'peripherals/gpio_bus.rd_data[26]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:17) (optimized to 0)
+'peripherals/gpio_bus.rd_data[27]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:17) (optimized to 0)
+'peripherals/gpio_bus.rd_data[28]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:17) (optimized to 0)
+'peripherals/gpio_bus.rd_data[29]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:17) (optimized to 0)
+'peripherals/gpio_bus.rd_data[30]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:17) (optimized to 0)
+'peripherals/gpio_bus.rd_data[31]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:17) (optimized to 0)
+'main_ram/tag_pipe[0][0]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/banked_sram.sv:23) (optimized to 0)
+'cpu_rom/fetch_read[1].error' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/block_rom.sv:41) (optimized to 0)
+'cpu_rom/fetch_read[2].error' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/block_rom.sv:41) (optimized to 0)
+'rom_fetch.error' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:19) (optimized to 0)
+'debug_leds[2]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/system.sv:35) (optimized to 0)
+'peripherals/spi_bus.rd_data[8]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:17) (optimized to 0)
+'peripherals/spi_bus.rd_data[9]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:17) (optimized to 0)
+'peripherals/spi_bus.rd_data[10]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:17) (optimized to 0)
+'peripherals/spi_bus.rd_data[11]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:17) (optimized to 0)
+'peripherals/spi_bus.rd_data[12]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:17) (optimized to 0)
+'peripherals/spi_bus.rd_data[13]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:17) (optimized to 0)
+'peripherals/spi_bus.rd_data[14]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:17) (optimized to 0)
+'peripherals/spi_bus.rd_data[15]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:17) (optimized to 0)
+'peripherals/spi_bus.rd_data[16]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:17) (optimized to 0)
+'peripherals/spi_bus.rd_data[17]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:17) (optimized to 0)
+'peripherals/spi_bus.rd_data[18]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:17) (optimized to 0)
+'peripherals/spi_bus.rd_data[19]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:17) (optimized to 0)
+'peripherals/spi_bus.rd_data[20]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:17) (optimized to 0)
+'peripherals/spi_bus.rd_data[21]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:17) (optimized to 0)
+'peripherals/spi_bus.rd_data[22]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:17) (optimized to 0)
+'peripherals/spi_bus.rd_data[23]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:17) (optimized to 0)
+'peripherals/spi_bus.rd_data[24]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:17) (optimized to 0)
+'peripherals/spi_bus.rd_data[25]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:17) (optimized to 0)
+'peripherals/spi_bus.rd_data[26]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:17) (optimized to 0)
+'peripherals/spi_bus.rd_data[27]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:17) (optimized to 0)
+'peripherals/spi_bus.rd_data[28]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:17) (optimized to 0)
+'peripherals/spi_bus.rd_data[29]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:17) (optimized to 0)
+'peripherals/spi_bus.rd_data[30]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:17) (optimized to 0)
+'peripherals/spi_bus.rd_data[31]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:17) (optimized to 0)
+'main_ram/tag_pipe[1][0]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/banked_sram.sv:23) (optimized to 0)
+'main_ram/tag_pipe[2][0]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/banked_sram.sv:23) (optimized to 0)
+'main_ram/tag_pipe[3][0]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/banked_sram.sv:23) (optimized to 0)
+'main_ram/tag_pipe[4][0]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/banked_sram.sv:23) (optimized to 0)
+'instr_ram/gen_one_bank.u_storage/gen_child[2].child.addr[3]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'cpu/decode_pipe.wb_ctrl.csr_address[4]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/rv32cpu.sv:431) (merged to equivalence)
+'cpu/execute_regs.wb_ctrl.csr_address[4]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/rv32cpu.sv:50) (merged to equivalence)
+'cpu/decode_pipe.wb_ctrl.csr_address[3]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/rv32cpu.sv:431) (merged to equivalence)
+'cpu/execute_regs.wb_ctrl.csr_address[3]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/rv32cpu.sv:50) (merged to equivalence)
+'cpu/decode_pipe.wb_ctrl.csr_address[2]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/rv32cpu.sv:431) (merged to equivalence)
+'cpu/execute_regs.wb_ctrl.csr_address[2]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/rv32cpu.sv:50) (merged to equivalence)
+'cpu/decode_pipe.wb_ctrl.csr_address[1]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/rv32cpu.sv:431) (merged to equivalence)
+'cpu/execute_regs.wb_ctrl.csr_address[1]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/rv32cpu.sv:50) (merged to equivalence)
+'cpu/decode_pipe.wb_ctrl.csr_address[0]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/rv32cpu.sv:431) (merged to equivalence)
+'cpu/execute_regs.wb_ctrl.csr_address[0]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/rv32cpu.sv:50) (merged to equivalence)
+'cpu/csr_file/ext_irq_selected_comb[1]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/rv32csr.sv:52) (merged to equivalence)
+'cpu/csr_file/ext_irq_selected_comb[2]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/rv32csr.sv:52) (merged to equivalence)
+'cpu/csr_file/ext_irq_selected_comb[3]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/rv32csr.sv:52) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[1].child.addr[2]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[1].child.addr[3]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[1].child.addr[4]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[1].child.addr[5]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[1].child.addr[6]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[1].child.addr[7]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[1].child.addr[8]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[1].child.addr[9]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[1].child.addr[10]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[1].child.addr[11]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[1].child.addr[12]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[1].child.wr_data[2]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[1].child.wr_data[3]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[0].child.addr[2]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[0].child.addr[3]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[0].child.addr[4]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[0].child.addr[5]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[0].child.addr[6]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[0].child.addr[7]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[0].child.addr[8]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[0].child.addr[9]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[0].child.addr[10]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[0].child.addr[11]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[0].child.addr[12]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[0].child.wr_data[2]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[0].child.wr_data[3]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[3].child.addr[8]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[3].child.addr[9]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[3].child.addr[10]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[3].child.addr[11]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[3].child.addr[12]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[2].child.wr_data[8]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[1].child.wr_data[8]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[1].child.wr_data[9]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[0].child.wr_data[8]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[0].child.wr_data[9]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[2].child.wr_data[10]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[1].child.wr_data[10]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[1].child.wr_data[11]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[0].child.wr_data[10]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[0].child.wr_data[11]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].child.addr[14]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/sel_pipe[0][1]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/ram_bank.sv:23) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/sel_pipe[1][1]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/ram_bank.sv:23) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].child.addr[13]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/sel_pipe[0][0]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/ram_bank.sv:23) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/sel_pipe[1][0]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/ram_bank.sv:23) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].child.wr_strobe[3]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:11) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].child.wr_strobe[2]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:11) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].child.wr_strobe[1]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:11) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].child.wr_strobe[0]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:11) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].child.addr[2]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].child.addr[3]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].child.addr[4]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].child.addr[5]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].child.addr[6]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].child.addr[7]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].child.addr[8]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].child.addr[9]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].child.addr[10]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].child.addr[11]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].child.addr[12]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].child.wr_data[10]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].child.wr_data[11]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].child.addr[2]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].child.addr[3]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].child.addr[4]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].child.addr[5]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].child.addr[6]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].child.addr[7]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].child.addr[8]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].child.addr[9]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].child.addr[10]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].child.addr[11]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].child.addr[12]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].child.wr_data[10]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].child.wr_data[11]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].child.addr[2]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].child.addr[3]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].child.addr[4]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].child.addr[5]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].child.addr[6]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].child.addr[7]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].child.addr[8]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].child.addr[9]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].child.addr[10]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].child.addr[11]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].child.addr[12]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].child.wr_data[10]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].child.wr_data[11]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].child.addr[2]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].child.addr[2]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].child.addr[3]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].child.addr[3]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].child.addr[4]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].child.addr[4]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].child.addr[5]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].child.addr[5]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].child.addr[6]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].child.addr[6]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].child.addr[7]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].child.addr[7]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].child.addr[8]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].child.addr[8]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].child.addr[9]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].child.addr[9]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].child.addr[10]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].child.addr[10]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].child.addr[11]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].child.addr[11]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].child.addr[12]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].child.addr[12]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].child.wr_data[10]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].child.wr_data[10]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].child.wr_data[11]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].child.wr_data[11]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].child.addr[2]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].child.addr[3]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].child.addr[4]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].child.addr[5]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].child.addr[6]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].child.addr[7]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].child.addr[8]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].child.addr[9]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].child.addr[10]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].child.addr[11]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].child.addr[12]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].child.wr_data[10]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].child.wr_data[11]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].child.addr[2]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].child.addr[3]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].child.addr[4]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].child.addr[5]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].child.addr[6]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].child.addr[7]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].child.addr[8]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].child.addr[9]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].child.addr[10]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].child.addr[11]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].child.addr[12]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].child.wr_data[10]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].child.wr_data[11]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].child.addr[2]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].child.addr[3]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].child.addr[4]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].child.addr[5]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].child.addr[6]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].child.addr[7]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].child.addr[8]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].child.addr[9]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].child.addr[10]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].child.addr[11]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].child.addr[12]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].child.wr_data[10]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].child.wr_data[11]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[2].child.wr_data[12]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[2].child.wr_data[13]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[1].child.wr_data[12]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[1].child.wr_data[13]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[0].child.wr_data[12]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[0].child.wr_data[13]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].child.wr_data[12]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].child.wr_data[13]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].child.wr_data[12]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].child.wr_data[13]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].child.wr_data[12]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].child.wr_data[13]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].child.wr_data[12]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].child.wr_data[12]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].child.wr_data[13]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].child.wr_data[13]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].child.wr_data[12]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].child.wr_data[13]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].child.wr_data[12]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].child.wr_data[13]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].child.wr_data[12]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].child.wr_data[13]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[1].child.wr_data[18]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[1].child.wr_data[19]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[0].child.wr_data[18]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[0].child.wr_data[19]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].child.wr_data[18]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].child.wr_data[19]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].child.wr_data[18]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].child.wr_data[19]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].child.wr_data[18]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].child.wr_data[19]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].child.wr_data[18]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].child.wr_data[18]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].child.wr_data[19]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].child.wr_data[19]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].child.wr_data[18]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].child.wr_data[19]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].child.wr_data[18]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].child.wr_data[19]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].child.wr_data[18]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].child.wr_data[19]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[3].child.wr_data[18]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[3].child.wr_data[19]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[1].child.wr_data[16]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[1].child.wr_data[17]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[0].child.wr_data[16]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[0].child.wr_data[17]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].child.wr_data[16]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].child.wr_data[17]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].child.wr_data[16]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].child.wr_data[17]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].child.wr_data[16]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].child.wr_data[17]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].child.wr_data[16]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].child.wr_data[16]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].child.wr_data[17]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].child.wr_data[17]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].child.wr_data[16]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].child.wr_data[17]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].child.wr_data[16]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].child.wr_data[17]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].child.wr_data[16]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].child.wr_data[17]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[3].child.wr_data[16]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[3].child.wr_data[17]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[1].child.wr_data[24]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[1].child.wr_data[25]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[0].child.wr_data[24]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[0].child.wr_data[25]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].child.wr_data[24]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].child.wr_data[25]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].child.wr_data[24]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].child.wr_data[25]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].child.wr_data[24]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].child.wr_data[25]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].child.wr_data[24]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].child.wr_data[24]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].child.wr_data[25]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].child.wr_data[25]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].child.wr_data[24]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].child.wr_data[25]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].child.wr_data[24]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].child.wr_data[25]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].child.wr_data[24]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].child.wr_data[25]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[3].child.wr_data[24]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[3].child.wr_data[25]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[3].child.wr_data[11]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[1].child.wr_data[26]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[1].child.wr_data[27]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[0].child.wr_data[26]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[0].child.wr_data[27]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].child.wr_data[26]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].child.wr_data[27]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].child.wr_data[26]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].child.wr_data[27]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].child.wr_data[26]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].child.wr_data[27]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].child.wr_data[26]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].child.wr_data[26]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].child.wr_data[27]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].child.wr_data[27]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].child.wr_data[26]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].child.wr_data[27]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].child.wr_data[26]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].child.wr_data[27]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].child.wr_data[26]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].child.wr_data[27]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[3].child.wr_data[26]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[3].child.wr_data[27]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].child.wr_data[8]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].child.wr_data[9]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].child.wr_data[8]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].child.wr_data[9]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].child.wr_data[8]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].child.wr_data[9]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].child.wr_data[8]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].child.wr_data[8]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].child.wr_data[9]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].child.wr_data[9]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].child.wr_data[8]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].child.wr_data[9]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].child.wr_data[8]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].child.wr_data[9]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].child.wr_data[8]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].child.wr_data[9]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[3].child.wr_data[9]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[2].child.wr_data[28]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[2].child.wr_data[29]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[1].child.wr_data[28]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[1].child.wr_data[29]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[0].child.wr_data[28]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[0].child.wr_data[29]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].child.wr_data[28]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].child.wr_data[29]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].child.wr_data[28]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].child.wr_data[29]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].child.wr_data[28]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].child.wr_data[29]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].child.wr_data[28]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].child.wr_data[28]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].child.wr_data[29]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].child.wr_data[29]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].child.wr_data[28]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].child.wr_data[29]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].child.wr_data[28]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].child.wr_data[29]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].child.wr_data[28]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].child.wr_data[29]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[1].child.wr_data[20]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[1].child.wr_data[21]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[0].child.wr_data[20]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[0].child.wr_data[21]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].child.wr_data[20]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].child.wr_data[21]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].child.wr_data[20]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].child.wr_data[21]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].child.wr_data[20]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].child.wr_data[21]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].child.wr_data[20]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].child.wr_data[20]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].child.wr_data[21]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].child.wr_data[21]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].child.wr_data[20]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].child.wr_data[21]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].child.wr_data[20]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].child.wr_data[21]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].child.wr_data[20]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].child.wr_data[21]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[3].child.wr_data[20]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[3].child.wr_data[21]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[2].child.wr_data[30]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[2].child.wr_data[31]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[1].child.wr_data[30]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[1].child.wr_data[31]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[0].child.wr_data[30]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[0].child.wr_data[31]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].child.wr_data[30]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].child.wr_data[31]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].child.wr_data[30]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].child.wr_data[31]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].child.wr_data[30]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].child.wr_data[31]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].child.wr_data[30]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].child.wr_data[30]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].child.wr_data[31]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].child.wr_data[31]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].child.wr_data[30]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].child.wr_data[31]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].child.wr_data[30]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].child.wr_data[31]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].child.wr_data[30]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].child.wr_data[31]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[1].child.wr_data[22]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[1].child.wr_data[23]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[0].child.wr_data[22]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[0].child.wr_data[23]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].child.wr_data[22]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].child.wr_data[23]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].child.wr_data[22]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].child.wr_data[23]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].child.wr_data[22]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].child.wr_data[23]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].child.wr_data[22]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].child.wr_data[22]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].child.wr_data[23]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].child.wr_data[23]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].child.wr_data[22]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].child.wr_data[23]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].child.wr_data[22]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].child.wr_data[23]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].child.wr_data[22]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].child.wr_data[23]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[3].child.wr_data[22]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[3].child.wr_data[23]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].child.wr_data[2]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].child.wr_data[3]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].child.wr_data[2]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].child.wr_data[3]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].child.wr_data[2]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].child.wr_data[3]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].child.wr_data[2]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].child.wr_data[2]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].child.wr_data[3]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].child.wr_data[3]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].child.wr_data[2]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].child.wr_data[3]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].child.wr_data[2]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].child.wr_data[3]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].child.wr_data[2]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].child.wr_data[3]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'peripherals/system_gpio/idle' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/gpio.sv:53) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[1].child.wr_data[6]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[1].child.wr_data[7]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[0].child.wr_data[6]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[0].child.wr_data[7]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].child.wr_data[6]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].child.wr_data[7]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].child.wr_data[6]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].child.wr_data[7]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].child.wr_data[6]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].child.wr_data[7]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].child.wr_data[6]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].child.wr_data[6]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].child.wr_data[7]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].child.wr_data[7]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].child.wr_data[6]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].child.wr_data[7]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].child.wr_data[6]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].child.wr_data[7]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].child.wr_data[6]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].child.wr_data[7]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[3].child.addr[7]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[3].child.wr_data[6]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[3].child.wr_data[7]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[2].child.wr_data[14]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[2].child.wr_data[15]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[1].child.wr_data[14]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[1].child.wr_data[15]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[0].child.wr_data[14]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[0].child.wr_data[15]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].child.wr_data[14]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].child.wr_data[15]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].child.wr_data[14]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].child.wr_data[15]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].child.wr_data[14]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].child.wr_data[15]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].child.wr_data[14]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].child.wr_data[14]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].child.wr_data[15]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].child.wr_data[15]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].child.wr_data[14]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].child.wr_data[15]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].child.wr_data[14]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].child.wr_data[15]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].child.wr_data[14]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].child.wr_data[15]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[2].child.addr[6]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[1].child.wr_data[4]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[1].child.wr_data[5]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[0].child.wr_data[4]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[0].child.wr_data[5]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].child.wr_data[4]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].child.wr_data[5]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].child.wr_data[4]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].child.wr_data[5]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].child.wr_data[4]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].child.wr_data[5]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].child.wr_data[4]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].child.wr_data[4]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].child.wr_data[5]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].child.wr_data[5]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].child.wr_data[4]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].child.wr_data[5]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].child.wr_data[4]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].child.wr_data[5]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].child.wr_data[4]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].child.wr_data[5]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[3].child.addr[5]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[3].child.wr_data[4]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[3].child.wr_data[5]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[3].child.addr[4]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[3].child.wr_data[2]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[3].child.wr_data[3]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[3].child.addr[2]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:13) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[2].child.wr_data[0]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[2].child.wr_data[1]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[1].child.wr_data[0]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[1].child.wr_data[1]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[0].child.wr_data[0]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'instr_ram/gen_one_bank.u_storage/gen_child[0].child.wr_data[1]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].child.wr_data[0]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].child.wr_data[1]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].child.wr_data[0]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].child.wr_data[1]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].child.wr_data[0]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].child.wr_data[1]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].child.wr_data[0]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].child.wr_data[0]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].child.wr_data[1]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].child.wr_data[1]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].child.wr_data[0]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].child.wr_data[1]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].child.wr_data[0]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].child.wr_data[1]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].child.wr_data[0]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].child.wr_data[1]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/bus_interface.sv:12) (merged to equivalence)
+'cpu/decode_pipe.wb_ctrl.csr_address[10]' (/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/rv32cpu.sv:431) (merged to equivalence)
+
+### ### Module Resource Usage Distribution Estimates (begin) ### ###
+
+**Note: some resources maybe grouped under different hierarchy due to optimization and LUT mapping
+
+Module                                                              FFs      ADDs       LUTs      RAMs DSP/MULTs
+------------------------------------------------------------        ---      ----       ----      ---- ---------
+system:system                                                   5174(5)    419(0)   6384(67)    226(0)      4(0)
+ +reset_controller:reset_control                                   5(5)      0(0)       3(3)      0(0)      0(0)
+ +debug_uart_controller_inst:debug_uart_controller               85(10)      9(0)      61(4)      0(0)      0(0)
+  +uart_inst:uart                                                75(75)      9(9)     57(57)      0(0)      0(0)
+ +cpu_rom:block_rom(ADDR_MSB=12,NUM_PIPE_STAGES=32'b011,b...     68(68)      0(0)       1(1)    16(16)      0(0)
+ +instr_ram:banked_sram(ADDR_MSB=14,UNITS_PER_BANK=4,bus_...     104(7)      0(0)    145(54)     64(0)      0(0)
+  +gen_one_bank.u_storage:ram_bank(ADDR_MSB=14,NUM_CHILDR...     97(89)      0(0)     91(74)     64(0)      0(0)
+   +gen_child[0].gen_unit.u_ram:ram_unit(bus=bus_slave_in...       2(2)      0(0)       4(4)    16(16)      0(0)
+   +gen_child[1].gen_unit.u_ram:ram_unit(bus=bus_slave_in...       2(2)      0(0)       5(5)    16(16)      0(0)
+   +gen_child[2].gen_unit.u_ram:ram_unit(bus=bus_slave_in...       2(2)      0(0)       4(4)    16(16)      0(0)
+   +gen_child[3].gen_unit.u_ram:ram_unit(bus=bus_slave_in...       2(2)      0(0)       4(4)    16(16)      0(0)
+ +main_ram:banked_sram(NUM_BANKS=2,UNITS_PER_BANK=4,bus_l...     238(6)      0(0)     218(5)    128(0)      0(0)
+  +gen_nested.u_storage:ram_bank(NUM_CHILDREN=2,CHILDREN_...    232(89)      0(0)    213(36)    128(0)      0(0)
+   +gen_child[0].gen_bank.u_bank:ram_bank(ADDR_MSB=14,NUM...     46(38)      0(0)     89(72)     64(0)      0(0)
+    +gen_child[0].gen_unit.u_ram:ram_unit(bus=bus_slave_i...       2(2)      0(0)       4(4)    16(16)      0(0)
+    +gen_child[1].gen_unit.u_ram:ram_unit(bus=bus_slave_i...       2(2)      0(0)       5(5)    16(16)      0(0)
+    +gen_child[2].gen_unit.u_ram:ram_unit(bus=bus_slave_i...       2(2)      0(0)       4(4)    16(16)      0(0)
+    +gen_child[3].gen_unit.u_ram:ram_unit(bus=bus_slave_i...       2(2)      0(0)       4(4)    16(16)      0(0)
+   +gen_child[1].gen_bank.u_bank:ram_bank(ADDR_MSB=14,NUM...     97(89)      0(0)     88(72)     64(0)      0(0)
+    +gen_child[0].gen_unit.u_ram:ram_unit(bus=bus_slave_i...       2(2)      0(0)       4(4)    16(16)      0(0)
+    +gen_child[1].gen_unit.u_ram:ram_unit(bus=bus_slave_i...       2(2)      0(0)       4(4)    16(16)      0(0)
+    +gen_child[2].gen_unit.u_ram:ram_unit(bus=bus_slave_i...       2(2)      0(0)       4(4)    16(16)      0(0)
+    +gen_child[3].gen_unit.u_ram:ram_unit(bus=bus_slave_i...       2(2)      0(0)       4(4)    16(16)      0(0)
+ +periph_bus_adapter:bus_adapter(ADDR_MSB=10,bus_in=bus_s...     82(82)      0(0)       6(6)      0(0)      0(0)
+ +peripherals:system_peripherals(ADDR_MSB=10,bus=bus_slav...     471(0)    100(0)   665(157)      1(0)      0(0)
+  +rv32_machine_timer:rv32_machine_timers(bus=bus_slave_i...   148(148)    55(55)   177(177)      0(0)      0(0)
+  +system_gpio:gpio(bus=bus_slave_interface(ADDR_MSB=7)_s...     19(19)      0(0)       9(9)      0(0)      0(0)
+  +uart0:uart_periph(bus=bus_slave_interface(ADDR_MSB=7)_...    105(28)      6(0)    101(29)      1(0)      0(0)
+   +rx_fifo:queue(DEPTH=16)                                      13(13)      6(6)     22(22)      1(1)      0(0)
+   +uart_component:uart                                          64(64)      0(0)     50(50)      0(0)      0(0)
+  +watchdog0:watchdog_peripheral(bus=bus_slave_interface(...   105(105)    30(30)   134(134)      0(0)      0(0)
+  +spi0:spi_periph(bus=bus_slave_interface(ADDR_MSB=7)_sl...     82(36)      9(0)     69(40)      0(0)      0(0)
+   +spi_master_inst:spi_master                                   46(46)      9(9)     29(29)      0(0)      0(0)
+  +system_config0:system_config(bus=bus_slave_interface(A...     12(12)      0(0)     18(18)      0(0)      0(0)
+ +rq_region_queue:queue(WIDTH=4,DEPTH=8)                         42(42)      0(0)     22(22)      0(0)      0(0)
+ +cpu:rv32cpu(USE_BRAM_DECODER=1'b0)                           884(608)  281(126) 2094(1816)      4(4)      4(0)
+  +csr_file:rv32_special_regs                                  172(172)    55(55)   183(183)      0(0)      0(0)
+  +decode_logic:rv32_decoder                                       0(0)      0(0)     93(93)      0(0)      0(0)
+  +mult_pipe:multiplier_pipeline                               104(104)  100(100)       2(2)      0(0)      4(4)
+ +i_cache:instruction_cache                                  3190(3134)    29(29) 3102(3025)     13(8)      0(0)
+  +instruction_queue:queue(WIDTH=65,DEPTH=8)                     50(50)      0(0)     43(43)      3(3)      0(0)
+  +pending_address_queue:queue(WIDTH=34,DEPTH=8)                   6(6)      0(0)     34(34)      2(2)      0(0)
+
+### ### Module Resource Usage Distribution Estimates (end) ### ###
+
+
+### ### DSP Usage Report (begin) ### ### ### 
+
+ No DSP in design
+
+### ### Clock Load Distribution Report (begin) ### ###
+
++------+----------+------------+----------------+
+|Clock |Flip-Flops|Memory Ports|Multipliers/DSPs|
++------+----------+------------+----------------+
+|clk_in|     5174 |        436 |              4 |
++------+----------+------------+----------------+
+
+### ### Clock Load Distribution Report (end) ### ###
+
+### ### Memory Mapping Report (begin) ### ### ###
+
+1. peripherals/uart0/rx_fifo/array(/home/ofdouglas/Design/tinkering/FPGA/rtl/queue.sv:30) (*):
+	EFX_RAM_5K: peripherals/uart0/rx_fifo/array (*)
+
+2. main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[3].gen_unit.u_ram/sram_word_array(/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/ram_unit.sv:12) (*):
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[3].gen_unit.u_ram/sram_word_array__D$2b12 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[3].gen_unit.u_ram/sram_word_array__D$212 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[3].gen_unit.u_ram/sram_word_array__D$1b2 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[3].gen_unit.u_ram/sram_word_array__D$c12 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[3].gen_unit.u_ram/sram_word_array__D$b12b12 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[3].gen_unit.u_ram/sram_word_array__D$b1212 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[3].gen_unit.u_ram/sram_word_array__D$b2 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[3].gen_unit.u_ram/sram_word_array__D$12b12 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[3].gen_unit.u_ram/sram_word_array__D$e12 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[3].gen_unit.u_ram/sram_word_array__D$d12 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[3].gen_unit.u_ram/sram_word_array__D$b1b2 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[3].gen_unit.u_ram/sram_word_array__D$1212 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[3].gen_unit.u_ram/sram_word_array__D$f1 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[3].gen_unit.u_ram/sram_word_array__D$b12c1 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[3].gen_unit.u_ram/sram_word_array__D$12c1 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[3].gen_unit.u_ram/sram_word_array__D$2c1 (*)
+
+3. main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].gen_unit.u_ram/sram_word_array(/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/ram_unit.sv:12) (*):
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].gen_unit.u_ram/sram_word_array__D$2b12 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].gen_unit.u_ram/sram_word_array__D$212 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].gen_unit.u_ram/sram_word_array__D$1b2 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].gen_unit.u_ram/sram_word_array__D$c12 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].gen_unit.u_ram/sram_word_array__D$b12b12 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].gen_unit.u_ram/sram_word_array__D$b1212 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].gen_unit.u_ram/sram_word_array__D$b2 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].gen_unit.u_ram/sram_word_array__D$12b12 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].gen_unit.u_ram/sram_word_array__D$e12 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].gen_unit.u_ram/sram_word_array__D$d12 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].gen_unit.u_ram/sram_word_array__D$b1b2 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].gen_unit.u_ram/sram_word_array__D$1212 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].gen_unit.u_ram/sram_word_array__D$f1 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].gen_unit.u_ram/sram_word_array__D$b12c1 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].gen_unit.u_ram/sram_word_array__D$12c1 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].gen_unit.u_ram/sram_word_array__D$2c1 (*)
+
+4. main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].gen_unit.u_ram/sram_word_array(/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/ram_unit.sv:12) (*):
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].gen_unit.u_ram/sram_word_array__D$2b12 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].gen_unit.u_ram/sram_word_array__D$212 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].gen_unit.u_ram/sram_word_array__D$1b2 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].gen_unit.u_ram/sram_word_array__D$c12 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].gen_unit.u_ram/sram_word_array__D$b12b12 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].gen_unit.u_ram/sram_word_array__D$b1212 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].gen_unit.u_ram/sram_word_array__D$b2 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].gen_unit.u_ram/sram_word_array__D$12b12 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].gen_unit.u_ram/sram_word_array__D$e12 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].gen_unit.u_ram/sram_word_array__D$d12 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].gen_unit.u_ram/sram_word_array__D$b1b2 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].gen_unit.u_ram/sram_word_array__D$1212 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].gen_unit.u_ram/sram_word_array__D$f1 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].gen_unit.u_ram/sram_word_array__D$b12c1 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].gen_unit.u_ram/sram_word_array__D$12c1 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].gen_unit.u_ram/sram_word_array__D$2c1 (*)
+
+5. main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].gen_unit.u_ram/sram_word_array(/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/ram_unit.sv:12) (*):
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].gen_unit.u_ram/sram_word_array__D$1212 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].gen_unit.u_ram/sram_word_array__D$b2 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].gen_unit.u_ram/sram_word_array__D$b1212 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].gen_unit.u_ram/sram_word_array__D$d12 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].gen_unit.u_ram/sram_word_array__D$212 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].gen_unit.u_ram/sram_word_array__D$b12b12 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].gen_unit.u_ram/sram_word_array__D$c12 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].gen_unit.u_ram/sram_word_array__D$1b2 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].gen_unit.u_ram/sram_word_array__D$e12 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].gen_unit.u_ram/sram_word_array__D$2b12 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].gen_unit.u_ram/sram_word_array__D$12c1 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].gen_unit.u_ram/sram_word_array__D$b12c1 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].gen_unit.u_ram/sram_word_array__D$f1 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].gen_unit.u_ram/sram_word_array__D$b1b2 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].gen_unit.u_ram/sram_word_array__D$12b12 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].gen_unit.u_ram/sram_word_array__D$2c1 (*)
+
+6. main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].gen_unit.u_ram/sram_word_array(/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/ram_unit.sv:12) (*):
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].gen_unit.u_ram/sram_word_array__D$2b12 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].gen_unit.u_ram/sram_word_array__D$212 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].gen_unit.u_ram/sram_word_array__D$1b2 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].gen_unit.u_ram/sram_word_array__D$c12 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].gen_unit.u_ram/sram_word_array__D$b12b12 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].gen_unit.u_ram/sram_word_array__D$b1212 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].gen_unit.u_ram/sram_word_array__D$b2 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].gen_unit.u_ram/sram_word_array__D$12b12 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].gen_unit.u_ram/sram_word_array__D$e12 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].gen_unit.u_ram/sram_word_array__D$d12 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].gen_unit.u_ram/sram_word_array__D$b1b2 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].gen_unit.u_ram/sram_word_array__D$1212 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].gen_unit.u_ram/sram_word_array__D$f1 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].gen_unit.u_ram/sram_word_array__D$b12c1 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].gen_unit.u_ram/sram_word_array__D$12c1 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].gen_unit.u_ram/sram_word_array__D$2c1 (*)
+
+7. main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].gen_unit.u_ram/sram_word_array(/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/ram_unit.sv:12) (*):
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].gen_unit.u_ram/sram_word_array__D$2b12 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].gen_unit.u_ram/sram_word_array__D$212 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].gen_unit.u_ram/sram_word_array__D$1b2 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].gen_unit.u_ram/sram_word_array__D$c12 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].gen_unit.u_ram/sram_word_array__D$b12b12 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].gen_unit.u_ram/sram_word_array__D$b1212 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].gen_unit.u_ram/sram_word_array__D$b2 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].gen_unit.u_ram/sram_word_array__D$12b12 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].gen_unit.u_ram/sram_word_array__D$e12 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].gen_unit.u_ram/sram_word_array__D$d12 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].gen_unit.u_ram/sram_word_array__D$b1b2 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].gen_unit.u_ram/sram_word_array__D$1212 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].gen_unit.u_ram/sram_word_array__D$f1 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].gen_unit.u_ram/sram_word_array__D$b12c1 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].gen_unit.u_ram/sram_word_array__D$12c1 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].gen_unit.u_ram/sram_word_array__D$2c1 (*)
+
+8. main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].gen_unit.u_ram/sram_word_array(/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/ram_unit.sv:12) (*):
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].gen_unit.u_ram/sram_word_array__D$2b12 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].gen_unit.u_ram/sram_word_array__D$212 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].gen_unit.u_ram/sram_word_array__D$1b2 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].gen_unit.u_ram/sram_word_array__D$c12 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].gen_unit.u_ram/sram_word_array__D$b12b12 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].gen_unit.u_ram/sram_word_array__D$b1212 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].gen_unit.u_ram/sram_word_array__D$b2 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].gen_unit.u_ram/sram_word_array__D$12b12 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].gen_unit.u_ram/sram_word_array__D$e12 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].gen_unit.u_ram/sram_word_array__D$d12 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].gen_unit.u_ram/sram_word_array__D$b1b2 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].gen_unit.u_ram/sram_word_array__D$1212 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].gen_unit.u_ram/sram_word_array__D$f1 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].gen_unit.u_ram/sram_word_array__D$b12c1 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].gen_unit.u_ram/sram_word_array__D$12c1 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].gen_unit.u_ram/sram_word_array__D$2c1 (*)
+
+9. main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].gen_unit.u_ram/sram_word_array(/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/ram_unit.sv:12) (*):
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].gen_unit.u_ram/sram_word_array__D$b1212 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].gen_unit.u_ram/sram_word_array__D$b2 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].gen_unit.u_ram/sram_word_array__D$1212 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].gen_unit.u_ram/sram_word_array__D$d12 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].gen_unit.u_ram/sram_word_array__D$212 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].gen_unit.u_ram/sram_word_array__D$b12b12 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].gen_unit.u_ram/sram_word_array__D$c12 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].gen_unit.u_ram/sram_word_array__D$1b2 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].gen_unit.u_ram/sram_word_array__D$e12 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].gen_unit.u_ram/sram_word_array__D$2b12 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].gen_unit.u_ram/sram_word_array__D$12c1 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].gen_unit.u_ram/sram_word_array__D$b12c1 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].gen_unit.u_ram/sram_word_array__D$f1 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].gen_unit.u_ram/sram_word_array__D$b1b2 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].gen_unit.u_ram/sram_word_array__D$12b12 (*)
+	EFX_RAM_5K: main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].gen_unit.u_ram/sram_word_array__D$2c1 (*)
+
+10. instr_ram/gen_one_bank.u_storage/gen_child[3].gen_unit.u_ram/sram_word_array(/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/ram_unit.sv:12) (*):
+	EFX_RAM_5K: instr_ram/gen_one_bank.u_storage/gen_child[3].gen_unit.u_ram/sram_word_array__D$2b12 (*)
+	EFX_RAM_5K: instr_ram/gen_one_bank.u_storage/gen_child[3].gen_unit.u_ram/sram_word_array__D$212 (*)
+	EFX_RAM_5K: instr_ram/gen_one_bank.u_storage/gen_child[3].gen_unit.u_ram/sram_word_array__D$1b2 (*)
+	EFX_RAM_5K: instr_ram/gen_one_bank.u_storage/gen_child[3].gen_unit.u_ram/sram_word_array__D$c12 (*)
+	EFX_RAM_5K: instr_ram/gen_one_bank.u_storage/gen_child[3].gen_unit.u_ram/sram_word_array__D$b12b12 (*)
+	EFX_RAM_5K: instr_ram/gen_one_bank.u_storage/gen_child[3].gen_unit.u_ram/sram_word_array__D$b1212 (*)
+	EFX_RAM_5K: instr_ram/gen_one_bank.u_storage/gen_child[3].gen_unit.u_ram/sram_word_array__D$b2 (*)
+	EFX_RAM_5K: instr_ram/gen_one_bank.u_storage/gen_child[3].gen_unit.u_ram/sram_word_array__D$12b12 (*)
+	EFX_RAM_5K: instr_ram/gen_one_bank.u_storage/gen_child[3].gen_unit.u_ram/sram_word_array__D$e12 (*)
+	EFX_RAM_5K: instr_ram/gen_one_bank.u_storage/gen_child[3].gen_unit.u_ram/sram_word_array__D$d12 (*)
+	EFX_RAM_5K: instr_ram/gen_one_bank.u_storage/gen_child[3].gen_unit.u_ram/sram_word_array__D$b1b2 (*)
+	EFX_RAM_5K: instr_ram/gen_one_bank.u_storage/gen_child[3].gen_unit.u_ram/sram_word_array__D$1212 (*)
+	EFX_RAM_5K: instr_ram/gen_one_bank.u_storage/gen_child[3].gen_unit.u_ram/sram_word_array__D$f1 (*)
+	EFX_RAM_5K: instr_ram/gen_one_bank.u_storage/gen_child[3].gen_unit.u_ram/sram_word_array__D$b12c1 (*)
+	EFX_RAM_5K: instr_ram/gen_one_bank.u_storage/gen_child[3].gen_unit.u_ram/sram_word_array__D$12c1 (*)
+	EFX_RAM_5K: instr_ram/gen_one_bank.u_storage/gen_child[3].gen_unit.u_ram/sram_word_array__D$2c1 (*)
+
+11. instr_ram/gen_one_bank.u_storage/gen_child[2].gen_unit.u_ram/sram_word_array(/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/ram_unit.sv:12) (*):
+	EFX_RAM_5K: instr_ram/gen_one_bank.u_storage/gen_child[2].gen_unit.u_ram/sram_word_array__D$2b12 (*)
+	EFX_RAM_5K: instr_ram/gen_one_bank.u_storage/gen_child[2].gen_unit.u_ram/sram_word_array__D$212 (*)
+	EFX_RAM_5K: instr_ram/gen_one_bank.u_storage/gen_child[2].gen_unit.u_ram/sram_word_array__D$1b2 (*)
+	EFX_RAM_5K: instr_ram/gen_one_bank.u_storage/gen_child[2].gen_unit.u_ram/sram_word_array__D$c12 (*)
+	EFX_RAM_5K: instr_ram/gen_one_bank.u_storage/gen_child[2].gen_unit.u_ram/sram_word_array__D$b12b12 (*)
+	EFX_RAM_5K: instr_ram/gen_one_bank.u_storage/gen_child[2].gen_unit.u_ram/sram_word_array__D$b1212 (*)
+	EFX_RAM_5K: instr_ram/gen_one_bank.u_storage/gen_child[2].gen_unit.u_ram/sram_word_array__D$b2 (*)
+	EFX_RAM_5K: instr_ram/gen_one_bank.u_storage/gen_child[2].gen_unit.u_ram/sram_word_array__D$12b12 (*)
+	EFX_RAM_5K: instr_ram/gen_one_bank.u_storage/gen_child[2].gen_unit.u_ram/sram_word_array__D$e12 (*)
+	EFX_RAM_5K: instr_ram/gen_one_bank.u_storage/gen_child[2].gen_unit.u_ram/sram_word_array__D$d12 (*)
+	EFX_RAM_5K: instr_ram/gen_one_bank.u_storage/gen_child[2].gen_unit.u_ram/sram_word_array__D$b1b2 (*)
+	EFX_RAM_5K: instr_ram/gen_one_bank.u_storage/gen_child[2].gen_unit.u_ram/sram_word_array__D$1212 (*)
+	EFX_RAM_5K: instr_ram/gen_one_bank.u_storage/gen_child[2].gen_unit.u_ram/sram_word_array__D$f1 (*)
+	EFX_RAM_5K: instr_ram/gen_one_bank.u_storage/gen_child[2].gen_unit.u_ram/sram_word_array__D$b12c1 (*)
+	EFX_RAM_5K: instr_ram/gen_one_bank.u_storage/gen_child[2].gen_unit.u_ram/sram_word_array__D$12c1 (*)
+	EFX_RAM_5K: instr_ram/gen_one_bank.u_storage/gen_child[2].gen_unit.u_ram/sram_word_array__D$2c1 (*)
+
+12. instr_ram/gen_one_bank.u_storage/gen_child[1].gen_unit.u_ram/sram_word_array(/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/ram_unit.sv:12) (*):
+	EFX_RAM_5K: instr_ram/gen_one_bank.u_storage/gen_child[1].gen_unit.u_ram/sram_word_array__D$2b12 (*)
+	EFX_RAM_5K: instr_ram/gen_one_bank.u_storage/gen_child[1].gen_unit.u_ram/sram_word_array__D$212 (*)
+	EFX_RAM_5K: instr_ram/gen_one_bank.u_storage/gen_child[1].gen_unit.u_ram/sram_word_array__D$1b2 (*)
+	EFX_RAM_5K: instr_ram/gen_one_bank.u_storage/gen_child[1].gen_unit.u_ram/sram_word_array__D$c12 (*)
+	EFX_RAM_5K: instr_ram/gen_one_bank.u_storage/gen_child[1].gen_unit.u_ram/sram_word_array__D$b12b12 (*)
+	EFX_RAM_5K: instr_ram/gen_one_bank.u_storage/gen_child[1].gen_unit.u_ram/sram_word_array__D$b1212 (*)
+	EFX_RAM_5K: instr_ram/gen_one_bank.u_storage/gen_child[1].gen_unit.u_ram/sram_word_array__D$b2 (*)
+	EFX_RAM_5K: instr_ram/gen_one_bank.u_storage/gen_child[1].gen_unit.u_ram/sram_word_array__D$12b12 (*)
+	EFX_RAM_5K: instr_ram/gen_one_bank.u_storage/gen_child[1].gen_unit.u_ram/sram_word_array__D$e12 (*)
+	EFX_RAM_5K: instr_ram/gen_one_bank.u_storage/gen_child[1].gen_unit.u_ram/sram_word_array__D$d12 (*)
+	EFX_RAM_5K: instr_ram/gen_one_bank.u_storage/gen_child[1].gen_unit.u_ram/sram_word_array__D$b1b2 (*)
+	EFX_RAM_5K: instr_ram/gen_one_bank.u_storage/gen_child[1].gen_unit.u_ram/sram_word_array__D$1212 (*)
+	EFX_RAM_5K: instr_ram/gen_one_bank.u_storage/gen_child[1].gen_unit.u_ram/sram_word_array__D$f1 (*)
+	EFX_RAM_5K: instr_ram/gen_one_bank.u_storage/gen_child[1].gen_unit.u_ram/sram_word_array__D$b12c1 (*)
+	EFX_RAM_5K: instr_ram/gen_one_bank.u_storage/gen_child[1].gen_unit.u_ram/sram_word_array__D$12c1 (*)
+	EFX_RAM_5K: instr_ram/gen_one_bank.u_storage/gen_child[1].gen_unit.u_ram/sram_word_array__D$2c1 (*)
+
+13. instr_ram/gen_one_bank.u_storage/gen_child[0].gen_unit.u_ram/sram_word_array(/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/ram_unit.sv:12) (*):
+	EFX_RAM_5K: instr_ram/gen_one_bank.u_storage/gen_child[0].gen_unit.u_ram/sram_word_array__D$1212 (*)
+	EFX_RAM_5K: instr_ram/gen_one_bank.u_storage/gen_child[0].gen_unit.u_ram/sram_word_array__D$b2 (*)
+	EFX_RAM_5K: instr_ram/gen_one_bank.u_storage/gen_child[0].gen_unit.u_ram/sram_word_array__D$b1212 (*)
+	EFX_RAM_5K: instr_ram/gen_one_bank.u_storage/gen_child[0].gen_unit.u_ram/sram_word_array__D$d12 (*)
+	EFX_RAM_5K: instr_ram/gen_one_bank.u_storage/gen_child[0].gen_unit.u_ram/sram_word_array__D$212 (*)
+	EFX_RAM_5K: instr_ram/gen_one_bank.u_storage/gen_child[0].gen_unit.u_ram/sram_word_array__D$b12b12 (*)
+	EFX_RAM_5K: instr_ram/gen_one_bank.u_storage/gen_child[0].gen_unit.u_ram/sram_word_array__D$c12 (*)
+	EFX_RAM_5K: instr_ram/gen_one_bank.u_storage/gen_child[0].gen_unit.u_ram/sram_word_array__D$1b2 (*)
+	EFX_RAM_5K: instr_ram/gen_one_bank.u_storage/gen_child[0].gen_unit.u_ram/sram_word_array__D$e12 (*)
+	EFX_RAM_5K: instr_ram/gen_one_bank.u_storage/gen_child[0].gen_unit.u_ram/sram_word_array__D$2b12 (*)
+	EFX_RAM_5K: instr_ram/gen_one_bank.u_storage/gen_child[0].gen_unit.u_ram/sram_word_array__D$12c1 (*)
+	EFX_RAM_5K: instr_ram/gen_one_bank.u_storage/gen_child[0].gen_unit.u_ram/sram_word_array__D$b12c1 (*)
+	EFX_RAM_5K: instr_ram/gen_one_bank.u_storage/gen_child[0].gen_unit.u_ram/sram_word_array__D$f1 (*)
+	EFX_RAM_5K: instr_ram/gen_one_bank.u_storage/gen_child[0].gen_unit.u_ram/sram_word_array__D$b1b2 (*)
+	EFX_RAM_5K: instr_ram/gen_one_bank.u_storage/gen_child[0].gen_unit.u_ram/sram_word_array__D$12b12 (*)
+	EFX_RAM_5K: instr_ram/gen_one_bank.u_storage/gen_child[0].gen_unit.u_ram/sram_word_array__D$2c1 (*)
+
+14. i_cache/pending_address_queue/array(/home/ofdouglas/Design/tinkering/FPGA/rtl/queue.sv:30) (*):
+	EFX_RAM_5K: i_cache/pending_address_queue/array__D$1 (*)
+	EFX_RAM_5K: i_cache/pending_address_queue/array__D$2 (*)
+
+15. i_cache/instruction_queue/array(/home/ofdouglas/Design/tinkering/FPGA/rtl/queue.sv:30) (*):
+	EFX_RAM_5K: i_cache/instruction_queue/array__D$b12 (*)
+	EFX_RAM_5K: i_cache/instruction_queue/array__D$12 (*)
+	EFX_RAM_5K: i_cache/instruction_queue/array__D$2 (*)
+
+16. i_cache/data_way[1].words(/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/instruction_cache.sv:607) (*):
+	EFX_RAM_5K: i_cache/data_way[1].words__D$2 (*)
+	EFX_RAM_5K: i_cache/data_way[1].words__D$c1 (*)
+	EFX_RAM_5K: i_cache/data_way[1].words__D$12 (*)
+	EFX_RAM_5K: i_cache/data_way[1].words__D$b12 (*)
+
+17. i_cache/data_way[0].words(/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/instruction_cache.sv:607) (*):
+	EFX_RAM_5K: i_cache/data_way[0].words__D$2 (*)
+	EFX_RAM_5K: i_cache/data_way[0].words__D$c1 (*)
+	EFX_RAM_5K: i_cache/data_way[0].words__D$12 (*)
+	EFX_RAM_5K: i_cache/data_way[0].words__D$b12 (*)
+
+18. cpu_rom/rom_word_array(/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/block_rom.sv:14):
+	EFX_RAM_5K: cpu_rom/rom_word_array__D$12
+	EFX_RAM_5K: cpu_rom/rom_word_array__D$2
+	EFX_RAM_5K: cpu_rom/rom_word_array__D$b12
+	EFX_RAM_5K: cpu_rom/rom_word_array__D$c12
+	EFX_RAM_5K: cpu_rom/rom_word_array__D$d12
+	EFX_RAM_5K: cpu_rom/rom_word_array__D$e12
+	EFX_RAM_5K: cpu_rom/rom_word_array__D$f12
+	EFX_RAM_5K: cpu_rom/rom_word_array__D$g12
+	EFX_RAM_5K: cpu_rom/rom_word_array__D$h12
+	EFX_RAM_5K: cpu_rom/rom_word_array__D$i12
+	EFX_RAM_5K: cpu_rom/rom_word_array__D$j12
+	EFX_RAM_5K: cpu_rom/rom_word_array__D$k12
+	EFX_RAM_5K: cpu_rom/rom_word_array__D$l12
+	EFX_RAM_5K: cpu_rom/rom_word_array__D$m12
+	EFX_RAM_5K: cpu_rom/rom_word_array__D$n12
+	EFX_RAM_5K: cpu_rom/rom_word_array__D$o1
+
+19. cpu/x_register_file(/home/ofdouglas/Design/tinkering/FPGA/cpu/rtl/rv32cpu.sv:46) (*):
+	EFX_RAM_5K: cpu/x_register_file_2__D$1 (*)
+	EFX_RAM_5K: cpu/x_register_file_2__D$2 (*)
+	EFX_RAM_5K: cpu/x_register_file__D$1 (*)
+	EFX_RAM_5K: cpu/x_register_file__D$2 (*)
+
+(*) BRAM content not editable in BRAM content updater
+
+### ### Memory Mapping Report (end) ### ### ###
+
+### ### Resource Summary (begin) ### ### ### 
+
+INPUT  PORTS    : 	4
+OUTPUT PORTS    : 	13
+
+EFX_ADD                 : 	419
+EFX_LUT4                : 	6384
+   1-2  Inputs          : 	931
+   3    Inputs          : 	1610
+   4    Inputs          : 	3843
+EFX_MULT                : 	4
+EFX_FF                  : 	5174
+EFX_RAM_5K              : 	226
+EFX_GBUFCE              : 	1
+EFX_IBUF                : 	4
+EFX_OBUF                : 	13
+### ### Resource Summary (end) ### ### ###
+
+Plain synthesis (without verilog dump and post-map checks) time : 32s
+Elapsed synthesis time : 32s

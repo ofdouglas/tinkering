@@ -1,0 +1,281 @@
+
+Efinix FPGA Placement and Routing.
+Version: 2026.2.305 
+Date: Fri Dec 11 14:14:09 2026
+
+Copyright (C) 2013 - 2026 Efinix, Inc. All rights reserved.
+ 
+Family: Trion 
+Device: T35F256
+Top-level Entity Name: system
+
+Seed: 1
+Optimization Level: Default
+Placer Effort Level: 2
+
+Elapsed time for packing: 0 hours 0 minutes 0 seconds
+
+
+---------- Resource Summary (begin) ----------
+Inputs: 4 / 863 (0.46%)
+Outputs: 13 / 1499 (0.87%)
+Clocks: 1 / 16 (6.25%)
+Logic Elements: 10390 / 31680 (32.80%)
+	LE: LUTs/Adders: 6805 / 31680 (21.48%)
+	LE: Registers: 5174 / 30720 (16.84%)
+Memory Blocks: 226 / 288 (78.47%)
+Multipliers: 4 / 120 (3.33%)
+---------- Resource Summary (end) ----------
+
+
+---------- DSP Block Information (begin) ----------
+
++-----------------------+-------+-------+-------+-----------+------------+-----------+------------+-----------+------------+
+|         NAME          | A_REG | B_REG | O_REG | RSTA_SYNC | RSTA_VALUE | RSTB_SYNC | RSTB_VALUE | RSTO_SYNC | RSTO_VALUE |
++-----------------------+-------+-------+-------+-----------+------------+-----------+------------+-----------+------------+
+| cpu/mult_pipe/mult_9  | false | false | true  |   false   |   false    |   false   |   false    |   true    |   false    |
+| cpu/mult_pipe/mult_11 | true  | true  | true  |   true    |   false    |   true    |   false    |   true    |   false    |
+| cpu/mult_pipe/mult_12 | true  | true  | true  |   true    |   false    |   true    |   false    |   true    |   false    |
+| cpu/mult_pipe/mult_8  | false | false | true  |   false   |   false    |   false   |   false    |   true    |   false    |
++-----------------------+-------+-------+-------+-----------+------------+-----------+------------+-----------+------------+
+
+----------- DSP Block Information (end) ----------
+
+
+---------- Memory Block Information (begin) ----------
+
++------------------------------------------------------------------------------------------------------------------+------+------------+-------------+--------------+------------+
+|                                                       NAME                                                       | MODE | READ_WIDTH | WRITE_WIDTH |  WRITE_MODE  | OUTPUT_REG |
++------------------------------------------------------------------------------------------------------------------+------+------------+-------------+--------------+------------+
+|                                             cpu/x_register_file__D$1                                             | SDP  |     16     |     16      | WRITE_FIRST  |   false    |
+|                                            cpu/x_register_file_2__D$1                                            | SDP  |     16     |     16      | WRITE_FIRST  |   false    |
+|                                            cpu/x_register_file_2__D$2                                            | SDP  |     20     |     20      | WRITE_FIRST  |   false    |
+|                                             cpu/x_register_file__D$2                                             | SDP  |     20     |     20      | WRITE_FIRST  |   false    |
+|                                         peripherals/uart0/rx_fifo/array                                          | SDP  |     8      |      8      | WRITE_FIRST  |   false    |
+| main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].gen_unit.u_ram/sram_word_array__D$b1212  | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].gen_unit.u_ram/sram_word_array__D$212   | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].gen_unit.u_ram/sram_word_array__D$d12   | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].gen_unit.u_ram/sram_word_array__D$2c1   | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].gen_unit.u_ram/sram_word_array__D$c12   | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].gen_unit.u_ram/sram_word_array__D$1b2   | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].gen_unit.u_ram/sram_word_array__D$2b12  | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].gen_unit.u_ram/sram_word_array__D$1212  | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].gen_unit.u_ram/sram_word_array__D$e12   | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+| main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].gen_unit.u_ram/sram_word_array__D$12b12  | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].gen_unit.u_ram/sram_word_array__D$b1b2  | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].gen_unit.u_ram/sram_word_array__D$2b12  | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+| main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].gen_unit.u_ram/sram_word_array__D$b12b12 | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+| main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].gen_unit.u_ram/sram_word_array__D$b12c1  | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|   main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].gen_unit.u_ram/sram_word_array__D$f1   | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|   main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].gen_unit.u_ram/sram_word_array__D$b2   | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[0].gen_unit.u_ram/sram_word_array__D$12c1  | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].gen_unit.u_ram/sram_word_array__D$2b12  | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+| main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].gen_unit.u_ram/sram_word_array__D$b12c1  | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+| main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].gen_unit.u_ram/sram_word_array__D$b12b12 | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|   main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].gen_unit.u_ram/sram_word_array__D$f1   | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].gen_unit.u_ram/sram_word_array__D$2c1   | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|   main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].gen_unit.u_ram/sram_word_array__D$b2   | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].gen_unit.u_ram/sram_word_array__D$12c1  | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].gen_unit.u_ram/sram_word_array__D$1b2   | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].gen_unit.u_ram/sram_word_array__D$b1b2  | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].gen_unit.u_ram/sram_word_array__D$d12   | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].gen_unit.u_ram/sram_word_array__D$1212  | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+| main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].gen_unit.u_ram/sram_word_array__D$b1212  | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].gen_unit.u_ram/sram_word_array__D$c12   | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].gen_unit.u_ram/sram_word_array__D$e12   | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+| main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].gen_unit.u_ram/sram_word_array__D$12b12  | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[1].gen_unit.u_ram/sram_word_array__D$212   | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].gen_unit.u_ram/sram_word_array__D$2b12  | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+| main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].gen_unit.u_ram/sram_word_array__D$b12c1  | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+| main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].gen_unit.u_ram/sram_word_array__D$b12b12 | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|   main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].gen_unit.u_ram/sram_word_array__D$f1   | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].gen_unit.u_ram/sram_word_array__D$2c1   | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|   main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].gen_unit.u_ram/sram_word_array__D$b2   | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].gen_unit.u_ram/sram_word_array__D$12c1  | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].gen_unit.u_ram/sram_word_array__D$1b2   | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].gen_unit.u_ram/sram_word_array__D$b1b2  | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].gen_unit.u_ram/sram_word_array__D$d12   | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].gen_unit.u_ram/sram_word_array__D$1212  | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+| main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].gen_unit.u_ram/sram_word_array__D$b1212  | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].gen_unit.u_ram/sram_word_array__D$c12   | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].gen_unit.u_ram/sram_word_array__D$e12   | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+| main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].gen_unit.u_ram/sram_word_array__D$12b12  | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[2].gen_unit.u_ram/sram_word_array__D$212   | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].gen_unit.u_ram/sram_word_array__D$1212  | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+| main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].gen_unit.u_ram/sram_word_array__D$b12c1  | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+| main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].gen_unit.u_ram/sram_word_array__D$b12b12 | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|   main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].gen_unit.u_ram/sram_word_array__D$f1   | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].gen_unit.u_ram/sram_word_array__D$2c1   | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|   main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].gen_unit.u_ram/sram_word_array__D$b2   | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].gen_unit.u_ram/sram_word_array__D$12c1  | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].gen_unit.u_ram/sram_word_array__D$1b2   | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].gen_unit.u_ram/sram_word_array__D$b1b2  | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].gen_unit.u_ram/sram_word_array__D$d12   | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].gen_unit.u_ram/sram_word_array__D$1212  | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+| main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].gen_unit.u_ram/sram_word_array__D$b1212  | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].gen_unit.u_ram/sram_word_array__D$c12   | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].gen_unit.u_ram/sram_word_array__D$e12   | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+| main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].gen_unit.u_ram/sram_word_array__D$12b12  | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[0].gen_bank.u_bank/gen_child[3].gen_unit.u_ram/sram_word_array__D$212   | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].gen_unit.u_ram/sram_word_array__D$212   | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|   main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].gen_unit.u_ram/sram_word_array__D$b2   | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].gen_unit.u_ram/sram_word_array__D$2c1   | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].gen_unit.u_ram/sram_word_array__D$c12   | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].gen_unit.u_ram/sram_word_array__D$2b12  | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].gen_unit.u_ram/sram_word_array__D$1b2   | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+| main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].gen_unit.u_ram/sram_word_array__D$b1212  | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].gen_unit.u_ram/sram_word_array__D$e12   | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+| main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].gen_unit.u_ram/sram_word_array__D$12b12  | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].gen_unit.u_ram/sram_word_array__D$b1b2  | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].gen_unit.u_ram/sram_word_array__D$2b12  | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+| main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].gen_unit.u_ram/sram_word_array__D$b12b12 | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+| main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].gen_unit.u_ram/sram_word_array__D$b12c1  | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|   main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].gen_unit.u_ram/sram_word_array__D$f1   | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].gen_unit.u_ram/sram_word_array__D$d12   | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[0].gen_unit.u_ram/sram_word_array__D$12c1  | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].gen_unit.u_ram/sram_word_array__D$2b12  | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+| main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].gen_unit.u_ram/sram_word_array__D$b12c1  | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+| main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].gen_unit.u_ram/sram_word_array__D$b12b12 | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|   main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].gen_unit.u_ram/sram_word_array__D$f1   | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].gen_unit.u_ram/sram_word_array__D$2c1   | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|   main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].gen_unit.u_ram/sram_word_array__D$b2   | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].gen_unit.u_ram/sram_word_array__D$12c1  | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].gen_unit.u_ram/sram_word_array__D$1b2   | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].gen_unit.u_ram/sram_word_array__D$b1b2  | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].gen_unit.u_ram/sram_word_array__D$d12   | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].gen_unit.u_ram/sram_word_array__D$1212  | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+| main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].gen_unit.u_ram/sram_word_array__D$b1212  | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].gen_unit.u_ram/sram_word_array__D$c12   | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].gen_unit.u_ram/sram_word_array__D$e12   | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+| main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].gen_unit.u_ram/sram_word_array__D$12b12  | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[1].gen_unit.u_ram/sram_word_array__D$212   | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[3].gen_unit.u_ram/sram_word_array__D$2b12  | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+| main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].gen_unit.u_ram/sram_word_array__D$b12c1  | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+| main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].gen_unit.u_ram/sram_word_array__D$b12b12 | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|   main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].gen_unit.u_ram/sram_word_array__D$f1   | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].gen_unit.u_ram/sram_word_array__D$2c1   | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|   main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].gen_unit.u_ram/sram_word_array__D$b2   | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].gen_unit.u_ram/sram_word_array__D$12c1  | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].gen_unit.u_ram/sram_word_array__D$1b2   | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].gen_unit.u_ram/sram_word_array__D$b1b2  | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].gen_unit.u_ram/sram_word_array__D$d12   | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].gen_unit.u_ram/sram_word_array__D$1212  | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+| main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].gen_unit.u_ram/sram_word_array__D$b1212  | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].gen_unit.u_ram/sram_word_array__D$c12   | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].gen_unit.u_ram/sram_word_array__D$e12   | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+| main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].gen_unit.u_ram/sram_word_array__D$12b12  | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[2].gen_unit.u_ram/sram_word_array__D$212   | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|                                      i_cache/instruction_queue/array__D$b12                                      | SDP  |     20     |     20      | WRITE_FIRST  |   false    |
+| main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[3].gen_unit.u_ram/sram_word_array__D$b12c1  | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+| main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[3].gen_unit.u_ram/sram_word_array__D$b12b12 | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|   main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[3].gen_unit.u_ram/sram_word_array__D$f1   | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[3].gen_unit.u_ram/sram_word_array__D$2c1   | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|   main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[3].gen_unit.u_ram/sram_word_array__D$b2   | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[3].gen_unit.u_ram/sram_word_array__D$12c1  | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[3].gen_unit.u_ram/sram_word_array__D$1b2   | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[3].gen_unit.u_ram/sram_word_array__D$b1b2  | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[3].gen_unit.u_ram/sram_word_array__D$d12   | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[3].gen_unit.u_ram/sram_word_array__D$1212  | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+| main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[3].gen_unit.u_ram/sram_word_array__D$b1212  | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[3].gen_unit.u_ram/sram_word_array__D$c12   | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[3].gen_unit.u_ram/sram_word_array__D$e12   | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+| main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[3].gen_unit.u_ram/sram_word_array__D$12b12  | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|  main_ram/gen_nested.u_storage/gen_child[1].gen_bank.u_bank/gen_child[3].gen_unit.u_ram/sram_word_array__D$212   | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|                                          i_cache/data_way[1].words__D$2                                          | SDP  |     10     |     10      |  READ_FIRST  |   false    |
+|                                         i_cache/data_way[1].words__D$c1                                          | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|                                      i_cache/instruction_queue/array__D$12                                       | SDP  |     20     |     20      | WRITE_FIRST  |   false    |
+|                                       i_cache/instruction_queue/array__D$2                                       | SDP  |     20     |     20      | WRITE_FIRST  |   false    |
+|                                         i_cache/data_way[1].words__D$12                                          | SDP  |     10     |     10      |  READ_FIRST  |   false    |
+|                                          i_cache/data_way[0].words__D$2                                          | SDP  |     10     |     10      |  READ_FIRST  |   false    |
+|                                     i_cache/pending_address_queue/array__D$1                                     | SDP  |     16     |     16      | WRITE_FIRST  |   false    |
+|                                         i_cache/data_way[0].words__D$c1                                          | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|                                     i_cache/pending_address_queue/array__D$2                                     | SDP  |     20     |     20      | WRITE_FIRST  |   false    |
+|               instr_ram/gen_one_bank.u_storage/gen_child[0].gen_unit.u_ram/sram_word_array__D$1212               | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|                                         i_cache/data_way[1].words__D$b12                                         | SDP  |     10     |     10      |  READ_FIRST  |   false    |
+|                                         i_cache/data_way[0].words__D$12                                          | SDP  |     10     |     10      |  READ_FIRST  |   false    |
+|                                         i_cache/data_way[0].words__D$b12                                         | SDP  |     10     |     10      |  READ_FIRST  |   false    |
+|               instr_ram/gen_one_bank.u_storage/gen_child[0].gen_unit.u_ram/sram_word_array__D$212                | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|                instr_ram/gen_one_bank.u_storage/gen_child[0].gen_unit.u_ram/sram_word_array__D$b2                | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|               instr_ram/gen_one_bank.u_storage/gen_child[0].gen_unit.u_ram/sram_word_array__D$2c1                | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|               instr_ram/gen_one_bank.u_storage/gen_child[0].gen_unit.u_ram/sram_word_array__D$c12                | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|               instr_ram/gen_one_bank.u_storage/gen_child[0].gen_unit.u_ram/sram_word_array__D$2b12               | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|               instr_ram/gen_one_bank.u_storage/gen_child[0].gen_unit.u_ram/sram_word_array__D$1b2                | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|              instr_ram/gen_one_bank.u_storage/gen_child[0].gen_unit.u_ram/sram_word_array__D$b1212               | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|               instr_ram/gen_one_bank.u_storage/gen_child[0].gen_unit.u_ram/sram_word_array__D$e12                | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|              instr_ram/gen_one_bank.u_storage/gen_child[0].gen_unit.u_ram/sram_word_array__D$12b12               | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|               instr_ram/gen_one_bank.u_storage/gen_child[0].gen_unit.u_ram/sram_word_array__D$b1b2               | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|               instr_ram/gen_one_bank.u_storage/gen_child[1].gen_unit.u_ram/sram_word_array__D$2b12               | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|              instr_ram/gen_one_bank.u_storage/gen_child[0].gen_unit.u_ram/sram_word_array__D$b12b12              | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|              instr_ram/gen_one_bank.u_storage/gen_child[0].gen_unit.u_ram/sram_word_array__D$b12c1               | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|                instr_ram/gen_one_bank.u_storage/gen_child[0].gen_unit.u_ram/sram_word_array__D$f1                | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|               instr_ram/gen_one_bank.u_storage/gen_child[0].gen_unit.u_ram/sram_word_array__D$d12                | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|               instr_ram/gen_one_bank.u_storage/gen_child[0].gen_unit.u_ram/sram_word_array__D$12c1               | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|               instr_ram/gen_one_bank.u_storage/gen_child[2].gen_unit.u_ram/sram_word_array__D$2b12               | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|              instr_ram/gen_one_bank.u_storage/gen_child[1].gen_unit.u_ram/sram_word_array__D$b12c1               | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|              instr_ram/gen_one_bank.u_storage/gen_child[1].gen_unit.u_ram/sram_word_array__D$b12b12              | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|                instr_ram/gen_one_bank.u_storage/gen_child[1].gen_unit.u_ram/sram_word_array__D$f1                | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|               instr_ram/gen_one_bank.u_storage/gen_child[1].gen_unit.u_ram/sram_word_array__D$2c1                | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|                instr_ram/gen_one_bank.u_storage/gen_child[1].gen_unit.u_ram/sram_word_array__D$b2                | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|               instr_ram/gen_one_bank.u_storage/gen_child[1].gen_unit.u_ram/sram_word_array__D$12c1               | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|               instr_ram/gen_one_bank.u_storage/gen_child[1].gen_unit.u_ram/sram_word_array__D$1b2                | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|               instr_ram/gen_one_bank.u_storage/gen_child[1].gen_unit.u_ram/sram_word_array__D$b1b2               | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|               instr_ram/gen_one_bank.u_storage/gen_child[1].gen_unit.u_ram/sram_word_array__D$d12                | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|               instr_ram/gen_one_bank.u_storage/gen_child[1].gen_unit.u_ram/sram_word_array__D$1212               | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|              instr_ram/gen_one_bank.u_storage/gen_child[1].gen_unit.u_ram/sram_word_array__D$b1212               | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|               instr_ram/gen_one_bank.u_storage/gen_child[1].gen_unit.u_ram/sram_word_array__D$c12                | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|               instr_ram/gen_one_bank.u_storage/gen_child[1].gen_unit.u_ram/sram_word_array__D$e12                | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|              instr_ram/gen_one_bank.u_storage/gen_child[1].gen_unit.u_ram/sram_word_array__D$12b12               | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|               instr_ram/gen_one_bank.u_storage/gen_child[1].gen_unit.u_ram/sram_word_array__D$212                | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|               instr_ram/gen_one_bank.u_storage/gen_child[3].gen_unit.u_ram/sram_word_array__D$2b12               | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|              instr_ram/gen_one_bank.u_storage/gen_child[2].gen_unit.u_ram/sram_word_array__D$b12c1               | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|              instr_ram/gen_one_bank.u_storage/gen_child[2].gen_unit.u_ram/sram_word_array__D$b12b12              | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|                instr_ram/gen_one_bank.u_storage/gen_child[2].gen_unit.u_ram/sram_word_array__D$f1                | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|               instr_ram/gen_one_bank.u_storage/gen_child[2].gen_unit.u_ram/sram_word_array__D$2c1                | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|                instr_ram/gen_one_bank.u_storage/gen_child[2].gen_unit.u_ram/sram_word_array__D$b2                | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|               instr_ram/gen_one_bank.u_storage/gen_child[2].gen_unit.u_ram/sram_word_array__D$12c1               | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|               instr_ram/gen_one_bank.u_storage/gen_child[2].gen_unit.u_ram/sram_word_array__D$1b2                | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|               instr_ram/gen_one_bank.u_storage/gen_child[2].gen_unit.u_ram/sram_word_array__D$b1b2               | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|               instr_ram/gen_one_bank.u_storage/gen_child[2].gen_unit.u_ram/sram_word_array__D$d12                | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|               instr_ram/gen_one_bank.u_storage/gen_child[2].gen_unit.u_ram/sram_word_array__D$1212               | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|              instr_ram/gen_one_bank.u_storage/gen_child[2].gen_unit.u_ram/sram_word_array__D$b1212               | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|               instr_ram/gen_one_bank.u_storage/gen_child[2].gen_unit.u_ram/sram_word_array__D$c12                | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|               instr_ram/gen_one_bank.u_storage/gen_child[2].gen_unit.u_ram/sram_word_array__D$e12                | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|              instr_ram/gen_one_bank.u_storage/gen_child[2].gen_unit.u_ram/sram_word_array__D$12b12               | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|               instr_ram/gen_one_bank.u_storage/gen_child[2].gen_unit.u_ram/sram_word_array__D$212                | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|              instr_ram/gen_one_bank.u_storage/gen_child[3].gen_unit.u_ram/sram_word_array__D$b12c1               | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|              instr_ram/gen_one_bank.u_storage/gen_child[3].gen_unit.u_ram/sram_word_array__D$b12b12              | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|                instr_ram/gen_one_bank.u_storage/gen_child[3].gen_unit.u_ram/sram_word_array__D$f1                | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|               instr_ram/gen_one_bank.u_storage/gen_child[3].gen_unit.u_ram/sram_word_array__D$2c1                | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|                instr_ram/gen_one_bank.u_storage/gen_child[3].gen_unit.u_ram/sram_word_array__D$b2                | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|               instr_ram/gen_one_bank.u_storage/gen_child[3].gen_unit.u_ram/sram_word_array__D$12c1               | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|               instr_ram/gen_one_bank.u_storage/gen_child[3].gen_unit.u_ram/sram_word_array__D$1b2                | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|               instr_ram/gen_one_bank.u_storage/gen_child[3].gen_unit.u_ram/sram_word_array__D$b1b2               | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|               instr_ram/gen_one_bank.u_storage/gen_child[3].gen_unit.u_ram/sram_word_array__D$d12                | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|               instr_ram/gen_one_bank.u_storage/gen_child[3].gen_unit.u_ram/sram_word_array__D$1212               | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|              instr_ram/gen_one_bank.u_storage/gen_child[3].gen_unit.u_ram/sram_word_array__D$b1212               | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|               instr_ram/gen_one_bank.u_storage/gen_child[3].gen_unit.u_ram/sram_word_array__D$c12                | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|               instr_ram/gen_one_bank.u_storage/gen_child[3].gen_unit.u_ram/sram_word_array__D$e12                | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|              instr_ram/gen_one_bank.u_storage/gen_child[3].gen_unit.u_ram/sram_word_array__D$12b12               | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|               instr_ram/gen_one_bank.u_storage/gen_child[3].gen_unit.u_ram/sram_word_array__D$212                | SDP  |     2      |      2      |  READ_FIRST  |   false    |
+|                                           cpu_rom/rom_word_array__D$12                                           | SDP  |     2      |      2      | READ_UNKNOWN |   false    |
+|                                           cpu_rom/rom_word_array__D$2                                            | SDP  |     2      |      2      | READ_UNKNOWN |   false    |
+|                                          cpu_rom/rom_word_array__D$b12                                           | SDP  |     2      |      2      | READ_UNKNOWN |   false    |
+|                                          cpu_rom/rom_word_array__D$c12                                           | SDP  |     2      |      2      | READ_UNKNOWN |   false    |
+|                                          cpu_rom/rom_word_array__D$d12                                           | SDP  |     2      |      2      | READ_UNKNOWN |   false    |
+|                                          cpu_rom/rom_word_array__D$e12                                           | SDP  |     2      |      2      | READ_UNKNOWN |   false    |
+|                                          cpu_rom/rom_word_array__D$f12                                           | SDP  |     2      |      2      | READ_UNKNOWN |   false    |
+|                                          cpu_rom/rom_word_array__D$g12                                           | SDP  |     2      |      2      | READ_UNKNOWN |   false    |
+|                                          cpu_rom/rom_word_array__D$h12                                           | SDP  |     2      |      2      | READ_UNKNOWN |   false    |
+|                                          cpu_rom/rom_word_array__D$i12                                           | SDP  |     2      |      2      | READ_UNKNOWN |   false    |
+|                                          cpu_rom/rom_word_array__D$j12                                           | SDP  |     2      |      2      | READ_UNKNOWN |   false    |
+|                                          cpu_rom/rom_word_array__D$k12                                           | SDP  |     2      |      2      | READ_UNKNOWN |   false    |
+|                                          cpu_rom/rom_word_array__D$l12                                           | SDP  |     2      |      2      | READ_UNKNOWN |   false    |
+|                                          cpu_rom/rom_word_array__D$m12                                           | SDP  |     2      |      2      | READ_UNKNOWN |   false    |
+|                                          cpu_rom/rom_word_array__D$n12                                           | SDP  |     2      |      2      | READ_UNKNOWN |   false    |
+|                                           cpu_rom/rom_word_array__D$o1                                           | SDP  |     2      |      2      | READ_UNKNOWN |   false    |
++------------------------------------------------------------------------------------------------------------------+------+------------+-------------+--------------+------------+
+
+----------- Memory Block Information (end) ----------
+
+Elapsed time for placement: 0 hours 0 minutes 9 seconds
+
