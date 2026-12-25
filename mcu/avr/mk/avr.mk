@@ -27,7 +27,7 @@ MDB_INTERFACE ?= dw
 MDB_HWTOOL ?= PICkit5
 MDB_DEVICE ?= $(shell echo $(MCU_PART) | tr a-z A-Z)
 
-RPI_HOST ?= "odouglas@192.168.0.100"
+RPI_HOST ?= "pi-dev"
 RPI_AVRDUDE_CONNECT = "avrdude -p attiny2313a -c linuxspi -P /dev/spidev0.0:/dev/gpiochip0:25 -b 125000 -v"
 RPI_AVRDUDE_FLASH = "avrdude -p attiny2313a -c linuxspi -P /dev/spidev0.0:/dev/gpiochip0:25 -B 125000 -E noreset -x disable_no_cs -v -U flash:w:-:i"
 
@@ -84,7 +84,8 @@ size: $(ELF)
 	$(SIZE) --format=berkeley $<
 
 list: $(ELF)
-	$(OBJDUMP) -d -S $<
+	$(OBJDUMP) -d -S $< > $(basename $<).S
+#	$(OBJDUMP) -d -S $< > build/$@.S
 
 connect:
 	$(IPECMD) -OK
@@ -115,6 +116,11 @@ flash_mdb: $(MDB_FILE)
 	$(MDBCMD)
 
 flash: flash_remote
+
+reset_remote:
+	ssh $(RPI_HOST) "avr-reset"
+
+reset:	reset_remote
 
 dump:
 	$(IPECMD) -GF$(abspath $(DUMP_HEX))

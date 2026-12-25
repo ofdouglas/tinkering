@@ -1,0 +1,24 @@
+[
+  {
+    "arguments": [
+      "/usr/bin/avr-gcc",
+      "-mmcu=attiny2313a",
+      "-DF_CPU=8000000UL",
+      "-I.",
+      "-x",
+      "assembler-with-cpp",
+      "-Os",
+      "-g",
+      "-Wall",
+      "-Wextra",
+      "-ffreestanding",
+      "-c",
+      "-o",
+      "build/watchdog.o",
+      "watchdog.S"
+    ],
+    "directory": "/home/ofdouglas/Design/tinkering/mcu/avr/watchdog",
+    "file": "/home/ofdouglas/Design/tinkering/mcu/avr/watchdog/watchdog.S",
+    "output": "/home/ofdouglas/Design/tinkering/mcu/avr/watchdog/build/watchdog.o"
+  }
+]
